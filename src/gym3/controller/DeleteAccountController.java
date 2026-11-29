@@ -3,7 +3,9 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package gym3;
+package gym3.controller;
+
+import gym3.model.data;
 
 import com.mysql.jdbc.Connection;
 import com.mysql.jdbc.Statement;
@@ -62,7 +64,7 @@ public class DeleteAccountController implements Initializable {
     @FXML
     private void gotosettings(ActionEvent event) throws IOException
     {
-         Parent root = FXMLLoader.load(getClass().getResource("AfterLogin.fxml"));
+         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
 
             Stage stage = new Stage();
             Scene scene = new Scene(root);
@@ -115,7 +117,7 @@ public class DeleteAccountController implements Initializable {
                 alert.showAndWait();
                   
                 
-           Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
+           Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
 
             Stage stage = new Stage();
             Scene scene = new Scene(root);

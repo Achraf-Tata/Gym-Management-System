@@ -3,7 +3,11 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package gym3;
+package gym3.controller;
+
+import gym3.model.coachData;
+import gym3.model.data;
+import gym3.model.memberData;
 
 import com.mysql.jdbc.Connection;
 import com.mysql.jdbc.Statement;
@@ -406,7 +410,7 @@ public class AfterLoginController implements Initializable {
         Optional<ButtonType> option = alert.showAndWait();
 
         if (option.get().equals(ButtonType.OK)) {
-            Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
+            Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
 
             Stage stage = new Stage();
             Scene scene = new Scene(root);
@@ -767,6 +771,15 @@ public class AfterLoginController implements Initializable {
 
     }
 
+    private JasperDesign loadReportDesign(String resourcePath) throws Exception {
+        try (InputStream reportStream = getClass().getResourceAsStream(resourcePath)) {
+            if (reportStream == null) {
+                throw new FileNotFoundException("Report resource not found: " + resourcePath);
+            }
+            return JRXmlLoader.load(reportStream);
+        }
+    }
+
     @FXML
     private void docoachesListDownload(ActionEvent event) {
         try {
@@ -775,7 +788,7 @@ public class AfterLoginController implements Initializable {
             Class.forName("com.mysql.jdbc.Driver");
             con = (Connection) DriverManager.getConnection(url, userName, pass);
 
-            JasperDesign jdesign = JRXmlLoader.load("E:\\Java\\Projects\\GYM3\\src\\gym3\\coachList.jrxml");
+            JasperDesign jdesign = loadReportDesign("/gym3/reports/coachList.jrxml");
 
             String sql = "select * from coach";
             JRDesignQuery updateQuery = new JRDesignQuery();
@@ -1075,7 +1088,7 @@ public class AfterLoginController implements Initializable {
             Class.forName("com.mysql.jdbc.Driver");
             con = (Connection) DriverManager.getConnection(url, userName, pass);
 
-            JasperDesign jdesign = JRXmlLoader.load("E:\\Java\\Projects\\GYM3\\src\\gym3\\memberList.jrxml");
+            JasperDesign jdesign = loadReportDesign("/gym3/reports/memberList.jrxml");
 
             String sql = "select * from member";
             JRDesignQuery updateQuery = new JRDesignQuery();
@@ -1306,7 +1319,7 @@ public class AfterLoginController implements Initializable {
                 Class.forName("com.mysql.jdbc.Driver");
                 con = (Connection) DriverManager.getConnection(url, userName, pass);
 
-                JasperDesign jdesign = JRXmlLoader.load("E:\\Java\\Projects\\GYM3\\src\\gym3\\payment.jrxml");
+                JasperDesign jdesign = loadReportDesign("/gym3/reports/payment.jrxml");
 
                 JRDesignQuery updateQuery = new JRDesignQuery();
 
@@ -1333,7 +1346,7 @@ public class AfterLoginController implements Initializable {
         String host = "smtp.gmail.com";
         String port = "587";
 
-        String attachmentPath = "E:\\Java\\Projects\\GYM3\\src\\gym3\\payment.jrxml";
+        String attachmentPath = "/gym3/reports/payment.jrxml";
 
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
@@ -1462,7 +1475,7 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void myProf(ActionEvent event) throws IOException {
 
-        Parent root = FXMLLoader.load(getClass().getResource("MyProf.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/MyProf.fxml"));
 
         Stage stage = new Stage();
         Scene scene = new Scene(root);
@@ -1476,7 +1489,7 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private void changePass(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("changePassword.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/changePassword.fxml"));
 
         Stage stage = new Stage();
         Scene scene = new Scene(root);
@@ -1489,7 +1502,7 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private void recoveryAccount(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("recoveryAccount.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/recoveryAccount.fxml"));
 
         Stage stage = new Stage();
         Scene scene = new Scene(root);
@@ -1502,7 +1515,7 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private void deleteAccount(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("deleteAccount.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/deleteAccount.fxml"));
 
         Stage stage = new Stage();
         Scene scene = new Scene(root);

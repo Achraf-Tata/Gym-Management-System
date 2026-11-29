@@ -3,7 +3,9 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package gym3;
+package gym3.controller;
+
+import gym3.model.data;
 
 import com.mysql.jdbc.Connection;
 import com.mysql.jdbc.Statement;
@@ -70,7 +72,7 @@ public class MyProfController implements Initializable {
        
 
        
-            Parent root = FXMLLoader.load(getClass().getResource("AfterLogin.fxml"));
+            Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
 
             Stage stage = new Stage();
             Scene scene = new Scene(root);

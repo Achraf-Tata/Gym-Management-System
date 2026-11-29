@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package gym3;
+package gym3.controller;
 
 import com.mysql.jdbc.Connection;
 import com.mysql.jdbc.Statement;
@@ -198,7 +198,7 @@ public class ForgetPasswordController implements Initializable {
 
     @FXML
     private void goBacktoLogin(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("forgetPassword.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/forgetPassword.fxml"));
 
         Stage stage = new Stage();
         Scene scene = new Scene(root);
@@ -210,7 +210,7 @@ public class ForgetPasswordController implements Initializable {
 
     @FXML
     private void backtoLogin(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
 
         Stage stage = new Stage();
         Scene scene = new Scene(root);
@@ -320,7 +320,7 @@ public class ForgetPasswordController implements Initializable {
 
                         System.out.println("New Password is Saved");
 
-                        Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
+                        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
 
                         Stage stage = new Stage();
                         Scene scene = new Scene(root);

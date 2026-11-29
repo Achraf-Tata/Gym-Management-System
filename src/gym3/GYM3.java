@@ -19,7 +19,7 @@ public class GYM3 extends Application {
     
     @Override
     public void start(Stage stage) throws Exception {
-        Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
         
         Scene scene = new Scene(root);
         

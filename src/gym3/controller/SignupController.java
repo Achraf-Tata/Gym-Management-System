@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package gym3;
+package gym3.controller;
 
 import java.io.IOException;
 import javax.mail.PasswordAuthentication;
@@ -72,7 +72,7 @@ public class SignupController implements Initializable {
 
     @FXML
     private void goBack(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
 
         Stage stage = new Stage();
         Scene scene = new Scene(root);
@@ -172,7 +172,7 @@ public class SignupController implements Initializable {
                         javax.mail.Transport.send(msg);
                         System.out.println("Email sent successfully.");
 
-                        Parent root = FXMLLoader.load(getClass().getResource("Login.fxml"));
+                        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
 
                         Stage stage = new Stage();
                         Scene scene = new Scene(root);
