@@ -1,37 +1,67 @@
 package gym3.service;
 
-import gym3.config.DatabaseConnectionManager;
+import gym3.model.User;
+import gym3.model.data;
+import gym3.repository.UserRepository;
+import org.mindrot.jbcrypt.BCrypt;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.Optional;
 
 public class AuthService {
-    public boolean authenticate(String email, String password) throws SQLException {
-        String sql = "SELECT password FROM `user` WHERE email = ?";
-        try (PreparedStatement statement =
-                     DatabaseConnectionManager.getInstance().getConnection().prepareStatement(sql)) {
-            statement.setString(1, email);
-            try (ResultSet result = statement.executeQuery()) {
-                return result.next() && password.equals(result.getString("password"));
-            }
+
+    private final UserRepository userRepository;
+
+    public AuthService() {
+        this(new UserRepository());
+    }
+
+    public AuthService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    public boolean authenticate(String email, String plainPassword) {
+        if (email == null || plainPassword == null || email.trim().isEmpty() || plainPassword.isEmpty()) {
+            return false;
         }
+
+        Optional<User> userOptional = userRepository.findByEmail(email.trim());
+        if (userOptional.isEmpty()) {
+            return false;
+        }
+
+        User user = userOptional.get();
+        if (checkPassword(plainPassword, user.getPassword())) {
+            data.useremail = user.getEmail();
+            return true;
+        }
+
+        return false;
     }
 
     public boolean register(String username, String email, String password) throws SQLException {
-        String sql = "INSERT INTO `user` (username, email, password) VALUES (?, ?, ?)";
-        try (PreparedStatement statement =
-                     DatabaseConnectionManager.getInstance().getConnection().prepareStatement(sql)) {
-            statement.setString(1, username);
-            statement.setString(2, email);
-            // The current login flow reads this column as a plain-text password.
-            statement.setString(3, password);
-            statement.executeUpdate();
-            return true;
-        } catch (SQLIntegrityConstraintViolationException e) {
-            // Email is the primary key of the user table.
+        if (username == null || email == null || password == null) {
             return false;
         }
+        if (username.trim().isEmpty() || email.trim().isEmpty() || password.isEmpty()) {
+            return false;
+        }
+        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+        return userRepository.save(new User(username.trim(), email.trim(), hashedPassword));
+    }
+
+    private boolean checkPassword(String candidate, String storedPassword) {
+        if (storedPassword == null) {
+            return false;
+        }
+
+        if (storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$")) {
+            try {
+                return BCrypt.checkpw(candidate, storedPassword);
+            } catch (Exception ignored) {
+            }
+        }
+
+        return storedPassword.equals(candidate);
     }
 }

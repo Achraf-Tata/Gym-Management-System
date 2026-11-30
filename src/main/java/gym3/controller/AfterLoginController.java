@@ -1,36 +1,32 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gym3.controller;
 
-import gym3.config.DatabaseConnectionManager;
 import gym3.model.coachData;
 import gym3.model.data;
 import gym3.model.memberData;
+import gym3.model.payment.PaymentMethod;
+import gym3.model.payment.PaymentRequest;
+import gym3.model.payment.Receipt;
+import gym3.repository.CoachRepository;
+import gym3.repository.MemberRepository;
+import gym3.repository.UserRepository;
+import gym3.service.BillingService;
+import gym3.service.EmailNotificationService;
+import gym3.service.ReportService;
+import gym3.validator.CoachValidator;
+import gym3.validator.MemberValidator;
+import gym3.validator.ValidationResult;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URL;
-import java.sql.Blob;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Properties;
 import java.util.ResourceBundle;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -56,32 +52,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javax.mail.Authenticator;
-import javax.mail.Message;
-import javax.mail.MessagingException;
-import javax.mail.PasswordAuthentication;
-import javax.mail.Session;
-import javax.mail.Transport;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
-import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.design.JRDesignQuery;
-import net.sf.jasperreports.engine.design.JasperDesign;
-import net.sf.jasperreports.engine.xml.JRXmlLoader;
-import net.sf.jasperreports.view.JasperViewer;
 
-/**
- * FXML Controller class
- *
- * @author ASUS
- */
 public class AfterLoginController implements Initializable {
 
     @FXML
@@ -109,7 +83,7 @@ public class AfterLoginController implements Initializable {
     @FXML
     private Label DM;
     @FXML
-    private AreaChart<?, ?> dashboardChart;
+    private AreaChart<String, Number> dashboardChart;
     @FXML
     private Label name;
     @FXML
@@ -236,7 +210,6 @@ public class AfterLoginController implements Initializable {
     private Label accountName;
     @FXML
     private Button myProf;
-    private Button scenter;
     @FXML
     private Button changePass;
     @FXML
@@ -245,14 +218,6 @@ public class AfterLoginController implements Initializable {
     private Button deleteAccount;
     @FXML
     private Label showTIme;
-    @FXML
-    private Label m;
-    @FXML
-    private Label c;
-    @FXML
-    private Label a;
-    @FXML
-    private Label d;
     @FXML
     private ImageView coach_image_view;
     @FXML
@@ -276,13 +241,31 @@ public class AfterLoginController implements Initializable {
     @FXML
     private TextField Gym_Coaches_Search;
 
-    /**
-     * Initializes the controller class.
-     */
+    public String[] gender = {"Male", "Female", "Others"};
+    public String[] gender2 = {"Male", "Female", "Others"};
+    private final String[] status = {"Active", "Inactive"};
+    private final String[] schedule = {"8am - 10am", "10am - 12pm", "12pm - 2pm", "2pm - 4pm", "4pm - 6pm", "6pm - 8pm", "8pm - 10pm"};
+    private final String[] status2 = {"Paid", "Due"};
+
+    private final CoachRepository coachRepository = new CoachRepository();
+    private final MemberRepository memberRepository = new MemberRepository();
+    private final UserRepository userRepository = new UserRepository();
+    private final CoachValidator coachValidator = new CoachValidator();
+    private final MemberValidator memberValidator = new MemberValidator();
+    private final EmailNotificationService emailNotificationService = new EmailNotificationService();
+    private final ReportService reportService = new ReportService();
+    private final BillingService billingService = new BillingService();
+
+    private ObservableList<coachData> coachListData;
+    private ObservableList<memberData> memberListData;
+    private ObservableList<memberData> paymentDataList;
+
+    private double totalPrice;
+    private double amount;
+    private double change;
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
-
         LocalTime time = LocalTime.now();
         int hour = time.getHour();
 
@@ -297,9 +280,7 @@ public class AfterLoginController implements Initializable {
         DC();
         DM();
         DT();
-
         dahsboardChart();
-
         displayUserName();
 
         coachesGenderList();
@@ -331,97 +312,28 @@ public class AfterLoginController implements Initializable {
         payment.setOnMouseEntered(e -> payment.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
         payment.setOnMouseExited(e -> payment.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
 
-        doLogout.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        doLogout.setOnMouseEntered(e -> doLogout.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        doLogout.setOnMouseExited(e -> doLogout.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        coaches_add.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        coaches_add.setOnMouseEntered(e -> coaches_add.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        coaches_add.setOnMouseExited(e -> coaches_add.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        coaches_delete.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        coaches_delete.setOnMouseEntered(e -> coaches_delete.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        coaches_delete.setOnMouseExited(e -> coaches_delete.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        coaches_update.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        coaches_update.setOnMouseEntered(e -> coaches_update.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        coaches_update.setOnMouseExited(e -> coaches_update.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        coaches_clear.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        coaches_clear.setOnMouseEntered(e -> coaches_clear.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        coaches_clear.setOnMouseExited(e -> coaches_clear.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        members_add.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        members_add.setOnMouseEntered(e -> members_add.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        members_add.setOnMouseExited(e -> members_add.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        members_update.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        members_update.setOnMouseEntered(e -> members_update.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        members_update.setOnMouseExited(e -> members_update.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        members_delete.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        members_delete.setOnMouseEntered(e -> members_delete.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        members_delete.setOnMouseExited(e -> members_delete.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        members_clear.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        members_clear.setOnMouseEntered(e -> members_clear.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        members_clear.setOnMouseExited(e -> members_clear.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        coachesListDownload.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        coachesListDownload.setOnMouseEntered(e -> coachesListDownload.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        coachesListDownload.setOnMouseExited(e -> coachesListDownload.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
         Settings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
         Settings.setOnMouseEntered(e -> Settings.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
         Settings.setOnMouseExited(e -> Settings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        payFull.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        payFull.setOnMouseEntered(e -> payFull.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        payFull.setOnMouseExited(e -> payFull.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        memberListDownload.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        memberListDownload.setOnMouseEntered(e -> memberListDownload.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        memberListDownload.setOnMouseExited(e -> memberListDownload.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        myProf.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        myProf.setOnMouseEntered(e -> myProf.setStyle("-fx-background-color:  #1cb0f6; -fx-text-fill: #1c1c1c;"));
-        myProf.setOnMouseExited(e -> myProf.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        changePass.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        changePass.setOnMouseEntered(e -> changePass.setStyle("-fx-background-color:  #ffde00; -fx-text-fill: #1c1c1c;"));
-        changePass.setOnMouseExited(e -> changePass.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        deleteAccount.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        deleteAccount.setOnMouseEntered(e -> deleteAccount.setStyle("-fx-background-color:  #ff4b4b; -fx-text-fill: #1c1c1c;"));
-        deleteAccount.setOnMouseExited(e -> deleteAccount.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        recoveryAccount.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        recoveryAccount.setOnMouseEntered(e -> recoveryAccount.setStyle("-fx-background-color:  #43c000; -fx-text-fill: #1c1c1c;"));
-        recoveryAccount.setOnMouseExited(e -> recoveryAccount.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
     }
-
-    Alert alert;
 
     @FXML
     private void doLogout(ActionEvent event) throws IOException {
-        alert = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setContentText("Are you sure you want to log out?");
         Optional<ButtonType> option = alert.showAndWait();
 
-        if (option.get().equals(ButtonType.OK)) {
+        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
             Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-
             Stage stage = new Stage();
             Scene scene = new Scene(root);
-
             stage.setScene(scene);
             stage.show();
             doLogout.getScene().getWindow().hide();
         } else {
-            alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("canclled");
-            alert.showAndWait();
+            Alert info = new Alert(Alert.AlertType.INFORMATION);
+            info.setContentText("canclled");
+            info.showAndWait();
         }
     }
 
@@ -438,7 +350,6 @@ public class AfterLoginController implements Initializable {
             DM();
             DT();
             dahsboardChart();
-
         } else if (event.getSource() == coaches) {
             dashboard_form.setVisible(false);
             coach_form.setVisible(true);
@@ -450,7 +361,6 @@ public class AfterLoginController implements Initializable {
             coachesStatusList();
             showCoachData();
             CoachSearch();
-
         } else if (event.getSource() == members) {
             dashboard_form.setVisible(false);
             coach_form.setVisible(false);
@@ -463,7 +373,6 @@ public class AfterLoginController implements Initializable {
             memberSchedule();
             showMemberData();
             MemberSearch();
-
         } else if (event.getSource() == payment) {
             dashboard_form.setVisible(false);
             coach_form.setVisible(false);
@@ -475,7 +384,6 @@ public class AfterLoginController implements Initializable {
             payment_name();
             showPaymentData();
             PaymentSearch();
-
         } else if (event.getSource() == Settings) {
             dashboard_form.setVisible(false);
             coach_form.setVisible(false);
@@ -484,150 +392,80 @@ public class AfterLoginController implements Initializable {
             settings_form.setVisible(true);
 
             String user = data.useremail;
-
-            String sql = "select username from user where email = '" + user + "'";
-
-            try {
-                con = DatabaseConnectionManager.getInstance().getConnection();
-                st = con.createStatement();
-
-                rs = st.executeQuery(sql);
-
-                if (rs.next()) {
-                    String username = rs.getString("username").toUpperCase();
-                    accountName.setText(username);
-                } else {
-                    System.out.println("No results found");
+            if (user != null && !user.trim().isEmpty()) {
+                String username = userRepository.findUsernameByEmail(user);
+                if (username != null) {
+                    accountName.setText(username.toUpperCase());
                 }
-
-            } catch (Exception e) {
-                System.out.println("" + e);
             }
-
         }
-
     }
 
     public void displayUserName() {
         String user = data.useremail;
-
-        String sql = "select username from user where email = '" + user + "'";
-
-        try {
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            if (rs.next()) {
-                String username = rs.getString("username").toUpperCase();
-                name.setText(username);
-            } else {
-                System.out.println("No results found");
+        if (user != null && !user.trim().isEmpty()) {
+            String username = userRepository.findUsernameByEmail(user);
+            if (username != null) {
+                name.setText(username.toUpperCase());
             }
-
-        } catch (Exception e) {
-            System.out.println("" + e);
         }
-
     }
 
-    public String gender[] = {"Male", "Female", "Others"};
-
     public void coachesGenderList() {
-        List<String> genderList = new ArrayList<>();
-        for (String data : gender) {
-            genderList.add(data);
-        }
-        ObservableList listData = FXCollections.observableArrayList(genderList);
+        ObservableList<String> listData = FXCollections.observableArrayList(gender);
         coaches_gender.setItems(listData);
     }
 
-    private String status[] = {"Active", "Inactive"};
-
     public void coachesStatusList() {
-        List<String> statusList = new ArrayList<>();
-        for (String data : status) {
-            statusList.add(data);
-        }
-
-        ObservableList listData = FXCollections.observableArrayList(statusList);
+        ObservableList<String> listData = FXCollections.observableArrayList(status);
         coaches_status.setItems(listData);
     }
 
-    Statement st;
-    ResultSet rs;
-    Connection con;
-
     public ObservableList<coachData> coachDataList() {
-
-        ObservableList<coachData> listData = FXCollections.observableArrayList();
-        String sql = "select * from coach";
-
-        try {
-
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            coachData cd;
-
-            while (rs.next()) {
-                cd = new coachData(rs.getString("coachid"), rs.getString("name"), rs.getString("address"), rs.getString("gender"), rs.getString("phone"), rs.getString("status"), rs.getString("picture"));
-                listData.add(cd);
-            }
-
-        } catch (Exception e) {
-
-        }
-
-        return listData;
+        return FXCollections.observableArrayList(coachRepository.findAll());
     }
-
-    private ObservableList<coachData> coachListData;
 
     public void showCoachData() {
         coachListData = coachDataList();
-
         coaches_col_coachID.setCellValueFactory(new PropertyValueFactory<>("coachid"));
         coaches_col_name.setCellValueFactory(new PropertyValueFactory<>("name"));
         coaches_col_address.setCellValueFactory(new PropertyValueFactory<>("address"));
         coaches_col_gender.setCellValueFactory(new PropertyValueFactory<>("gender"));
         coaches_col_phone.setCellValueFactory(new PropertyValueFactory<>("phone"));
         coaches_col_status.setCellValueFactory(new PropertyValueFactory<>("status"));
-
         coaches_table.setItems(coachListData);
     }
 
     @FXML
     private void coaches_add(ActionEvent event) {
-
         String coachid = coaches_coachID.getText();
-        String name = coaches_name.getText();
+        String coachName = coaches_name.getText();
         String address = coaches_address.getText();
-        String gender = coaches_gender.getSelectionModel().getSelectedItem().toString();
+        String selectedGender = coaches_gender.getSelectionModel().getSelectedItem() != null ? coaches_gender.getSelectionModel().getSelectedItem() : "";
         String phone = coaches_phone.getText();
-        String status = coaches_status.getSelectionModel().getSelectedItem().toString();
-        String Picture = file_path.getText();
+        String selectedStatus = coaches_status.getSelectionModel().getSelectedItem() != null ? coaches_status.getSelectionModel().getSelectedItem() : "";
+        String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        String sql = "INSERT INTO coach (coachid, name, address, gender, phone, status, picture) VALUES ('" + coachid + "', '" + name + "', '" + address + "', '" + gender + "', '" + phone + "', '" + status + "','" + Picture + "')";
+        ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone, selectedStatus);
+        if (!validation.isValid()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText(validation.getErrorMessage());
+            alert.showAndWait();
+            return;
+        }
 
         try {
+            coachData newCoach = new coachData(coachid, coachName, address, selectedGender, phone, selectedStatus, picture);
+            coachRepository.save(newCoach);
 
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            st.executeUpdate(sql);
-
-            alert = new Alert(Alert.AlertType.INFORMATION);
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setContentText("Successfully Added");
-            showCoachData();
             alert.showAndWait();
-
+            showCoachData();
+            coaches_clear(event);
         } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText(e.getMessage());
             alert.showAndWait();
         }
     }
@@ -635,41 +473,42 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void coaches_update(ActionEvent event) {
         String coachid = coaches_coachID.getText();
-        String name = coaches_name.getText();
+        String coachName = coaches_name.getText();
         String address = coaches_address.getText();
-        String gender = coaches_gender.getSelectionModel().getSelectedItem().toString();
+        String selectedGender = coaches_gender.getSelectionModel().getSelectedItem() != null ? coaches_gender.getSelectionModel().getSelectedItem() : "";
         String phone = coaches_phone.getText();
-        String status = coaches_status.getSelectionModel().getSelectedItem().toString();
-        String Picture = file_path.getText();
+        String selectedStatus = coaches_status.getSelectionModel().getSelectedItem() != null ? coaches_status.getSelectionModel().getSelectedItem() : "";
+        String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        Picture = Picture.replace("\\", "\\\\");
+        ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone, selectedStatus);
+        if (!validation.isValid()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText(validation.getErrorMessage());
+            alert.showAndWait();
+            return;
+        }
 
-        String sql = "update coach set name = '" + name + "', address = '" + address + "', gender = '" + gender + "', phone = '" + phone + "', status = '" + status + "', picture = '" + Picture + "' where coachid = '" + coachid + "'";
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setContentText("Are you sure you want to update Coach ID : '" + coachid + "'");
+        Optional<ButtonType> option = confirm.showAndWait();
 
-        try {
+        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+            try {
+                coachData updatedCoach = new coachData(coachid, coachName, address, selectedGender, phone, selectedStatus, picture);
+                coachRepository.update(updatedCoach);
 
-            alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setContentText("Are you suer you want to update Coach ID : '" + coaches_coachID.getText() + "'");
-            Optional<ButtonType> option = alert.showAndWait();
-            if (option.get().equals(ButtonType.OK)) {
-                con = DatabaseConnectionManager.getInstance().getConnection();
-                st = con.createStatement();
-
-                st.executeUpdate(sql);
-
-                alert = new Alert(Alert.AlertType.INFORMATION);
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setContentText("Successfully updated");
-                showCoachData();
                 alert.showAndWait();
-            } else {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("update Cenclled");
+                showCoachData();
+            } catch (Exception e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setContentText(e.getMessage());
                 alert.showAndWait();
             }
-
-        } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
+        } else {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setContentText("update Cenclled");
             alert.showAndWait();
         }
     }
@@ -677,36 +516,35 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void coaches_delete(ActionEvent event) {
         String coachid = coaches_coachID.getText();
-
-        String sql = "delete from coach where coachid = '" + coachid + "'";
-
-        try {
-
-            alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setContentText("Are you suer you want to delete Coach ID : '" + coaches_coachID.getText() + "'");
-            Optional<ButtonType> option = alert.showAndWait();
-            if (option.get().equals(ButtonType.OK)) {
-                con = DatabaseConnectionManager.getInstance().getConnection();
-                st = con.createStatement();
-
-                st.executeUpdate(sql);
-
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Successfully Deleted");
-                showCoachData();
-                alert.showAndWait();
-            } else {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Delete Cenclled");
-                alert.showAndWait();
-            }
-
-        } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
+        if (coachid == null || coachid.trim().isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText("Please select a coach to delete.");
             alert.showAndWait();
+            return;
         }
 
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setContentText("Are you sure you want to delete Coach ID : '" + coachid + "'");
+        Optional<ButtonType> option = confirm.showAndWait();
+
+        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+            try {
+                coachRepository.deleteById(coachid);
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setContentText("Successfully Deleted");
+                alert.showAndWait();
+                showCoachData();
+                coaches_clear(event);
+            } catch (Exception e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            }
+        } else {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setContentText("Delete Cenclled");
+            alert.showAndWait();
+        }
     }
 
     @FXML
@@ -723,123 +561,60 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     public void coachesSelect() {
-        coachData cd = (coachData) coaches_table.getSelectionModel().getSelectedItem();
+        coachData cd = coaches_table.getSelectionModel().getSelectedItem();
         int num = coaches_table.getSelectionModel().getSelectedIndex();
-        if ((num = -1) < -1) {
+        if (num < 0 || cd == null) {
             return;
         }
         coaches_coachID.setText(cd.getCoachid());
         coaches_name.setText(cd.getName());
         coaches_address.setText(cd.getAddress());
-        coaches_phone.setText(String.valueOf(cd.getPhone()));
+        coaches_phone.setText(cd.getPhone());
         coaches_gender.setValue(cd.getGender());
         coaches_status.setValue(cd.getStatus());
 
-        String picture = "file:" + cd.getPicture();
-
-        Image image = new Image(picture);
-
-        coach_image_view.setImage(image);
-
-        String path = cd.getPicture();
-
-        file_path.setText(path);
-
-    }
-
-    private JasperDesign loadReportDesign(String resourcePath) throws Exception {
-        try (InputStream reportStream = getClass().getResourceAsStream(resourcePath)) {
-            if (reportStream == null) {
-                throw new FileNotFoundException("Report resource not found: " + resourcePath);
+        if (cd.getPicture() != null && !cd.getPicture().isEmpty()) {
+            try {
+                Image image = new Image("file:" + cd.getPicture());
+                coach_image_view.setImage(image);
+                file_path.setText(cd.getPicture());
+            } catch (Exception ignored) {
             }
-            return JRXmlLoader.load(reportStream);
+        } else {
+            coach_image_view.setImage(null);
+            file_path.setText("");
         }
     }
 
     @FXML
     private void docoachesListDownload(ActionEvent event) {
         try {
-
-            con = DatabaseConnectionManager.getInstance().getConnection();
-
-            JasperDesign jdesign = loadReportDesign("/gym3/reports/coachList.jrxml");
-
-            String sql = "select * from coach";
-            JRDesignQuery updateQuery = new JRDesignQuery();
-
-            updateQuery.setText(sql);
-
-            jdesign.setQuery(updateQuery);
-
-            JasperReport jreport = JasperCompileManager.compileReport(jdesign);
-            JasperPrint jprint = JasperFillManager.fillReport(jreport, null, con);
-
-            JasperViewer.viewReport(jprint, false);
-
+            reportService.generateCoachListReport();
         } catch (Exception e) {
-            System.out.println("" + e);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText("Failed to generate coach report: " + e.getMessage());
+            alert.showAndWait();
         }
     }
 
-    public String gender2[] = {"Male", "Female", "Others"};
-
     public void memberGenderList() {
-        List<String> genderList = new ArrayList<>();
-        for (String data : gender2) {
-            genderList.add(data);
-        }
-        ObservableList listData = FXCollections.observableArrayList(genderList);
+        ObservableList<String> listData = FXCollections.observableArrayList(gender2);
         members_gender.setItems(listData);
     }
 
-    private String schedule[] = {"8am - 10am", "10am - 12pm", "12pm - 2pm", "2pm - 4pm", "4pm - 6pm", "6pm - 8pm", "8pm - 10pm"};
-
     public void memberSchedule() {
-        List<String> scheduleList = new ArrayList<>();
-        for (String data : schedule) {
-            scheduleList.add(data);
-        }
-        ObservableList listData = FXCollections.observableArrayList(scheduleList);
+        ObservableList<String> listData = FXCollections.observableArrayList(schedule);
         members_schedule.setItems(listData);
+    }
 
+    public void memberStatus() {
+        ObservableList<String> listData = FXCollections.observableArrayList(status2);
+        members_status.setItems(listData);
     }
 
     private ObservableList<memberData> memberDataList() {
-        ObservableList<memberData> listData = FXCollections.observableArrayList();
-
-        String sql = "select * from member";
-        try {
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            memberData md;
-            while (rs.next()) {
-                md = new memberData(rs.getString("email"),
-                        rs.getInt("id"),
-                        rs.getString("memberid"),
-                        rs.getString("name"),
-                        rs.getString("address"),
-                        rs.getString("phone"),
-                        rs.getString("gender"),
-                        rs.getString("schedule"),
-                        rs.getString("startDate"),
-                        rs.getString("endDate"),
-                        rs.getString("price"),
-                        rs.getString("status"),
-                        rs.getString("picture"));
-
-                listData.add(md);
-            }
-
-        } catch (Exception e) {
-
-        }
-        return listData;
+        return FXCollections.observableArrayList(memberRepository.findAll());
     }
-
-    private ObservableList<memberData> memberListData;
 
     public void showMemberData() {
         memberListData = memberDataList();
@@ -850,99 +625,92 @@ public class AfterLoginController implements Initializable {
         member_col_phone.setCellValueFactory(new PropertyValueFactory<>("phone"));
         member_col_gender.setCellValueFactory(new PropertyValueFactory<>("gender"));
         member_col_schedule.setCellValueFactory(new PropertyValueFactory<>("schedule"));
-
         member_col_startDate.setCellValueFactory(new PropertyValueFactory<>("startDate"));
         member_col_endDate.setCellValueFactory(new PropertyValueFactory<>("endDate"));
         member_col_price.setCellValueFactory(new PropertyValueFactory<>("price"));
         member_col_status.setCellValueFactory(new PropertyValueFactory<>("status"));
-
         members_table.setItems(memberListData);
-
     }
 
     @FXML
     public void memberSelect() {
         memberData md = members_table.getSelectionModel().getSelectedItem();
         int num = members_table.getSelectionModel().getSelectedIndex();
-        if ((num = -1) < -1) {
+        if (num < 0 || md == null) {
             return;
         }
+
         members_email.setText(md.getEmail());
         members_memberid.setText(md.getMemberid());
         members_name.setText(md.getName());
         members_address.setText(md.getAddress());
-        members_phone.setText(String.valueOf(md.getPhone()));
+        members_phone.setText(md.getPhone());
 
-        members_startDate.setValue(LocalDate.parse(String.valueOf(md.getStartDate())));
-        members_endDate.setValue(LocalDate.parse(String.valueOf(md.getEndDate())));
+        if (md.getStartDate() != null && !md.getStartDate().isEmpty()) {
+            members_startDate.setValue(LocalDate.parse(md.getStartDate()));
+        }
+        if (md.getEndDate() != null && !md.getEndDate().isEmpty()) {
+            members_endDate.setValue(LocalDate.parse(md.getEndDate()));
+        }
 
-        String picture = "file:" + md.getPicture();
-
-        Image image = new Image(picture);
-
-        member_image_view.setImage(image);
-
-        String path = md.getPicture();
-
-        file_path.setText(path);
+        if (md.getPicture() != null && !md.getPicture().isEmpty()) {
+            try {
+                Image image = new Image("file:" + md.getPicture());
+                member_image_view.setImage(image);
+                file_path.setText(md.getPicture());
+            } catch (Exception ignored) {
+            }
+        } else {
+            member_image_view.setImage(null);
+            file_path.setText("");
+        }
 
         members_gender.setValue(md.getGender());
         members_status.setValue(md.getStatus());
         members_schedule.setValue(md.getSchedule());
-
-    }
-
-    private int totalDays;
-    private double price;
-
-    private String status2[] = {"Paid", "Due"};
-
-    public void memberStatus() {
-        List<String> memberStatus = new ArrayList<>();
-        for (String data : status2) {
-            memberStatus.add(data);
-        }
-        ObservableList listData = FXCollections.observableArrayList(memberStatus);
-        members_status.setItems(listData);
     }
 
     @FXML
     private void members_add(ActionEvent event) {
         String email = members_email.getText();
         String memberid = members_memberid.getText();
-        String name = members_name.getText();
+        String memberName = members_name.getText();
         String address = members_address.getText();
         String phone = members_phone.getText();
-        String gender = members_gender.getSelectionModel().getSelectedItem().toString();
-        String schedule = members_schedule.getSelectionModel().getSelectedItem().toString();
+        String selectedGender = members_gender.getSelectionModel().getSelectedItem() != null ? members_gender.getSelectionModel().getSelectedItem() : "";
+        String selectedSchedule = members_schedule.getSelectionModel().getSelectedItem() != null ? members_schedule.getSelectionModel().getSelectedItem() : "";
+        LocalDate startDate = members_startDate.getValue();
+        LocalDate endDate = members_endDate.getValue();
+        String selectedStatus = members_status.getSelectionModel().getSelectedItem() != null ? members_status.getSelectionModel().getSelectedItem() : "";
+        String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        String startDate = String.valueOf(members_startDate.getValue());
-        String endDate = String.valueOf(members_endDate.getValue());
+        ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone, selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
+        if (!validation.isValid()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText(validation.getErrorMessage());
+            alert.showAndWait();
+            return;
+        }
 
-        totalDays = (int) ChronoUnit.DAYS.between(members_startDate.getValue(), members_endDate.getValue());
-        price = (totalDays * 50);
-
-        String status = members_status.getSelectionModel().getSelectedItem().toString();
-
-        String Picture = file_path.getText();
-
-        String sql = "INSERT INTO member (email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture) VALUES ('" + email + "','" + memberid + "','" + name + "','" + address + "','" + phone + "','" + gender + "','" + schedule + "','" + startDate + "','" + endDate + "','" + price + "','" + status + "','" + Picture + "')";
+        long days = ChronoUnit.DAYS.between(startDate, endDate);
+        double calculatedPrice = days * 50.0;
 
         try {
+            memberData newMember = new memberData(
+                    email, 0, memberid, memberName, address, phone, selectedGender,
+                    selectedSchedule, startDate.toString(), endDate.toString(),
+                    String.valueOf(calculatedPrice), selectedStatus, picture
+            );
+            memberRepository.save(newMember);
 
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            st.executeUpdate(sql);
-
-            alert = new Alert(Alert.AlertType.INFORMATION);
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setContentText("Successfully Added");
-            showMemberData();
             alert.showAndWait();
-
+            showMemberData();
+            members_clear(event);
         } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText(e.getMessage());
             alert.showAndWait();
         }
     }
@@ -951,51 +719,52 @@ public class AfterLoginController implements Initializable {
     private void members_update(ActionEvent event) {
         String email = members_email.getText();
         String memberid = members_memberid.getText();
-        String name = members_name.getText();
+        String memberName = members_name.getText();
         String address = members_address.getText();
         String phone = members_phone.getText();
-        String gender = members_gender.getSelectionModel().getSelectedItem().toString();
-        String schedule = members_schedule.getSelectionModel().getSelectedItem().toString();
+        String selectedGender = members_gender.getSelectionModel().getSelectedItem() != null ? members_gender.getSelectionModel().getSelectedItem() : "";
+        String selectedSchedule = members_schedule.getSelectionModel().getSelectedItem() != null ? members_schedule.getSelectionModel().getSelectedItem() : "";
+        LocalDate startDate = members_startDate.getValue();
+        LocalDate endDate = members_endDate.getValue();
+        String selectedStatus = members_status.getSelectionModel().getSelectedItem() != null ? members_status.getSelectionModel().getSelectedItem() : "";
+        String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        String startDate = String.valueOf(members_startDate.getValue());
-        String endDate = String.valueOf(members_endDate.getValue());
-        String status = members_status.getSelectionModel().getSelectedItem().toString();
+        ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone, selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
+        if (!validation.isValid()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText(validation.getErrorMessage());
+            alert.showAndWait();
+            return;
+        }
 
-        totalDays = (int) ChronoUnit.DAYS.between(members_startDate.getValue(), members_endDate.getValue());
-        price = (totalDays * 50);
-        double y;
-        y = price;
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setContentText("Are you sure you want to update member ID : '" + memberid + "'");
+        Optional<ButtonType> option = confirm.showAndWait();
 
-        String Picture = file_path.getText();
+        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+            long days = ChronoUnit.DAYS.between(startDate, endDate);
+            double calculatedPrice = days * 50.0;
 
-        Picture = Picture.replace("\\", "\\\\");
+            try {
+                memberData updatedMember = new memberData(
+                        email, 0, memberid, memberName, address, phone, selectedGender,
+                        selectedSchedule, startDate.toString(), endDate.toString(),
+                        String.valueOf(calculatedPrice), selectedStatus, picture
+                );
+                memberRepository.update(updatedMember);
 
-        String sql = "update member set email = '" + email + "', name = '" + name + "', address = '" + address + "', phone = '" + phone + "', gender ='" + gender + "', schedule = '" + schedule + "', startDate = '" + startDate + "', endDate = '" + endDate + "' , price = '" + y + "', status = '" + status + "' ,picture = '" + Picture + "' where memberid = '" + memberid + "'";
-
-        try {
-
-            alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setContentText("Are you suer you want to update member ID : '" + members_memberid.getText() + "'");
-            Optional<ButtonType> option = alert.showAndWait();
-            if (option.get().equals(ButtonType.OK)) {
-                con = DatabaseConnectionManager.getInstance().getConnection();
-                st = con.createStatement();
-
-                st.executeUpdate(sql);
-
-                alert = new Alert(Alert.AlertType.INFORMATION);
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setContentText("Successfully updated");
-                showMemberData();
                 alert.showAndWait();
-            } else {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("update Cenclled");
+                showMemberData();
+            } catch (Exception e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setContentText(e.getMessage());
                 alert.showAndWait();
             }
-
-        } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
+        } else {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setContentText("update Cenclled");
             alert.showAndWait();
         }
     }
@@ -1003,32 +772,33 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void members_delete(ActionEvent event) {
         String memberid = members_memberid.getText();
+        if (memberid == null || memberid.trim().isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText("Please select a member to delete.");
+            alert.showAndWait();
+            return;
+        }
 
-        String sql = "delete from member where memberid = '" + memberid + "'";
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setContentText("Are you sure you want to delete member ID : '" + memberid + "'");
+        Optional<ButtonType> option = confirm.showAndWait();
 
-        try {
-
-            alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setContentText("Are you suer you want to delete member ID : '" + members_memberid.getText() + "'");
-            Optional<ButtonType> option = alert.showAndWait();
-            if (option.get().equals(ButtonType.OK)) {
-                con = DatabaseConnectionManager.getInstance().getConnection();
-                st = con.createStatement();
-
-                st.executeUpdate(sql);
-
-                alert = new Alert(Alert.AlertType.INFORMATION);
+        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+            try {
+                memberRepository.deleteByMemberId(memberid);
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setContentText("Successfully deleted");
-                showMemberData();
                 alert.showAndWait();
-            } else {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Delete Cenclled");
+                showMemberData();
+                members_clear(event);
+            } catch (Exception e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setContentText(e.getMessage());
                 alert.showAndWait();
             }
-        } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
+        } else {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setContentText("Delete Cenclled");
             alert.showAndWait();
         }
     }
@@ -1040,7 +810,6 @@ public class AfterLoginController implements Initializable {
         members_name.setText("");
         members_address.setText("");
         members_phone.setText("");
-
         members_endDate.setValue(null);
         members_startDate.setValue(null);
         members_status.getSelectionModel().clearSelection();
@@ -1053,404 +822,270 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void domemberListDownload(ActionEvent event) {
         try {
-
-            con = DatabaseConnectionManager.getInstance().getConnection();
-
-            JasperDesign jdesign = loadReportDesign("/gym3/reports/memberList.jrxml");
-
-            String sql = "select * from member";
-            JRDesignQuery updateQuery = new JRDesignQuery();
-
-            updateQuery.setText(sql);
-
-            jdesign.setQuery(updateQuery);
-
-            JasperReport jreport = JasperCompileManager.compileReport(jdesign);
-            JasperPrint jprint = JasperFillManager.fillReport(jreport, null, con);
-
-            JasperViewer.viewReport(jprint, false);
-
+            reportService.generateMemberListReport();
         } catch (Exception e) {
-            System.out.println("" + e);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText("Failed to generate member report: " + e.getMessage());
+            alert.showAndWait();
         }
-
     }
 
     public ObservableList<memberData> paymentListData() {
-
-        ObservableList<memberData> listData = FXCollections.observableArrayList();
-        String sql = "select * from member";
-        try {
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            memberData md;
-            while (rs.next()) {
-                md = new memberData(rs.getString("email"),
-                        rs.getInt("id"),
-                        rs.getString("memberid"),
-                        rs.getString("name"),
-                        rs.getString("address"),
-                        rs.getString("phone"),
-                        rs.getString("gender"),
-                        rs.getString("schedule"),
-                        rs.getString("startDate"),
-                        rs.getString("endDate"),
-                        rs.getString("price"),
-                        rs.getString("status"),
-                        rs.getString("picture"));
-
-                listData.add(md);
-
-            }
-
-        } catch (Exception e) {
-
-        }
-        return listData;
+        return FXCollections.observableArrayList(memberRepository.findAll());
     }
-
-    private ObservableList<memberData> paymentDataList;
 
     public void showPaymentData() {
         paymentDataList = paymentListData();
-
         payment_col_email.setCellValueFactory(new PropertyValueFactory<>("email"));
         payment_col_memberid.setCellValueFactory(new PropertyValueFactory<>("memberid"));
         payment_col_name.setCellValueFactory(new PropertyValueFactory<>("name"));
         payment_col_startDate.setCellValueFactory(new PropertyValueFactory<>("startDate"));
         payment_col_endDate.setCellValueFactory(new PropertyValueFactory<>("endDate"));
         payment_col_status.setCellValueFactory(new PropertyValueFactory<>("status"));
-
         payment_table.setItems(paymentDataList);
     }
 
-    private double totalPrice;
-
     public void displayTotal() {
-        String sql = "select price from member where name  = '" + payment_name.getSelectionModel().getSelectedItem() + "' and memberid = '" + payment_memberid.getSelectionModel().getSelectedItem() + "'";
+        String selectedName = payment_name.getSelectionModel().getSelectedItem();
+        String selectedId = payment_memberid.getSelectionModel().getSelectedItem();
 
-        try {
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-            if (rs.next()) {
-                totalPrice = rs.getDouble("price");
+        if (selectedName != null && selectedId != null) {
+            Double price = memberRepository.findPriceByNameAndMemberId(selectedName, selectedId);
+            if (price != null) {
+                totalPrice = price;
             }
-
-        } catch (Exception e) {
-
         }
-
     }
 
     public void paymentDisplayTotal() {
         displayTotal();
-        payment_total.setText("" + totalPrice);
+        payment_total.setText(String.valueOf(totalPrice));
     }
-
-    private double amount, change;
 
     public void paymentClear() {
         payment_name.getSelectionModel().clearSelection();
-        payment_memberid.getSelectionModel().clearSelection();;
+        payment_memberid.getSelectionModel().clearSelection();
         payment_total.setText("$0.0");
         payment_amount.setText("$0.0");
         payment_change.setText("$0.0");
+        totalPrice = 0.0;
     }
 
     @FXML
     public void payment_memberid() {
-
-        String sql = "select memberid from member where status = 'Due'";
-
-        try {
-            ObservableList listData = FXCollections.observableArrayList();
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            while (rs.next()) {
-                listData.add(rs.getString("memberid"));
-
-            }
-
-            payment_name();
-            payment_memberid.setItems(listData);
-
-           
-
-        } catch (Exception e) {
-            System.out.println("" + e);
-        }
+        List<String> dueIds = memberRepository.findMemberIdsByStatus("Due");
+        ObservableList<String> listData = FXCollections.observableArrayList(dueIds);
+        payment_memberid.setItems(listData);
+        payment_name();
     }
 
     @FXML
     public void payment_name() {
-        String sql = "select name from member where memberid = '" + payment_memberid.getSelectionModel().getSelectedItem() + "'";
+        String selectedId = payment_memberid.getSelectionModel().getSelectedItem();
+        ObservableList<String> listData = FXCollections.observableArrayList();
 
-        try {
-            ObservableList listData = FXCollections.observableArrayList();
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            if (rs.next()) {
-                listData.add(rs.getString("name"));
+        if (selectedId != null && !selectedId.isEmpty()) {
+            String memberName = memberRepository.findNameByMemberId(selectedId);
+            if (memberName != null) {
+                listData.add(memberName);
             }
-            paymentDisplayTotal();
-            payment_name.setItems(listData);
-
-            
-
-        } catch (Exception e) {
-            System.out.println("" + e);
         }
-
+        payment_name.setItems(listData);
+        paymentDisplayTotal();
     }
 
     @FXML
     public void payment_amount() {
-
         paymentDisplayTotal();
-        amount = Double.parseDouble(payment_amount.getText());
-
-        if (amount >= totalPrice) {
-            change = amount - totalPrice;
-            payment_change.setText("" + change);
+        try {
+            amount = Double.parseDouble(payment_amount.getText());
+            if (amount >= totalPrice) {
+                change = amount - totalPrice;
+                payment_change.setText(String.valueOf(change));
+            }
+        } catch (NumberFormatException ignored) {
         }
-
     }
 
     @FXML
     private void payFull(ActionEvent event) {
         if (payment_memberid.getSelectionModel().isEmpty()) {
-            alert = new Alert(Alert.AlertType.ERROR);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setContentText("Please Select member");
             alert.showAndWait();
-        } else {
-            String memberid = (String) payment_memberid.getSelectionModel().getSelectedItem();
-            String sql = "update member set status = 'Paid' where memberid = '" + memberid + "'";
-            String name = (String) payment_name.getSelectionModel().getSelectedItem();
+            return;
+        }
 
+        String memberid = payment_memberid.getSelectionModel().getSelectedItem();
+        String memberName = payment_name.getSelectionModel().getSelectedItem();
+
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setContentText("Are you sure you want to payment member ID : '" + memberid + "'");
+        Optional<ButtonType> option = confirm.showAndWait();
+
+        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
             try {
-                alert = new Alert(Alert.AlertType.CONFIRMATION);
-                alert.setContentText("Are you sure you want to payment member ID : '" + memberid + "'");
-                Optional<ButtonType> option = alert.showAndWait();
+                PaymentRequest request = new PaymentRequest(memberid, memberName, amount, totalPrice, PaymentMethod.CASH);
+                Receipt receipt = billingService.processPayment(request);
 
-                if (option.get().equals(ButtonType.OK)) {
-                    con = DatabaseConnectionManager.getInstance().getConnection();
-                    st = con.createStatement();
-
-                    st.executeUpdate(sql);
-
-                    String gmail = null;
-                    String getEmailSql = "select email from member where memberid = '" + memberid + "'";
-                    ResultSet rs = st.executeQuery(getEmailSql);
-                    if (rs.next()) {
-                        gmail = rs.getString("email");
-                    }
-
-                    String subject = "Payment received";
-                    String body = "Dear " + name + ",\n\nYour payment has been received. Thank you for your membership.\n\nRegards,\nThe Fitness Club";
-                    sendEmail(gmail, subject, body);
-
-                    alert = new Alert(Alert.AlertType.INFORMATION);
+                if (receipt.isSuccessful()) {
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
                     alert.setContentText("Updated");
                     alert.showAndWait();
+
                     showPaymentData();
-
                     paymentClear();
-
+                } else {
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.setContentText(receipt.getMessage());
+                    alert.showAndWait();
                 }
             } catch (Exception e) {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("" + e);
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setContentText(e.getMessage());
                 alert.showAndWait();
             }
-
-            String sql2 = "select * from member where memberid = '" + memberid + "'";
-
-            try {
-
-                con = DatabaseConnectionManager.getInstance().getConnection();
-
-                JasperDesign jdesign = loadReportDesign("/gym3/reports/payment.jrxml");
-
-                JRDesignQuery updateQuery = new JRDesignQuery();
-
-                updateQuery.setText(sql2);
-
-                jdesign.setQuery(updateQuery);
-
-                JasperReport jreport = JasperCompileManager.compileReport(jdesign);
-                JasperPrint jprint = JasperFillManager.fillReport(jreport, null, con);
-
-                JasperViewer.viewReport(jprint, false);
-
-            } catch (Exception e) {
-                System.out.println("" + e);
-            }
-
         }
-
     }
 
-    private void sendEmail(String name, String subject, String body) {
-        String from = "javatesbot1@gmail.com";
-        String password = "zfgcaacakmiguvox";
-        String host = "smtp.gmail.com";
-        String port = "587";
+    @FXML
+    public void paymentSelect() {
+        memberData md = payment_table.getSelectionModel().getSelectedItem();
+        int num = payment_table.getSelectionModel().getSelectedIndex();
+        if (num < 0 || md == null) {
+            return;
+        }
 
-        String attachmentPath = "/gym3/reports/payment.jrxml";
-
-        Properties props = new Properties();
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.host", host);
-        props.put("mail.smtp.port", port);
-
-        Session session = Session.getInstance(props, new Authenticator() {
-            @Override
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(from, password);
+        if (md.getPicture() != null && !md.getPicture().isEmpty()) {
+            try {
+                Image image = new Image("file:" + md.getPicture());
+                payment_image_view.setImage(image);
+            } catch (Exception ignored) {
             }
+        } else {
+            payment_image_view.setImage(null);
+        }
+
+        payment_memberid.setValue(md.getMemberid());
+        payment_name.setValue(md.getName());
+        payment_total.setText(String.valueOf(md.getPrice()));
+    }
+
+    @FXML
+    public void PaymentSearch() {
+        FilteredList<memberData> filter = new FilteredList<>(memberListData, e -> true);
+        payment_Search.textProperty().addListener((observable, oldValue, newValue) -> {
+            filter.setPredicate(predicateMemberData -> {
+                if (newValue == null || newValue.isEmpty()) {
+                    return true;
+                }
+                String searchKey = newValue.toLowerCase();
+                return (predicateMemberData.getEmail() != null && predicateMemberData.getEmail().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getId() != null && String.valueOf(predicateMemberData.getId()).contains(searchKey))
+                        || (predicateMemberData.getName() != null && predicateMemberData.getName().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStartDate() != null && predicateMemberData.getStartDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getEndDate() != null && predicateMemberData.getEndDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStatus() != null && predicateMemberData.getStatus().toLowerCase().contains(searchKey));
+            });
         });
 
-        try {
-            Message message = new MimeMessage(session);
-            message.setFrom(new InternetAddress(from));
-            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(name));
-            message.setSubject(subject);
-            message.setText(body);
+        SortedList<memberData> sortList = new SortedList<>(filter);
+        sortList.comparatorProperty().bind(payment_table.comparatorProperty());
+        payment_table.setItems(sortList);
+    }
 
-            Transport.send(message);
+    @FXML
+    public void MemberSearch() {
+        FilteredList<memberData> filter = new FilteredList<>(memberListData, e -> true);
+        Gym_member_search.textProperty().addListener((observable, oldValue, newValue) -> {
+            filter.setPredicate(predicateMemberData -> {
+                if (newValue == null || newValue.isEmpty()) {
+                    return true;
+                }
+                String searchKey = newValue.toLowerCase();
+                return (predicateMemberData.getEmail() != null && predicateMemberData.getEmail().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getId() != null && String.valueOf(predicateMemberData.getId()).contains(searchKey))
+                        || (predicateMemberData.getName() != null && predicateMemberData.getName().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getAddress() != null && predicateMemberData.getAddress().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getPhone() != null && predicateMemberData.getPhone().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getGender() != null && predicateMemberData.getGender().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getSchedule() != null && predicateMemberData.getSchedule().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStartDate() != null && predicateMemberData.getStartDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getEndDate() != null && predicateMemberData.getEndDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStatus() != null && predicateMemberData.getStatus().toLowerCase().contains(searchKey));
+            });
+        });
 
-            System.out.println("Message sent successfully.");
-        } catch (MessagingException e) {
-            throw new RuntimeException(e);
-        }
+        SortedList<memberData> sortList = new SortedList<>(filter);
+        sortList.comparatorProperty().bind(members_table.comparatorProperty());
+        members_table.setItems(sortList);
+    }
+
+    @FXML
+    public void CoachSearch() {
+        FilteredList<coachData> filter = new FilteredList<>(coachListData, e -> true);
+        Gym_Coaches_Search.textProperty().addListener((observable, oldValue, newValue) -> {
+            filter.setPredicate(predicateCoachData -> {
+                if (newValue == null || newValue.isEmpty()) {
+                    return true;
+                }
+                String searchKey = newValue.toLowerCase();
+                return (predicateCoachData.getCoachid() != null && predicateCoachData.getCoachid().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getName() != null && predicateCoachData.getName().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getAddress() != null && predicateCoachData.getAddress().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getGender() != null && predicateCoachData.getGender().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getPhone() != null && predicateCoachData.getPhone().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getStatus() != null && predicateCoachData.getStatus().toLowerCase().contains(searchKey));
+            });
+        });
+
+        SortedList<coachData> sortList = new SortedList<>(filter);
+        sortList.comparatorProperty().bind(coaches_table.comparatorProperty());
+        coaches_table.setItems(sortList);
     }
 
     public void DC() {
-        int tc = 0;
-        String sql = "select count(*) from coach where status = 'Active'";
-        try {
-
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-            if (rs.next()) {
-                tc = rs.getInt(1);
-            }
-            DC.setText("" + tc);
-
-        } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
-            alert.showAndWait();
-        }
-
+        int count = coachRepository.countActiveCoaches();
+        DC.setText(String.valueOf(count));
     }
 
     public void DM() {
-        String sql = "select count(*) from member where status = 'Paid'";
-
-        int tm = 0;
-        try {
-
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            if (rs.next()) {
-                tm = rs.getInt(1);
-            }
-
-            DM.setText("" + tm);
-
-        } catch (Exception e) {
-
-        }
-
+        int count = memberRepository.countPaidMembers();
+        DM.setText(String.valueOf(count));
     }
 
     public void DT() {
-        String sql = "select sum(price) from member where status = 'Paid'";
-
-        try {
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            double dt = 0;
-
-            if (rs.next()) {
-                dt = rs.getDouble(1);
-            }
-            DT.setText("$ " + dt);
-        } catch (Exception e) {
-
-        }
+        double total = memberRepository.sumPaidMemberPrices();
+        DT.setText("$ " + total);
     }
 
     public void dahsboardChart() {
-
         dashboardChart.getData().clear();
-        String sql = "select startDate, sum(price) from member where status = 'Paid' group by startDate order by startDate asc limit 10";
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
 
-        XYChart.Series chart = new XYChart.Series();
-
-        try {
-
-            con = DatabaseConnectionManager.getInstance().getConnection();
-            st = con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            while (rs.next()) {
-                chart.getData().add(new XYChart.Data(rs.getString(1), rs.getDouble(2)));
-
-            }
-
-            dashboardChart.getData().add(chart);
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        List<MemberRepository.IncomeSummary> summaries = memberRepository.findIncomeByStartDate(10);
+        for (MemberRepository.IncomeSummary summary : summaries) {
+            series.getData().add(new XYChart.Data<>(summary.getDate(), summary.getTotal()));
         }
-
+        dashboardChart.getData().add(series);
     }
 
     @FXML
     private void myProf(ActionEvent event) throws IOException {
-
         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/MyProf.fxml"));
-
         Stage stage = new Stage();
         Scene scene = new Scene(root);
-
         stage.setTitle("My Profile");
         stage.setScene(scene);
         stage.show();
         Settings.getScene().getWindow().hide();
-
     }
 
     @FXML
     private void changePass(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/changePassword.fxml"));
-
         Stage stage = new Stage();
         Scene scene = new Scene(root);
-
         stage.setTitle("Change Password");
         stage.setScene(scene);
         stage.show();
@@ -1460,10 +1095,8 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void recoveryAccount(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/recoveryAccount.fxml"));
-
         Stage stage = new Stage();
         Scene scene = new Scene(root);
-
         stage.setTitle("Recovery Account");
         stage.setScene(scene);
         stage.show();
@@ -1473,10 +1106,8 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void deleteAccount(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/deleteAccount.fxml"));
-
         Stage stage = new Stage();
         Scene scene = new Scene(root);
-
         stage.setTitle("Delete Account");
         stage.setScene(scene);
         stage.show();
@@ -1486,203 +1117,28 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void InsertImageCoach(ActionEvent event) {
         FileChooser open = new FileChooser();
-
         Stage stage = (Stage) left_main.getScene().getWindow();
-
         File file = open.showOpenDialog(stage);
 
         if (file != null) {
-
-            String path = file.getAbsolutePath();
-
-            path = path.replace("\\", "\\\\");
-
+            String path = file.getAbsolutePath().replace("\\", "\\\\");
             file_path.setText(path);
-
             Image image = new Image(file.toURI().toString());
-
             coach_image_view.setImage(image);
-
-        } else {
-
-            System.out.println("NO DATA EXIST!");
-
         }
     }
 
     @FXML
     private void InsertImageMember(ActionEvent event) {
         FileChooser open = new FileChooser();
-
         Stage stage = (Stage) left_main2.getScene().getWindow();
-
         File file = open.showOpenDialog(stage);
 
         if (file != null) {
-
-            String path = file.getAbsolutePath();
-
-            path = path.replace("\\", "\\\\");
-
+            String path = file.getAbsolutePath().replace("\\", "\\\\");
             file_path.setText(path);
-
             Image image = new Image(file.toURI().toString());
-
             member_image_view.setImage(image);
-
-        } else {
-
-            System.out.println("NO DATA EXIST!");
-
         }
     }
-
-    @FXML
-    public void paymentSelect() {
-        memberData md = payment_table.getSelectionModel().getSelectedItem();
-        int num = payment_table.getSelectionModel().getSelectedIndex();
-        if ((num = -1) < -1) {
-            return;
-        }
-
-        String picture = "file:" + md.getPicture();
-
-        Image image = new Image(picture);
-
-        payment_image_view.setImage(image);
-        payment_memberid.setValue(md.getMemberid());
-        payment_name.setValue(md.getName());
-        payment_total.setText(String.valueOf(md.getPrice()));
-        
-        
-        
-        
-
-    }
-
-    
-
-    @FXML
-    public void PaymentSearch() {
-        FilteredList<memberData> filter = new FilteredList<>(memberListData, e -> true);
-        payment_Search.textProperty().addListener((Observable, oldValue, newValue) -> {
-            filter.setPredicate(predicateMemberData -> {
-
-                if (newValue == null || newValue.isEmpty()) {
-                    return true;
-                }
-
-                String searchKey = newValue.toLowerCase();
-
-                if (predicateMemberData.getEmail().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getId().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getName().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getStartDate().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getEndDate().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getStatus().toString().contains(searchKey)) {
-                    return true;
-                } else {
-                    return false;
-                }
-
-            });
-        });
-
-        SortedList<memberData> sortList = new SortedList<>(filter);
-        sortList.comparatorProperty().bind(payment_table.comparatorProperty());
-
-        payment_table.setItems(sortList);
-    }
-
-    @FXML
-    public void MemberSearch() {
-        FilteredList<memberData> filter = new FilteredList<>(memberListData, e -> true);
-        Gym_member_search.textProperty().addListener((Observable, oldValue, newValue) -> {
-            filter.setPredicate(predicateMemberData -> {
-
-                if (newValue == null || newValue.isEmpty()) {
-                    return true;
-                }
-
-                String searchKey = newValue.toLowerCase();
-
-                if (predicateMemberData.getEmail().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getId().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getName().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getAddress().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getPhone().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getGender().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getSchedule().toString().contains(searchKey)) {
-                    return true;
-                } //ssssss
-                else if (predicateMemberData.getStartDate().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getEndDate().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateMemberData.getStatus().toString().contains(searchKey)) {
-                    return true;
-                } else {
-                    return false;
-                }
-
-            });
-        });
-
-        SortedList<memberData> sortList = new SortedList<>(filter);
-        sortList.comparatorProperty().bind(members_table.comparatorProperty());
-
-        members_table.setItems(sortList);
-    }
-
-    @FXML
-    public void CoachSearch() {
-        FilteredList<coachData> filter = new FilteredList<>(coachListData, e -> true);
-        Gym_Coaches_Search.textProperty().addListener((Observable, oldValue, newValue) -> {
-            filter.setPredicate(predicateCoachData -> {
-
-                if (newValue == null || newValue.isEmpty()) {
-                    return true;
-                }
-
-                String searchKey = newValue.toLowerCase();
-
-                if (predicateCoachData.getCoachid().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateCoachData.getName().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateCoachData.getAddress().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateCoachData.getGender().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateCoachData.getPhone().toString().contains(searchKey)) {
-                    return true;
-                } else if (predicateCoachData.getStatus().toString().contains(searchKey)) {
-                    return true;
-                } else {
-                    return false;
-                }
-
-            });
-        });
-
-        SortedList<coachData> sortList = new SortedList<>(filter);
-        sortList.comparatorProperty().bind(coaches_table.comparatorProperty());
-
-        coaches_table.setItems(sortList);
-    }
-
 }
-
-
-

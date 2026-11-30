@@ -16,3 +16,19 @@ Done so far:
 - Made welcome email optional for signup and updated the dashboard icon dependency for JavaFX 17.
 - Verified signup and login on local MySQL with Java 17. All three automated H2 database tests passed.
 
+
+
+Decomposed AfterLoginController into repositories, services, and validators
+
+- Moved database operations into CoachRepository, MemberRepository, and UserRepository (SRP)
+- Movde email dispatch into EmailNotificationService (SRP)
+- Moved JasperReports execution into JasperReportExporter and ReportService (SRP)
+- Moved form validation into CoachValidator and MemberValidator (SRP)
+- Removed all SQL statements, SMTP configuration, and Jasper imports from the very big class AfterLoginController (needs refactoring still)
+
+
+- Made PaymentProcessor Interface alongside Cash, Card, and Online processor implementations (OCP and D.P Strategy)
+- Created PaymentProcessorFactory to allow registering new payment methods  (D.P Factory)
+- Made DiscountStrategy interface with NoDiscount, StudentDiscount, AnnualPrepayDiscount, and VIPDiscount (OCP and D.P Strategy)
+- Integrated payment processing and discount calculations into Billing Service (SRP)
+- Delegated payment settlement in AfterLoginController to Billing Service (SRP)
