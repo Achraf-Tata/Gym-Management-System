@@ -1,7 +1,8 @@
 package gym3;
 
 /**
- * Non-Application entry point so IntelliJ IDEA can launch JavaFX 17 from the classpath.
+ * Non-Application entry point so IntelliJ IDEA can launch JavaFX 17 from the
+ * classpath.
  */
 public class Launcher {
 

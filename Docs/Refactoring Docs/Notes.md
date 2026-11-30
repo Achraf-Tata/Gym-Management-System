@@ -40,3 +40,6 @@ Decomposed AfterLoginController into repositories, services, and validators
 
 - Removed all inline JavaMail session creation and Transport.send blocks from SignupController, ForgetPasswordController, and ChangePasswordController (DRY)
 - Created DialogHelper utility with methods showError, showInfo ... (DRY Principle) and Replaced all inline repetitive old instantiation boilerplate across AfterLoginController, LoginController, SignupController, ForgetPasswordController, ChangePasswordController, and DeleteAccountController
+
+- Cleaned the codebase from legacu NetBeans imports and comments and some old commented code
+

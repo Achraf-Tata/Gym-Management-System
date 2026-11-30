@@ -1,16 +1,7 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gym3.model;
 
-/**
- *
- * @author ASUS
- */
 public class coachData {
-      private String coachid;
+    private String coachid;
     private String name;
     private String address;
     private String gender;
@@ -83,6 +74,4 @@ public class coachData {
     public void setPicture(String picture) {
         this.picture = picture;
     }
-
-    
 }
