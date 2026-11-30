@@ -10,6 +10,10 @@ import java.io.IOException;
 
 public class SceneNavigator {
 
+    public void navigateTo(Node sourceNode, String fxmlPath) {
+        navigateTo(sourceNode, fxmlPath, null);
+    }
+
     public void navigateTo(Node sourceNode, String fxmlPath, String title) {
         try {
             Parent root = FXMLLoader.load(getClass().getResource(fxmlPath));

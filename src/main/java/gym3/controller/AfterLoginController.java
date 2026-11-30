@@ -13,6 +13,7 @@ import gym3.service.BillingService;
 import gym3.service.EmailNotificationService;
 import gym3.service.ReportService;
 import gym3.util.DialogHelper;
+import gym3.util.SceneNavigator;
 import gym3.validator.CoachValidator;
 import gym3.validator.MemberValidator;
 import gym3.validator.ValidationResult;
@@ -32,10 +33,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
@@ -249,6 +247,7 @@ public class AfterLoginController implements Initializable {
     private final UserRepository userRepository = new UserRepository();
     private final CoachValidator coachValidator = new CoachValidator();
     private final MemberValidator memberValidator = new MemberValidator();
+    private final SceneNavigator sceneNavigator = new SceneNavigator();
     private final EmailNotificationService emailNotificationService = new EmailNotificationService();
     private final ReportService reportService = new ReportService();
     private final BillingService billingService = new BillingService();
@@ -317,12 +316,7 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void doLogout(ActionEvent event) throws IOException {
         if (DialogHelper.confirm("Are you sure you want to log out?")) {
-            Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-            Stage stage = new Stage();
-            Scene scene = new Scene(root);
-            stage.setScene(scene);
-            stage.show();
-            doLogout.getScene().getWindow().hide();
+            sceneNavigator.navigateTo(doLogout, "/gym3/view/Login.fxml", "Login");
         } else {
             DialogHelper.showInfo("canclled");
         }
@@ -985,47 +979,23 @@ public class AfterLoginController implements Initializable {
     }
 
     @FXML
-    private void myProf(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/MyProf.fxml"));
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-        stage.setTitle("My Profile");
-        stage.setScene(scene);
-        stage.show();
-        Settings.getScene().getWindow().hide();
+    private void myProf(ActionEvent event) {
+        sceneNavigator.navigateTo(Settings, "/gym3/view/MyProf.fxml", "My Profile");
     }
 
     @FXML
-    private void changePass(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/changePassword.fxml"));
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-        stage.setTitle("Change Password");
-        stage.setScene(scene);
-        stage.show();
-        Settings.getScene().getWindow().hide();
+    private void changePass(ActionEvent event) {
+        sceneNavigator.navigateTo(Settings, "/gym3/view/changePassword.fxml", "Change Password");
     }
 
     @FXML
-    private void recoveryAccount(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/recoveryAccount.fxml"));
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-        stage.setTitle("Recovery Account");
-        stage.setScene(scene);
-        stage.show();
-        Settings.getScene().getWindow().hide();
+    private void recoveryAccount(ActionEvent event) {
+        sceneNavigator.navigateTo(Settings, "/gym3/view/recoveryAccount.fxml", "Recovery Account");
     }
 
     @FXML
-    private void deleteAccount(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/deleteAccount.fxml"));
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-        stage.setTitle("Delete Account");
-        stage.setScene(scene);
-        stage.show();
-        Settings.getScene().getWindow().hide();
+    private void deleteAccount(ActionEvent event) {
+        sceneNavigator.navigateTo(Settings, "/gym3/view/deleteAccount.fxml", "Delete Account");
     }
 
     @FXML

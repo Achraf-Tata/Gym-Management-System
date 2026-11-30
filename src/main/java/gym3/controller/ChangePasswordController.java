@@ -4,20 +4,16 @@ import gym3.config.DatabaseConnectionManager;
 import gym3.model.data;
 import gym3.service.EmailNotificationService;
 import gym3.util.DialogHelper;
+import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
 import org.mindrot.jbcrypt.BCrypt;
 
-import java.io.IOException;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -41,6 +37,7 @@ public class ChangePasswordController implements Initializable {
     private Label status;
 
     private final EmailNotificationService emailNotificationService = new EmailNotificationService();
+    private final SceneNavigator sceneNavigator = new SceneNavigator();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -54,14 +51,8 @@ public class ChangePasswordController implements Initializable {
     }
 
     @FXML
-    private void goToSettings(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-        stage.setTitle("Gym Management System");
-        stage.setScene(scene);
-        stage.show();
-        changePassword.getScene().getWindow().hide();
+    private void goToSettings(ActionEvent event) {
+        sceneNavigator.navigateTo(goToSettings, "/gym3/view/AfterLogin.fxml", "Gym Management System");
     }
 
     @FXML
@@ -121,17 +112,10 @@ public class ChangePasswordController implements Initializable {
             }
 
             DialogHelper.showInfo("Successfully updated");
-
-            Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
-            Stage stage = new Stage();
-            Scene scene = new Scene(root);
-            stage.setTitle("Gym Management System");
-            stage.setScene(scene);
-            stage.show();
-            changePassword.getScene().getWindow().hide();
+            sceneNavigator.navigateTo(goToSettings, "/gym3/view/AfterLogin.fxml", "Gym Management System");
             status.setText("");
 
-        } catch (SQLException | IOException e) {
+        } catch (SQLException e) {
             DialogHelper.showError(e.getMessage());
         }
     }

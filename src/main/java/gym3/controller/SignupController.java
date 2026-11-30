@@ -3,21 +3,17 @@ package gym3.controller;
 import gym3.service.AuthService;
 import gym3.service.EmailNotificationService;
 import gym3.util.DialogHelper;
+import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.ResourceBundle;
@@ -31,6 +27,7 @@ public class SignupController implements Initializable {
 
     private final AuthService authService = new AuthService();
     private final EmailNotificationService emailNotificationService = new EmailNotificationService();
+    private final SceneNavigator sceneNavigator = new SceneNavigator();
 
     @FXML
     private Button goBack;
@@ -57,19 +54,12 @@ public class SignupController implements Initializable {
     }
 
     @FXML
-    private void goBack(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-
-        stage.setScene(scene);
-        stage.show();
-        gotologin.getScene().getWindow().hide();
+    private void goBack(ActionEvent event) {
+        sceneNavigator.navigateTo(gotologin, "/gym3/view/Login.fxml", "Login");
     }
 
     @FXML
-    private void gotologin(ActionEvent event) throws IOException {
+    private void gotologin(ActionEvent event) {
         String accountName = username.getText().trim();
         String accountEmail = email.getText().trim();
         String accountPassword = password.getText();

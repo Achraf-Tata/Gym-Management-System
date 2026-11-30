@@ -3,21 +3,17 @@ package gym3.controller;
 import gym3.config.DatabaseConnectionManager;
 import gym3.service.EmailNotificationService;
 import gym3.util.DialogHelper;
+import gym3.util.SceneNavigator;
 import gym3.validator.EmailValidator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
 import org.mindrot.jbcrypt.BCrypt;
 
-import java.io.IOException;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -62,6 +58,7 @@ public class ForgetPasswordController implements Initializable {
 
     private final EmailNotificationService emailNotificationService = new EmailNotificationService();
     private final EmailValidator emailValidator = new EmailValidator();
+    private final SceneNavigator sceneNavigator = new SceneNavigator();
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -133,23 +130,13 @@ public class ForgetPasswordController implements Initializable {
     }
 
     @FXML
-    private void goBacktoLogin(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/forgetPassword.fxml"));
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.show();
-        sendotp.getScene().getWindow().hide();
+    private void goBacktoLogin(ActionEvent event) {
+        sceneNavigator.navigateTo(goBacktoLogin, "/gym3/view/forgetPassword.fxml", "Forget Password");
     }
 
     @FXML
-    private void backtoLogin(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-        stage.setScene(scene);
-        stage.show();
-        sendOtp.getScene().getWindow().hide();
+    private void backtoLogin(ActionEvent event) {
+        sceneNavigator.navigateTo(backtoLogin, "/gym3/view/Login.fxml", "Login");
     }
 
     @FXML
@@ -191,16 +178,11 @@ public class ForgetPasswordController implements Initializable {
                 DialogHelper.showInfo("New password is saved");
                 emailNotificationService.sendPasswordUpdated(email2, username);
 
-                Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-                Stage stage = new Stage();
-                Scene scene = new Scene(root);
-                stage.setScene(scene);
-                stage.show();
-                sendotp.getScene().getWindow().hide();
+                sceneNavigator.navigateTo(newPassSave, "/gym3/view/Login.fxml", "Login");
             } else {
                 DialogHelper.showError("User not found");
             }
-        } catch (SQLException | IOException e) {
+        } catch (SQLException e) {
             DialogHelper.showError(e.getMessage());
         }
     }

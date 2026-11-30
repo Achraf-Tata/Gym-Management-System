@@ -43,3 +43,4 @@ Decomposed AfterLoginController into repositories, services, and validators
 
 - Cleaned the codebase from legacu NetBeans imports and comments and some old commented code
 
+- Eliminated all repeated Navigation code in favor of using methods from the class SceneNavigator across all controllers (DRY)

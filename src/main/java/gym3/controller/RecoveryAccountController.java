@@ -1,16 +1,12 @@
 package gym3.controller;
 
+import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.AnchorPane;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -21,6 +17,8 @@ public class RecoveryAccountController implements Initializable {
     @FXML
     private Button gotosettings;
 
+    private final SceneNavigator sceneNavigator = new SceneNavigator();
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
@@ -29,15 +27,7 @@ public class RecoveryAccountController implements Initializable {
     }
 
     @FXML
-    private void gotosettings(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
-
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-
-        stage.setTitle("Gym Management System");
-        stage.setScene(scene);
-        stage.show();
-        recoveryAccount.getScene().getWindow().hide();
+    private void gotosettings(ActionEvent event) {
+        sceneNavigator.navigateTo(gotosettings, "/gym3/view/AfterLogin.fxml", "Gym Management System");
     }
 }

@@ -3,17 +3,13 @@ package gym3.controller;
 import gym3.config.DatabaseConnectionManager;
 import gym3.model.data;
 import gym3.util.DialogHelper;
+import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.net.URL;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -29,6 +25,8 @@ public class DeleteAccountController implements Initializable {
     @FXML
     private Button DeleteProf;
 
+    private final SceneNavigator sceneNavigator = new SceneNavigator();
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         DeleteProf.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
@@ -41,16 +39,8 @@ public class DeleteAccountController implements Initializable {
     }
 
     @FXML
-    private void gotosettings(ActionEvent event) throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
-
-        Stage stage = new Stage();
-        Scene scene = new Scene(root);
-
-        stage.setTitle("Recovery Account");
-        stage.setScene(scene);
-        stage.show();
-        deleteAccount.getScene().getWindow().hide();
+    private void gotosettings(ActionEvent event) {
+        sceneNavigator.navigateTo(gotosettings, "/gym3/view/AfterLogin.fxml", "Gym Management System");
     }
 
     @FXML
@@ -67,14 +57,8 @@ public class DeleteAccountController implements Initializable {
                 }
 
                 DialogHelper.showInfo("Successfully Deleted");
-
-                Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-                Stage stage = new Stage();
-                Scene scene = new Scene(root);
-                stage.setScene(scene);
-                stage.show();
-                deleteAccount.getScene().getWindow().hide();
-            } catch (SQLException | IOException e) {
+                sceneNavigator.navigateTo(DeleteProf, "/gym3/view/Login.fxml", "Login");
+            } catch (SQLException e) {
                 DialogHelper.showError(e.getMessage());
             }
         } else {
