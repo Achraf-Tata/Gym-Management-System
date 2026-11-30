@@ -9,3 +9,10 @@ Done so far:
 
 - Implemented DatabaseConnectionManager (singleton D.P)
 - Added automated tests for DatabaseConnectionManager
+
+ (29/11/2026)
+
+- Connected signup, login, and the dashboard to the shared database configuration. MySQL credentials are supplied through environment variables.
+- Made welcome email optional for signup and updated the dashboard icon dependency for JavaFX 17.
+- Verified signup and login on local MySQL with Java 17. All three automated H2 database tests passed.
+
