@@ -38,8 +38,8 @@
         <!-- FontAwesome icons used in AfterLogin.fxml -->
         <dependency>
             <groupId>de.jensd</groupId>
-            <artifactId>fontawesomefx</artifactId>
-            <version>8.9</version>
+            <artifactId>fontawesomefx-fontawesome</artifactId>
+            <version>4.7.0-9.1.2</version>
         </dependency>
 
         <!-- MySQL 5.1.48 matches existing com.mysql.jdbc.* imports in controllers -->

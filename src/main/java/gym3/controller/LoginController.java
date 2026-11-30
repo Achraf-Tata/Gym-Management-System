@@ -6,17 +6,11 @@
 package gym3.controller;
 
 import gym3.model.data;
-
-import com.mysql.jdbc.Connection;
-import com.mysql.jdbc.Statement;
+import gym3.service.AuthService;
 import java.io.IOException;
-import java.net.InetAddress;
-import java.net.SocketTimeoutException;
 import java.net.URL;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ResourceBundle;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -26,11 +20,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * FXML Controller class
@@ -39,6 +34,12 @@ import javafx.stage.Stage;
  */
 public class LoginController implements Initializable {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(LoginController.class);
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9._]+\\.[A-Z]{2,6}$", Pattern.CASE_INSENSITIVE);
+
+    private final AuthService authService = new AuthService();
+
     @FXML
     private TextField email;
     @FXML
@@ -46,18 +47,6 @@ public class LoginController implements Initializable {
     @FXML
     private Button doLogin;
 
-    /**
-     * Initializes the controller class.
-     */
-    Statement st;
-    ResultSet rs;
-    Connection con;
-
-    String userName = "root";
-    String pass = "";
-    String dbMachine = "localhost";
-    String dbName = "testBot2";
-    String url = "jdbc:mysql://" + dbMachine + "/" + dbName;
     @FXML
     private Label status;
 
@@ -71,94 +60,46 @@ public class LoginController implements Initializable {
 
     @FXML
     private void doLogin(ActionEvent event) {
+        String accountEmail = email.getText().trim();
+        String accountPassword = password.getText();
 
-        Alert alert;
-
-        try {
-
-            InetAddress address = InetAddress.getByName("8.8.8.8");
-            boolean reachable = address.isReachable(5000);
-            if (reachable) {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Internet Connected Successfully. Please start XAMPP");
-                alert.showAndWait();
-
-                String Email = email.getText();
-                String Password = password.getText();
-
-                String emailCheck = "^[A-Z0-9._%+-]+@[A-Z0-9._]+\\.[A-Z]{2,6}$";
-
-                Pattern emailPattern = Pattern.compile(emailCheck, Pattern.CASE_INSENSITIVE);
-
-                Matcher matcher = emailPattern.matcher(Email);
-
-                String sql = "select * from user where email = '" + Email + "' and password = '" + Password + "'";
-
-                try {
-
-                    if (Email.isEmpty() || Password.isEmpty()) {
-                        alert = new Alert(Alert.AlertType.ERROR);
-                        alert.setContentText("Please Fill the Information");
-                        alert.showAndWait();
-                    } else if (emailPattern.matcher(Email).matches()) {
-
-                        status.setText("");
-
-                        Class.forName("com.mysql.jdbc.Driver");
-                        con = (Connection) DriverManager.getConnection(url, userName, pass);
-                        st = (Statement) con.createStatement();
-
-                        rs = st.executeQuery(sql);
-
-                        if (rs.next()) {
-
-                            alert = new Alert(Alert.AlertType.INFORMATION);
-                            alert.setContentText("Welcome");
-                            alert.showAndWait();
-                            data.useremail = email.getText();
-                            
-                            Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
-
-                            Stage stage = new Stage();
-                            Scene scene = new Scene(root);
-
-                            stage.setTitle("");
-                            stage.setScene(scene);
-
-                            stage.show();
-
-                            doLogin.getScene().getWindow().hide();
-
-                        } else {
-                            alert = new Alert(Alert.AlertType.ERROR);
-                            alert.setContentText("Incorrect Information");
-                            alert.showAndWait();
-                        }
-
-                    } else {
-                        status.setText("*Email is not valid");
-                    }
-
-                } catch (Exception e) {
-
-                    System.out.println("" + e);
-                }
-
-            } else {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Internet Connection Failed");
-                alert.showAndWait();
-            }
-        } catch (SocketTimeoutException e) {
-            alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("Internet Connection Failed");
-            alert.showAndWait();
-        } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("Please start the XAMPP for database");
-            alert.showAndWait();
+        if (accountEmail.isEmpty() || accountPassword.isEmpty()) {
+            status.setText("Enter email and password.");
+            return;
+        }
+        if (!EMAIL_PATTERN.matcher(accountEmail).matches()) {
+            status.setText("Enter a valid email address.");
+            return;
         }
 
+        try {
+            if (!authService.authenticate(accountEmail, accountPassword)) {
+                status.setText("Incorrect email or password.");
+                return;
+            }
+        } catch (SQLException e) {
+            LOGGER.warn("Could not authenticate against the configured database", e);
+            status.setText("Database unavailable.");
+            return;
+        }
+
+        data.useremail = accountEmail;
+        try {
+            Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
+            Stage stage = new Stage();
+            stage.setScene(new Scene(root));
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setContentText("Welcome");
+            alert.showAndWait();
+
+            stage.show();
+            doLogin.getScene().getWindow().hide();
+        } catch (IOException e) {
+            data.useremail = null;
+            LOGGER.error("Could not open the dashboard after login", e);
+            status.setText("Dashboard unavailable.");
+        }
     }
 
     @FXML

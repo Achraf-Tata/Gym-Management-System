@@ -5,12 +5,11 @@
  */
 package gym3.controller;
 
+import gym3.config.DatabaseConnectionManager;
 import gym3.model.coachData;
 import gym3.model.data;
 import gym3.model.memberData;
 
-import com.mysql.jdbc.Connection;
-import com.mysql.jdbc.Statement;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -19,10 +18,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.sql.Blob;
-import java.sql.DriverManager;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
@@ -483,20 +483,13 @@ public class AfterLoginController implements Initializable {
             payment_form.setVisible(false);
             settings_form.setVisible(true);
 
-            String userName = "root";
-            String pass = "";
-            String dbMachine = "localhost";
-            String dbName = "testBot2";
-            String url = "jdbc:mysql://" + dbMachine + "/" + dbName;
-
             String user = data.useremail;
 
             String sql = "select username from user where email = '" + user + "'";
 
             try {
-                Class.forName("com.mysql.jdbc.Driver");
-                con = (Connection) DriverManager.getConnection(url, userName, pass);
-                st = (Statement) con.createStatement();
+                con = DatabaseConnectionManager.getInstance().getConnection();
+                st = con.createStatement();
 
                 rs = st.executeQuery(sql);
 
@@ -516,20 +509,13 @@ public class AfterLoginController implements Initializable {
     }
 
     public void displayUserName() {
-        String userName = "root";
-        String pass = "";
-        String dbMachine = "localhost";
-        String dbName = "testBot2";
-        String url = "jdbc:mysql://" + dbMachine + "/" + dbName;
-
         String user = data.useremail;
 
         String sql = "select username from user where email = '" + user + "'";
 
         try {
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
@@ -573,12 +559,6 @@ public class AfterLoginController implements Initializable {
     ResultSet rs;
     Connection con;
 
-    String userName = "root";
-    String pass = "";
-    String dbMachine = "localhost";
-    String dbName = "testBot2";
-    String url = "jdbc:mysql://" + dbMachine + "/" + dbName;
-
     public ObservableList<coachData> coachDataList() {
 
         ObservableList<coachData> listData = FXCollections.observableArrayList();
@@ -586,9 +566,8 @@ public class AfterLoginController implements Initializable {
 
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
@@ -636,9 +615,8 @@ public class AfterLoginController implements Initializable {
 
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             st.executeUpdate(sql);
 
@@ -674,9 +652,8 @@ public class AfterLoginController implements Initializable {
             alert.setContentText("Are you suer you want to update Coach ID : '" + coaches_coachID.getText() + "'");
             Optional<ButtonType> option = alert.showAndWait();
             if (option.get().equals(ButtonType.OK)) {
-                Class.forName("com.mysql.jdbc.Driver");
-                con = (Connection) DriverManager.getConnection(url, userName, pass);
-                st = (Statement) con.createStatement();
+                con = DatabaseConnectionManager.getInstance().getConnection();
+                st = con.createStatement();
 
                 st.executeUpdate(sql);
 
@@ -709,9 +686,8 @@ public class AfterLoginController implements Initializable {
             alert.setContentText("Are you suer you want to delete Coach ID : '" + coaches_coachID.getText() + "'");
             Optional<ButtonType> option = alert.showAndWait();
             if (option.get().equals(ButtonType.OK)) {
-                Class.forName("com.mysql.jdbc.Driver");
-                con = (Connection) DriverManager.getConnection(url, userName, pass);
-                st = (Statement) con.createStatement();
+                con = DatabaseConnectionManager.getInstance().getConnection();
+                st = con.createStatement();
 
                 st.executeUpdate(sql);
 
@@ -784,9 +760,7 @@ public class AfterLoginController implements Initializable {
     private void docoachesListDownload(ActionEvent event) {
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
+            con = DatabaseConnectionManager.getInstance().getConnection();
 
             JasperDesign jdesign = loadReportDesign("/gym3/reports/coachList.jrxml");
 
@@ -835,9 +809,8 @@ public class AfterLoginController implements Initializable {
 
         String sql = "select * from member";
         try {
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
@@ -957,9 +930,8 @@ public class AfterLoginController implements Initializable {
 
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             st.executeUpdate(sql);
 
@@ -1006,9 +978,8 @@ public class AfterLoginController implements Initializable {
             alert.setContentText("Are you suer you want to update member ID : '" + members_memberid.getText() + "'");
             Optional<ButtonType> option = alert.showAndWait();
             if (option.get().equals(ButtonType.OK)) {
-                Class.forName("com.mysql.jdbc.Driver");
-                con = (Connection) DriverManager.getConnection(url, userName, pass);
-                st = (Statement) con.createStatement();
+                con = DatabaseConnectionManager.getInstance().getConnection();
+                st = con.createStatement();
 
                 st.executeUpdate(sql);
 
@@ -1041,9 +1012,8 @@ public class AfterLoginController implements Initializable {
             alert.setContentText("Are you suer you want to delete member ID : '" + members_memberid.getText() + "'");
             Optional<ButtonType> option = alert.showAndWait();
             if (option.get().equals(ButtonType.OK)) {
-                Class.forName("com.mysql.jdbc.Driver");
-                con = (Connection) DriverManager.getConnection(url, userName, pass);
-                st = (Statement) con.createStatement();
+                con = DatabaseConnectionManager.getInstance().getConnection();
+                st = con.createStatement();
 
                 st.executeUpdate(sql);
 
@@ -1084,9 +1054,7 @@ public class AfterLoginController implements Initializable {
     private void domemberListDownload(ActionEvent event) {
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
+            con = DatabaseConnectionManager.getInstance().getConnection();
 
             JasperDesign jdesign = loadReportDesign("/gym3/reports/memberList.jrxml");
 
@@ -1113,9 +1081,8 @@ public class AfterLoginController implements Initializable {
         ObservableList<memberData> listData = FXCollections.observableArrayList();
         String sql = "select * from member";
         try {
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
@@ -1166,9 +1133,8 @@ public class AfterLoginController implements Initializable {
         String sql = "select price from member where name  = '" + payment_name.getSelectionModel().getSelectedItem() + "' and memberid = '" + payment_memberid.getSelectionModel().getSelectedItem() + "'";
 
         try {
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
             if (rs.next()) {
@@ -1203,9 +1169,8 @@ public class AfterLoginController implements Initializable {
 
         try {
             ObservableList listData = FXCollections.observableArrayList();
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
@@ -1230,9 +1195,8 @@ public class AfterLoginController implements Initializable {
 
         try {
             ObservableList listData = FXCollections.observableArrayList();
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
@@ -1280,9 +1244,8 @@ public class AfterLoginController implements Initializable {
                 Optional<ButtonType> option = alert.showAndWait();
 
                 if (option.get().equals(ButtonType.OK)) {
-                    Class.forName("com.mysql.jdbc.Driver");
-                    con = (Connection) DriverManager.getConnection(url, userName, pass);
-                    st = (Statement) con.createStatement();
+                    con = DatabaseConnectionManager.getInstance().getConnection();
+                    st = con.createStatement();
 
                     st.executeUpdate(sql);
 
@@ -1315,9 +1278,7 @@ public class AfterLoginController implements Initializable {
 
             try {
 
-                Class.forName("com.mysql.jdbc.Driver");
-                Class.forName("com.mysql.jdbc.Driver");
-                con = (Connection) DriverManager.getConnection(url, userName, pass);
+                con = DatabaseConnectionManager.getInstance().getConnection();
 
                 JasperDesign jdesign = loadReportDesign("/gym3/reports/payment.jrxml");
 
@@ -1381,13 +1342,12 @@ public class AfterLoginController implements Initializable {
         String sql = "select count(*) from coach where status = 'Active'";
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
             if (rs.next()) {
-                tc = rs.getInt("count(*)");
+                tc = rs.getInt(1);
             }
             DC.setText("" + tc);
 
@@ -1405,14 +1365,13 @@ public class AfterLoginController implements Initializable {
         int tm = 0;
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
             if (rs.next()) {
-                tm = rs.getInt("count(*)");
+                tm = rs.getInt(1);
             }
 
             DM.setText("" + tm);
@@ -1427,16 +1386,15 @@ public class AfterLoginController implements Initializable {
         String sql = "select sum(price) from member where status = 'Paid'";
 
         try {
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 
             double dt = 0;
 
             if (rs.next()) {
-                dt = rs.getDouble("sum(price)");
+                dt = rs.getDouble(1);
             }
             DT.setText("$ " + dt);
         } catch (Exception e) {
@@ -1447,15 +1405,14 @@ public class AfterLoginController implements Initializable {
     public void dahsboardChart() {
 
         dashboardChart.getData().clear();
-        String sql = "select startDate, sum(price) from member where status = 'Paid' group by startDate order by timestamp(startDate) asc limit 10";
+        String sql = "select startDate, sum(price) from member where status = 'Paid' group by startDate order by startDate asc limit 10";
 
         XYChart.Series chart = new XYChart.Series();
 
         try {
 
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
+            con = DatabaseConnectionManager.getInstance().getConnection();
+            st = con.createStatement();
 
             rs = st.executeQuery(sql);
 

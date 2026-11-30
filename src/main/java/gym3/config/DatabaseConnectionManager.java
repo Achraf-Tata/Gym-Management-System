@@ -20,6 +20,12 @@ public class DatabaseConnectionManager {
 
     private DatabaseConnectionManager(String configFileName) {
         Properties props = loadProperties(configFileName);
+        if ("application.properties".equals(configFileName)) {
+            props.setProperty("db.username",
+                    System.getenv().getOrDefault("GYM_DB_USER", props.getProperty("db.username", "")));
+            props.setProperty("db.password",
+                    System.getenv().getOrDefault("GYM_DB_PASSWORD", props.getProperty("db.password", "")));
+        }
         this.url = props.getProperty("db.url");
         this.username = props.getProperty("db.username");
         this.password = props.getProperty("db.password", "");
