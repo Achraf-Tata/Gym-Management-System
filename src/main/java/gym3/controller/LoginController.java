@@ -1,20 +1,19 @@
 package gym3.controller;
 
 import gym3.service.AuthService;
+import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
 import gym3.validator.EmailValidator;
-
-import java.net.URL;
-import java.util.ResourceBundle;
-
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+
+import java.net.URL;
+import java.util.ResourceBundle;
 
 public class LoginController implements Initializable {
 
@@ -44,9 +43,7 @@ public class LoginController implements Initializable {
         String passwordText = password.getText() != null ? password.getText() : "";
 
         if (emailText.isEmpty() || passwordText.isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Please Fill the Information");
-            alert.showAndWait();
+            DialogHelper.showError("Please Fill the Information");
             return;
         }
 
@@ -59,15 +56,10 @@ public class LoginController implements Initializable {
 
         boolean authenticated = authService.authenticate(emailText, passwordText);
         if (authenticated) {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("Welcome");
-            alert.showAndWait();
-
+            DialogHelper.showInfo("Welcome");
             sceneNavigator.navigateTo(doLogin, "/gym3/view/AfterLogin.fxml", "Gym Management System");
         } else {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Incorrect Information");
-            alert.showAndWait();
+            DialogHelper.showError("Incorrect Information");
         }
     }
 

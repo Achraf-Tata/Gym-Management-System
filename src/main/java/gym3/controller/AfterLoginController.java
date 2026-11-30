@@ -12,6 +12,7 @@ import gym3.repository.UserRepository;
 import gym3.service.BillingService;
 import gym3.service.EmailNotificationService;
 import gym3.service.ReportService;
+import gym3.util.DialogHelper;
 import gym3.validator.CoachValidator;
 import gym3.validator.MemberValidator;
 import gym3.validator.ValidationResult;
@@ -39,9 +40,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -319,11 +318,7 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private void doLogout(ActionEvent event) throws IOException {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setContentText("Are you sure you want to log out?");
-        Optional<ButtonType> option = alert.showAndWait();
-
-        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+        if (DialogHelper.confirm("Are you sure you want to log out?")) {
             Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
             Stage stage = new Stage();
             Scene scene = new Scene(root);
@@ -331,9 +326,7 @@ public class AfterLoginController implements Initializable {
             stage.show();
             doLogout.getScene().getWindow().hide();
         } else {
-            Alert info = new Alert(Alert.AlertType.INFORMATION);
-            info.setContentText("canclled");
-            info.showAndWait();
+            DialogHelper.showInfo("canclled");
         }
     }
 
@@ -448,9 +441,7 @@ public class AfterLoginController implements Initializable {
 
         ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone, selectedStatus);
         if (!validation.isValid()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(validation.getErrorMessage());
-            alert.showAndWait();
+            DialogHelper.showError(validation.getErrorMessage());
             return;
         }
 
@@ -458,15 +449,11 @@ public class AfterLoginController implements Initializable {
             coachData newCoach = new coachData(coachid, coachName, address, selectedGender, phone, selectedStatus, picture);
             coachRepository.save(newCoach);
 
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("Successfully Added");
-            alert.showAndWait();
+            DialogHelper.showInfo("Successfully Added");
             showCoachData();
             coaches_clear(event);
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
+            DialogHelper.showError(e.getMessage());
         }
     }
 
@@ -482,34 +469,22 @@ public class AfterLoginController implements Initializable {
 
         ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone, selectedStatus);
         if (!validation.isValid()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(validation.getErrorMessage());
-            alert.showAndWait();
+            DialogHelper.showError(validation.getErrorMessage());
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setContentText("Are you sure you want to update Coach ID : '" + coachid + "'");
-        Optional<ButtonType> option = confirm.showAndWait();
-
-        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+        if (DialogHelper.confirm("Are you sure you want to update Coach ID : '" + coachid + "'")) {
             try {
                 coachData updatedCoach = new coachData(coachid, coachName, address, selectedGender, phone, selectedStatus, picture);
                 coachRepository.update(updatedCoach);
 
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Successfully updated");
-                alert.showAndWait();
+                DialogHelper.showInfo("Successfully updated");
                 showCoachData();
             } catch (Exception e) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
+                DialogHelper.showError(e.getMessage());
             }
         } else {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("update Cenclled");
-            alert.showAndWait();
+            DialogHelper.showInfo("update Cenclled");
         }
     }
 
@@ -517,33 +492,21 @@ public class AfterLoginController implements Initializable {
     private void coaches_delete(ActionEvent event) {
         String coachid = coaches_coachID.getText();
         if (coachid == null || coachid.trim().isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Please select a coach to delete.");
-            alert.showAndWait();
+            DialogHelper.showError("Please select a coach to delete.");
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setContentText("Are you sure you want to delete Coach ID : '" + coachid + "'");
-        Optional<ButtonType> option = confirm.showAndWait();
-
-        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+        if (DialogHelper.confirm("Are you sure you want to delete Coach ID : '" + coachid + "'")) {
             try {
                 coachRepository.deleteById(coachid);
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Successfully Deleted");
-                alert.showAndWait();
+                DialogHelper.showInfo("Successfully Deleted");
                 showCoachData();
                 coaches_clear(event);
             } catch (Exception e) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
+                DialogHelper.showError(e.getMessage());
             }
         } else {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("Delete Cenclled");
-            alert.showAndWait();
+            DialogHelper.showInfo("Delete Cenclled");
         }
     }
 
@@ -591,9 +554,7 @@ public class AfterLoginController implements Initializable {
         try {
             reportService.generateCoachListReport();
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Failed to generate coach report: " + e.getMessage());
-            alert.showAndWait();
+            DialogHelper.showError("Failed to generate coach report: " + e.getMessage());
         }
     }
 
@@ -686,9 +647,7 @@ public class AfterLoginController implements Initializable {
 
         ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone, selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
         if (!validation.isValid()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(validation.getErrorMessage());
-            alert.showAndWait();
+            DialogHelper.showError(validation.getErrorMessage());
             return;
         }
 
@@ -703,15 +662,11 @@ public class AfterLoginController implements Initializable {
             );
             memberRepository.save(newMember);
 
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("Successfully Added");
-            alert.showAndWait();
+            DialogHelper.showInfo("Successfully Added");
             showMemberData();
             members_clear(event);
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
+            DialogHelper.showError(e.getMessage());
         }
     }
 
@@ -731,17 +686,11 @@ public class AfterLoginController implements Initializable {
 
         ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone, selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
         if (!validation.isValid()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText(validation.getErrorMessage());
-            alert.showAndWait();
+            DialogHelper.showError(validation.getErrorMessage());
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setContentText("Are you sure you want to update member ID : '" + memberid + "'");
-        Optional<ButtonType> option = confirm.showAndWait();
-
-        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+        if (DialogHelper.confirm("Are you sure you want to update member ID : '" + memberid + "'")) {
             long days = ChronoUnit.DAYS.between(startDate, endDate);
             double calculatedPrice = days * 50.0;
 
@@ -753,19 +702,13 @@ public class AfterLoginController implements Initializable {
                 );
                 memberRepository.update(updatedMember);
 
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Successfully updated");
-                alert.showAndWait();
+                DialogHelper.showInfo("Successfully updated");
                 showMemberData();
             } catch (Exception e) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
+                DialogHelper.showError(e.getMessage());
             }
         } else {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("update Cenclled");
-            alert.showAndWait();
+            DialogHelper.showInfo("update Cenclled");
         }
     }
 
@@ -773,33 +716,21 @@ public class AfterLoginController implements Initializable {
     private void members_delete(ActionEvent event) {
         String memberid = members_memberid.getText();
         if (memberid == null || memberid.trim().isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Please select a member to delete.");
-            alert.showAndWait();
+            DialogHelper.showError("Please select a member to delete.");
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setContentText("Are you sure you want to delete member ID : '" + memberid + "'");
-        Optional<ButtonType> option = confirm.showAndWait();
-
-        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+        if (DialogHelper.confirm("Are you sure you want to delete member ID : '" + memberid + "'")) {
             try {
                 memberRepository.deleteByMemberId(memberid);
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Successfully deleted");
-                alert.showAndWait();
+                DialogHelper.showInfo("Successfully deleted");
                 showMemberData();
                 members_clear(event);
             } catch (Exception e) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
+                DialogHelper.showError(e.getMessage());
             }
         } else {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setContentText("Delete Cenclled");
-            alert.showAndWait();
+            DialogHelper.showInfo("Delete Cenclled");
         }
     }
 
@@ -824,9 +755,7 @@ public class AfterLoginController implements Initializable {
         try {
             reportService.generateMemberListReport();
         } catch (Exception e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Failed to generate member report: " + e.getMessage());
-            alert.showAndWait();
+            DialogHelper.showError("Failed to generate member report: " + e.getMessage());
         }
     }
 
@@ -910,40 +839,27 @@ public class AfterLoginController implements Initializable {
     @FXML
     private void payFull(ActionEvent event) {
         if (payment_memberid.getSelectionModel().isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Please Select member");
-            alert.showAndWait();
+            DialogHelper.showError("Please Select member");
             return;
         }
 
         String memberid = payment_memberid.getSelectionModel().getSelectedItem();
         String memberName = payment_name.getSelectionModel().getSelectedItem();
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setContentText("Are you sure you want to payment member ID : '" + memberid + "'");
-        Optional<ButtonType> option = confirm.showAndWait();
-
-        if (option.isPresent() && option.get().equals(ButtonType.OK)) {
+        if (DialogHelper.confirm("Are you sure you want to payment member ID : '" + memberid + "'")) {
             try {
                 PaymentRequest request = new PaymentRequest(memberid, memberName, amount, totalPrice, PaymentMethod.CASH);
                 Receipt receipt = billingService.processPayment(request);
 
                 if (receipt.isSuccessful()) {
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                    alert.setContentText("Updated");
-                    alert.showAndWait();
-
+                    DialogHelper.showInfo("Updated");
                     showPaymentData();
                     paymentClear();
                 } else {
-                    Alert alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setContentText(receipt.getMessage());
-                    alert.showAndWait();
+                    DialogHelper.showError(receipt.getMessage());
                 }
             } catch (Exception e) {
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText(e.getMessage());
-                alert.showAndWait();
+                DialogHelper.showInfo(e.getMessage());
             }
         }
     }

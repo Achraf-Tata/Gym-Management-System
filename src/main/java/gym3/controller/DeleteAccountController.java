@@ -1,37 +1,25 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gym3.controller;
 
+import gym3.config.DatabaseConnectionManager;
 import gym3.model.data;
-
-import com.mysql.jdbc.Connection;
-import com.mysql.jdbc.Statement;
-import java.io.IOException;
-import java.net.URL;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import gym3.util.DialogHelper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
-/**
- * FXML Controller class
- *
- * @author ASUS
- */
+import java.io.IOException;
+import java.net.URL;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.util.ResourceBundle;
+
 public class DeleteAccountController implements Initializable {
 
     @FXML
@@ -41,104 +29,56 @@ public class DeleteAccountController implements Initializable {
     @FXML
     private Button DeleteProf;
 
-    /**
-     * Initializes the controller class.
-     */
     @Override
-    public void initialize(URL url, ResourceBundle rb)
-    {
-        
+    public void initialize(URL url, ResourceBundle rb) {
         DeleteProf.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
         DeleteProf.setOnMouseEntered(e -> DeleteProf.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
         DeleteProf.setOnMouseExited(e -> DeleteProf.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-        
-        
-        
-         gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
+
+        gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
         gotosettings.setOnMouseEntered(e -> gotosettings.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
         gotosettings.setOnMouseExited(e -> gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-        
-        // TODO
-    }    
-
-    @FXML
-    private void gotosettings(ActionEvent event) throws IOException
-    {
-         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
-
-            Stage stage = new Stage();
-            Scene scene = new Scene(root);
-
-            stage.setTitle("Recovery Account");
-            stage.setScene(scene);
-            stage.show();
-            deleteAccount.getScene().getWindow().hide();
     }
 
-    
-    
-    Statement st;
-    ResultSet rs;
-    Connection con;
-
-    String userName = "root";
-    String pass = "";
-    String dbMachine = "localhost";
-    String dbName = "testBot2";
-    String url = "jdbc:mysql://" + dbMachine + "/" + dbName;
-    
-    
-    
-    Alert alert;
-    
     @FXML
-    private void DeleteProf(ActionEvent event)
-    {
-          String user = data.useremail;
-        
+    private void gotosettings(ActionEvent event) throws IOException {
+        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/AfterLogin.fxml"));
 
-        String sql = "delete from user where email = '" + user + "'";
+        Stage stage = new Stage();
+        Scene scene = new Scene(root);
 
-        try {
+        stage.setTitle("Recovery Account");
+        stage.setScene(scene);
+        stage.show();
+        deleteAccount.getScene().getWindow().hide();
+    }
 
-            alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setContentText("Are you suer you want to delete user: '" + user + "'");
-            Optional<ButtonType> option = alert.showAndWait();
-            if (option.get().equals(ButtonType.OK)) {
-                Class.forName("com.mysql.jdbc.Driver");
-                con = (Connection) DriverManager.getConnection(url, userName, pass);
-                st = (Statement) con.createStatement();
+    @FXML
+    private void DeleteProf(ActionEvent event) {
+        String user = data.useremail;
 
-                st.executeUpdate(sql);
+        if (DialogHelper.confirm("Are you sure you want to delete user: '" + user + "'")) {
+            String sql = "DELETE FROM `user` WHERE email = ?";
+            try {
+                Connection con = DatabaseConnectionManager.getInstance().getConnection();
+                try (PreparedStatement ps = con.prepareStatement(sql)) {
+                    ps.setString(1, user);
+                    ps.executeUpdate();
+                }
 
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Successfully Deleted");
-                
-                alert.showAndWait();
-                  
-                
-           Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
+                DialogHelper.showInfo("Successfully Deleted");
 
-            Stage stage = new Stage();
-            Scene scene = new Scene(root);
-
-            stage.setScene(scene);
-            stage.show();
-            deleteAccount.getScene().getWindow().hide();
-                
-                
-            } else {
-                alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setContentText("Delete Cenclled");
-                alert.showAndWait();
+                Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
+                Stage stage = new Stage();
+                Scene scene = new Scene(root);
+                stage.setScene(scene);
+                stage.show();
+                deleteAccount.getScene().getWindow().hide();
+            } catch (SQLException | IOException e) {
+                DialogHelper.showError(e.getMessage());
             }
-
-        } catch (Exception e) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("" + e);
-            alert.showAndWait();
+        } else {
+            DialogHelper.showInfo("Delete Cancelled");
         }
-
     }
-    
 }

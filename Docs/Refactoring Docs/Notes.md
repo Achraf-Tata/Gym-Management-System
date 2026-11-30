@@ -32,3 +32,11 @@ Decomposed AfterLoginController into repositories, services, and validators
 - Made DiscountStrategy interface with NoDiscount, StudentDiscount, AnnualPrepayDiscount, and VIPDiscount (OCP and D.P Strategy)
 - Integrated payment processing and discount calculations into Billing Service (SRP)
 - Delegated payment settlement in AfterLoginController to Billing Service (SRP)
+
+
+
+
+- Created EmailNotificationService with typed helper methods (DRY Principle)
+
+- Removed all inline JavaMail session creation and Transport.send blocks from SignupController, ForgetPasswordController, and ChangePasswordController (DRY)
+- Created DialogHelper utility with methods showError, showInfo ... (DRY Principle) and Replaced all inline repetitive old instantiation boilerplate across AfterLoginController, LoginController, SignupController, ForgetPasswordController, ChangePasswordController, and DeleteAccountController

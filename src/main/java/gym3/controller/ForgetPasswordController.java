@@ -1,46 +1,31 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package gym3.controller;
 
-import com.mysql.jdbc.Connection;
-import com.mysql.jdbc.Statement;
-import java.io.IOException;
-import java.net.URL;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.util.Optional;
-import java.util.Properties;
-import java.util.Random;
-import java.util.ResourceBundle;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import gym3.config.DatabaseConnectionManager;
+import gym3.service.EmailNotificationService;
+import gym3.util.DialogHelper;
+import gym3.validator.EmailValidator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
-import javax.mail.Message;
-import javax.mail.PasswordAuthentication;
-import javax.mail.Session;
-import javax.mail.internet.InternetAddress;
-import javax.mail.internet.MimeMessage;
+import org.mindrot.jbcrypt.BCrypt;
 
-/**
- * FXML Controller class
- *
- * @author ASUS
- */
+import java.io.IOException;
+import java.net.URL;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Random;
+import java.util.ResourceBundle;
+
 public class ForgetPasswordController implements Initializable {
 
     @FXML
@@ -55,8 +40,6 @@ public class ForgetPasswordController implements Initializable {
     private Label status;
     @FXML
     private AnchorPane otpps;
-
-    private int num;
     @FXML
     private Button backtoLogin;
     @FXML
@@ -74,14 +57,14 @@ public class ForgetPasswordController implements Initializable {
     @FXML
     private TextField pass2;
 
+    private int num;
     private String email2;
 
-    /**
-     * Initializes the controller class.
-     */
+    private final EmailNotificationService emailNotificationService = new EmailNotificationService();
+    private final EmailValidator emailValidator = new EmailValidator();
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-
         doSendOtp.setStyle("-fx-background-color: black; -fx-text-fill: white;");
         doSendOtp.setOnMouseEntered(e -> doSendOtp.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
         doSendOtp.setOnMouseExited(e -> doSendOtp.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
@@ -101,97 +84,50 @@ public class ForgetPasswordController implements Initializable {
         newPassSave.setStyle("-fx-background-color: black; -fx-text-fill: white;");
         newPassSave.setOnMouseEntered(e -> newPassSave.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
         newPassSave.setOnMouseExited(e -> newPassSave.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
-
-        // TODO
     }
 
     @FXML
     private void doSendOtp(ActionEvent event) {
-
         otpps.setVisible(false);
 
         Random rand = new Random();
-        num = (int) (Math.random() * 9000) + 1000; // assign the random number to num
+        num = rand.nextInt(9000) + 1000;
 
-        String Email = email.getText();
+        String recipientEmail = email.getText() != null ? email.getText().trim() : "";
+        email2 = recipientEmail;
 
-        email2 = Email;
-        String emailCheck = "^[A-Z0-9._%+-]+@[A-Z0-9._]+\\.[A-Z]{2,6}$";
-
-        Pattern emailPattern = Pattern.compile(emailCheck, Pattern.CASE_INSENSITIVE);
-
-        Matcher matcher = emailPattern.matcher(Email);
-
-        Alert alert;
-
-        final String senderEmail = "javatesbot1@gmail.com";
-        final String senderPassword = "zfgcaacakmiguvox";
-
-        String recipientEmail = email.getText();
-
-        String subject = "Welcome";
-        // Email message
-
-        String message = "your varification code is " + num;
-
-        Properties props = new Properties();
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.host", "smtp.gmail.com");
-        props.put("mail.smtp.port", "587");
-
-        Session session = Session.getInstance(props, new javax.mail.Authenticator() {
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(senderEmail, senderPassword);
-            }
-        });
-
-        try {
-
-            if (Email.isEmpty()) {
-                alert = new Alert(Alert.AlertType.ERROR);
-                alert.setContentText("Please Fill the Information");
-                alert.showAndWait();
-            } else if (emailPattern.matcher(Email).matches()) {
-                status2.setText("");
-                Message msg = new MimeMessage(session);
-                // Set the sender, recipient, subject, and message text
-                msg.setFrom(new InternetAddress(senderEmail));
-                msg.setRecipient(Message.RecipientType.TO, new InternetAddress(recipientEmail));
-                msg.setSubject(subject);
-                msg.setText(message);
-                // Send the message
-                javax.mail.Transport.send(msg);
-                System.out.println("Email sent successfully.");
-
-                otpps.setVisible(true);
-
-                sendOtp.setVisible(false);
-                //newPass.setVisible(false);
-            } else {
-                status2.setText("Email is not valid");
-            }
-
-        } catch (Exception e) {
-            System.out.println("" + e);
+        if (recipientEmail.isEmpty()) {
+            DialogHelper.showError("Please Fill the Information");
+            return;
         }
 
-    }
+        if (emailValidator.isValid(recipientEmail)) {
+            status2.setText("");
+            emailNotificationService.sendOtp(recipientEmail, String.valueOf(num));
 
-    Alert alert;
+            otpps.setVisible(true);
+            sendOtp.setVisible(false);
+        } else {
+            status2.setText("Email is not valid");
+        }
+    }
 
     @FXML
     private void conformOTP(ActionEvent event) {
-        if (otpp.getText().isEmpty()) {
-            alert = new Alert(Alert.AlertType.ERROR);
-            alert.setContentText("Please enter your OTP here");
-            alert.showAndWait();
+        if (otpp.getText() == null || otpp.getText().trim().isEmpty()) {
+            DialogHelper.showError("Please enter your OTP here");
+            return;
+        }
 
-        } else if (num == Integer.parseInt(otpp.getText())) { // use num to compare with the entered OTP
-            //status.setText("valid");
-            otpps.setVisible(false);
-            newPassSet.setVisible(true);
-        } else {
+        try {
+            int enteredOtp = Integer.parseInt(otpp.getText().trim());
+            if (num == enteredOtp) {
+                otpps.setVisible(false);
+                newPassSet.setVisible(true);
+            } else {
+                status.setText("Invalid");
+            }
+        } catch (NumberFormatException e) {
             status.setText("Invalid");
         }
     }
@@ -199,10 +135,8 @@ public class ForgetPasswordController implements Initializable {
     @FXML
     private void goBacktoLogin(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/forgetPassword.fxml"));
-
         Stage stage = new Stage();
         Scene scene = new Scene(root);
-
         stage.setScene(scene);
         stage.show();
         sendotp.getScene().getWindow().hide();
@@ -211,138 +145,63 @@ public class ForgetPasswordController implements Initializable {
     @FXML
     private void backtoLogin(ActionEvent event) throws IOException {
         Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-
         Stage stage = new Stage();
         Scene scene = new Scene(root);
-
         stage.setScene(scene);
         stage.show();
         sendOtp.getScene().getWindow().hide();
     }
 
-    Statement st;
-    ResultSet rs;
-    Connection con;
-
-    String userName = "root";
-    String pass = "";
-    String dbMachine = "localhost";
-    String dbName = "testBot2";
-    String url = "jdbc:mysql://" + dbMachine + "/" + dbName;
-
     @FXML
     public void newPassSave(ActionEvent event) {
-
         UserName();
-
     }
 
     public void UserName() {
-        String userName = "root";
-        String pass = "";
-        String dbMachine = "localhost";
-        String dbName = "testBot2";
-        String url = "jdbc:mysql://" + dbMachine + "/" + dbName;
-
-        //user = user.substring(0,1).toUpperCase()+user.substring(1);
-        String sql = "select username from user where email = '" + email2 + "'";
-
-        try {
-            Class.forName("com.mysql.jdbc.Driver");
-            con = (Connection) DriverManager.getConnection(url, userName, pass);
-            st = (Statement) con.createStatement();
-
-            rs = st.executeQuery(sql);
-
-            if (rs.next()) {
-                String username = rs.getString("username").toUpperCase();
-                String Pass2 = pass2.getText();
-
-                final String senderEmail = "javatesbot1@gmail.com";
-                final String senderPassword = "zfgcaacakmiguvox";
-
-                String recipientEmail = email2;
-
-                String subject = "Password Successfully Updated";
-                // Email message
-
-                String message = "Dear " + username + ",\n"
-                        + "\n"
-                        + "I am writing to confirm that your password has been successfully updated for your account.\n"
-                        + "\n"
-                        + "If you did not make this change, please contact our customer support team immediately at javabot1@gmail.com to report any suspicious activity.\n"
-                        + "\n"
-                        + "If you have any further questions or concerns, please do not hesitate to reach out to us. Thank you\n"
-                        + "\n"
-                        + "Best regards,\n"
-                        + "javabot1";
-
-                Properties props = new Properties();
-                props.put("mail.smtp.auth", "true");
-                props.put("mail.smtp.starttls.enable", "true");
-                props.put("mail.smtp.host", "smtp.gmail.com");
-                props.put("mail.smtp.port", "587");
-
-                Session session = Session.getInstance(props, new javax.mail.Authenticator() {
-                    protected PasswordAuthentication getPasswordAuthentication() {
-                        return new PasswordAuthentication(senderEmail, senderPassword);
-                    }
-                });
-
-                if (Pass2.isEmpty()) {
-                    alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setContentText("Password is empty");
-                    alert.showAndWait();
-                } else {
-
-                    String sql2 = "update user set password = '" + Pass2 + "' where email = '" + email2 + "'";
-
-                    try {
-                        Class.forName("com.mysql.jdbc.Driver");
-                        String password;
-                        con = (Connection) DriverManager.getConnection(url, userName, pass);
-                        st = (Statement) con.createStatement();
-
-                        st.executeUpdate(sql2);
-
-                        alert = new Alert(Alert.AlertType.INFORMATION);
-                        alert.setContentText("New password is saved");
-                        alert.showAndWait();
-
-                        Message msg = new MimeMessage(session);
-                        // Set the sender, recipient, subject, and message text
-                        msg.setFrom(new InternetAddress(senderEmail));
-                        msg.setRecipient(Message.RecipientType.TO, new InternetAddress(recipientEmail));
-                        msg.setSubject(subject);
-                        msg.setText(message);
-                        // Send the message
-                        javax.mail.Transport.send(msg);
-
-                        System.out.println("New Password is Saved");
-
-                        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
-
-                        Stage stage = new Stage();
-                        Scene scene = new Scene(root);
-
-                        stage.setScene(scene);
-                        stage.show();
-                        sendotp.getScene().getWindow().hide();
-
-                    } catch (Exception e) {
-                        System.out.println("" + e);
-                    }
-
-                }
-
-            } else {
-                System.out.println("No results found");
-            }
-
-        } catch (Exception e) {
-            System.out.println("" + e);
+        String newPasswordText = pass2.getText();
+        if (newPasswordText == null || newPasswordText.trim().isEmpty()) {
+            DialogHelper.showError("Password is empty");
+            return;
         }
 
-    }
+        String fetchSql = "SELECT username FROM `user` WHERE email = ?";
+        String updateSql = "UPDATE `user` SET password = ? WHERE email = ?";
 
+        try {
+            Connection con = DatabaseConnectionManager.getInstance().getConnection();
+            String username = null;
+
+            try (PreparedStatement psFetch = con.prepareStatement(fetchSql)) {
+                psFetch.setString(1, email2);
+                try (ResultSet rs = psFetch.executeQuery()) {
+                    if (rs.next()) {
+                        username = rs.getString("username");
+                    }
+                }
+            }
+
+            if (username != null) {
+                String hashedPassword = BCrypt.hashpw(newPasswordText, BCrypt.gensalt());
+                try (PreparedStatement psUpdate = con.prepareStatement(updateSql)) {
+                    psUpdate.setString(1, hashedPassword);
+                    psUpdate.setString(2, email2);
+                    psUpdate.executeUpdate();
+                }
+
+                DialogHelper.showInfo("New password is saved");
+                emailNotificationService.sendPasswordUpdated(email2, username);
+
+                Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
+                Stage stage = new Stage();
+                Scene scene = new Scene(root);
+                stage.setScene(scene);
+                stage.show();
+                sendotp.getScene().getWindow().hide();
+            } else {
+                DialogHelper.showError("User not found");
+            }
+        } catch (SQLException | IOException e) {
+            DialogHelper.showError(e.getMessage());
+        }
+    }
 }
