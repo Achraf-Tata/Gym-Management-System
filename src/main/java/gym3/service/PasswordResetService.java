@@ -1,0 +1,95 @@
+package gym3.service;
+
+import gym3.repository.UserRepository;
+
+import java.security.SecureRandom;
+import java.sql.SQLException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+
+public final class PasswordResetService {
+    public enum DeliveryResult {
+        SENT, ACCOUNT_NOT_FOUND, EMAIL_UNAVAILABLE
+    }
+
+    private static final Duration CODE_LIFETIME = Duration.ofMinutes(10);
+    private static final int MAX_ATTEMPTS = 5;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final UserRepository users;
+    private final EmailNotificationService emailNotifications;
+    private final AuthService authService;
+    private final Clock clock;
+
+    private String email;
+    private String code;
+    private Instant expiresAt;
+    private int remainingAttempts;
+    private boolean verified;
+
+    public PasswordResetService() {
+        this(new UserRepository(), new EmailNotificationService(), Clock.systemUTC());
+    }
+
+    PasswordResetService(UserRepository users, EmailNotificationService emailNotifications, Clock clock) {
+        this.users = users;
+        this.emailNotifications = emailNotifications;
+        this.authService = new AuthService(users, emailNotifications);
+        this.clock = clock;
+    }
+
+    public DeliveryResult sendCode(String requestedEmail) throws SQLException {
+        cancel();
+        var profile = users.findProfileByEmail(requestedEmail);
+        if (profile.isEmpty()) {
+            return DeliveryResult.ACCOUNT_NOT_FOUND;
+        }
+        String recipient = profile.get().email();
+        String otp = Integer.toString(100000 + RANDOM.nextInt(900000));
+        if (!emailNotifications.sendOtp(recipient, otp)) {
+            return DeliveryResult.EMAIL_UNAVAILABLE;
+        }
+        email = recipient;
+        code = otp;
+        expiresAt = clock.instant().plus(CODE_LIFETIME);
+        remainingAttempts = MAX_ATTEMPTS;
+        return DeliveryResult.SENT;
+    }
+
+    public boolean verifyCode(String enteredCode) {
+        if (!hasActiveCode() || verified) {
+            return false;
+        }
+        if (!code.equals(enteredCode)) {
+            if (--remainingAttempts == 0) {
+                cancel();
+            }
+            return false;
+        }
+        verified = true;
+        code = null;
+        return true;
+    }
+
+    public boolean resetPassword(String newPassword) throws SQLException {
+        if (!hasActiveCode() || !verified || newPassword == null || newPassword.isBlank()) {
+            return false;
+        }
+        boolean updated = authService.resetPassword(email, newPassword);
+        cancel();
+        return updated;
+    }
+
+    public void cancel() {
+        email = null;
+        code = null;
+        expiresAt = null;
+        remainingAttempts = 0;
+        verified = false;
+    }
+
+    private boolean hasActiveCode() {
+        return expiresAt != null && clock.instant().isBefore(expiresAt);
+    }
+}
