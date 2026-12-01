@@ -1,9 +1,10 @@
 package gym3.controller;
 
+import gym3.model.SignupDTO;
 import gym3.service.AuthService;
-import gym3.service.EmailNotificationService;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
+import gym3.validator.EmailValidator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -17,16 +18,13 @@ import org.slf4j.LoggerFactory;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.ResourceBundle;
-import java.util.regex.Pattern;
 
 public class SignupController implements Initializable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SignupController.class);
-    private static final Pattern EMAIL_PATTERN =
-            Pattern.compile("^[A-Z0-9._%+-]+@[A-Z0-9._]+\\.[A-Z]{2,6}$", Pattern.CASE_INSENSITIVE);
 
     private final AuthService authService = new AuthService();
-    private final EmailNotificationService emailNotificationService = new EmailNotificationService();
+    private final EmailValidator emailValidator = new EmailValidator();
     private final SceneNavigator sceneNavigator = new SceneNavigator();
 
     @FXML
@@ -68,13 +66,13 @@ public class SignupController implements Initializable {
             status.setText("Please fill in all fields.");
             return;
         }
-        if (!EMAIL_PATTERN.matcher(accountEmail).matches()) {
+        if (!emailValidator.isValid(accountEmail)) {
             status.setText("Enter a valid email address.");
             return;
         }
 
         try {
-            if (!authService.register(accountName, accountEmail, accountPassword)) {
+            if (!authService.register(new SignupDTO(accountName, accountEmail, accountPassword))) {
                 status.setText("Email already exists.");
                 return;
             }
@@ -87,7 +85,6 @@ public class SignupController implements Initializable {
         status.setText("");
         DialogHelper.showInfo("Account created successfully.");
 
-        emailNotificationService.sendWelcome(accountEmail, accountName);
         goBack(event);
     }
 }

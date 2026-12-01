@@ -14,8 +14,11 @@ import javafx.scene.control.TextField;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class LoginController implements Initializable {
+    private static final Logger LOG = LoggerFactory.getLogger(LoginController.class);
 
     @FXML
     private TextField email;
@@ -54,7 +57,14 @@ public class LoginController implements Initializable {
 
         status.setText("");
 
-        boolean authenticated = authService.authenticate(emailText, passwordText);
+        boolean authenticated;
+        try {
+            authenticated = authService.authenticate(emailText, passwordText);
+        } catch (IllegalStateException e) {
+            LOG.warn("Could not authenticate with the configured database", e);
+            DialogHelper.showError("Could not sign in. Check your database connection.");
+            return;
+        }
         if (authenticated) {
             DialogHelper.showInfo("Welcome");
             sceneNavigator.navigateTo(doLogin, "/gym3/view/AfterLogin.fxml", "Gym Management System");

@@ -1,7 +1,6 @@
 package gym3.controller;
 
-import gym3.config.DatabaseConnectionManager;
-import gym3.service.EmailNotificationService;
+import gym3.service.PasswordResetService;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
 import gym3.validator.EmailValidator;
@@ -10,19 +9,18 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
-import org.mindrot.jbcrypt.BCrypt;
 
 import java.net.URL;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Random;
 import java.util.ResourceBundle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ForgetPasswordController implements Initializable {
+    private static final Logger LOG = LoggerFactory.getLogger(ForgetPasswordController.class);
 
     @FXML
     private AnchorPane sendotp;
@@ -51,12 +49,10 @@ public class ForgetPasswordController implements Initializable {
     @FXML
     private Button newPassSave;
     @FXML
-    private TextField pass2;
+    private PasswordField pass2;
 
-    private int num;
-    private String email2;
 
-    private final EmailNotificationService emailNotificationService = new EmailNotificationService();
+    private final PasswordResetService passwordReset = new PasswordResetService();
     private final EmailValidator emailValidator = new EmailValidator();
     private final SceneNavigator sceneNavigator = new SceneNavigator();
 
@@ -85,105 +81,74 @@ public class ForgetPasswordController implements Initializable {
 
     @FXML
     private void doSendOtp(ActionEvent event) {
-        otpps.setVisible(false);
-
-        Random rand = new Random();
-        num = rand.nextInt(9000) + 1000;
-
-        String recipientEmail = email.getText() != null ? email.getText().trim() : "";
-        email2 = recipientEmail;
-
-        if (recipientEmail.isEmpty()) {
-            DialogHelper.showError("Please Fill the Information");
+        String address = email.getText().trim();
+        if (!emailValidator.isValid(address)) {
+            status2.setText("Enter a valid email.");
             return;
         }
 
-        if (emailValidator.isValid(recipientEmail)) {
-            status2.setText("");
-            emailNotificationService.sendOtp(recipientEmail, String.valueOf(num));
-
-            otpps.setVisible(true);
-            sendOtp.setVisible(false);
-        } else {
-            status2.setText("Email is not valid");
+        try {
+            switch (passwordReset.sendCode(address)) {
+                case SENT -> {
+                    status2.setText("");
+                    status.setText("");
+                    otpp.clear();
+                    sendOtp.setVisible(false);
+                    otpps.setVisible(true);
+                }
+                case ACCOUNT_NOT_FOUND -> status2.setText("Account not found.");
+                case EMAIL_UNAVAILABLE -> DialogHelper.showError("Could not send a code. Check your email settings.");
+            }
+        } catch (SQLException e) {
+            LOG.warn("Could not look up the account for password reset", e);
+            DialogHelper.showError("Could not request a code. Check the database connection.");
         }
     }
 
     @FXML
     private void conformOTP(ActionEvent event) {
-        if (otpp.getText() == null || otpp.getText().trim().isEmpty()) {
-            DialogHelper.showError("Please enter your OTP here");
+        if (!passwordReset.verifyCode(otpp.getText().trim())) {
+            status.setText("Invalid or expired code.");
             return;
         }
-
-        try {
-            int enteredOtp = Integer.parseInt(otpp.getText().trim());
-            if (num == enteredOtp) {
-                otpps.setVisible(false);
-                newPassSet.setVisible(true);
-            } else {
-                status.setText("Invalid");
-            }
-        } catch (NumberFormatException e) {
-            status.setText("Invalid");
-        }
+        otpp.clear();
+        otpps.setVisible(false);
+        newPassSet.setVisible(true);
     }
 
     @FXML
     private void goBacktoLogin(ActionEvent event) {
+        passwordReset.cancel();
         sceneNavigator.navigateTo(goBacktoLogin, "/gym3/view/forgetPassword.fxml", "Forget Password");
     }
 
     @FXML
     private void backtoLogin(ActionEvent event) {
+        passwordReset.cancel();
         sceneNavigator.navigateTo(backtoLogin, "/gym3/view/Login.fxml", "Login");
     }
 
     @FXML
     public void newPassSave(ActionEvent event) {
-        UserName();
-    }
-
-    public void UserName() {
-        String newPasswordText = pass2.getText();
-        if (newPasswordText == null || newPasswordText.trim().isEmpty()) {
-            DialogHelper.showError("Password is empty");
+        String newPassword = pass2.getText();
+        if (newPassword.isBlank()) {
+            DialogHelper.showError("Enter a new password.");
             return;
         }
 
-        String fetchSql = "SELECT username FROM `user` WHERE email = ?";
-        String updateSql = "UPDATE `user` SET password = ? WHERE email = ?";
-
         try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            String username = null;
-
-            try (PreparedStatement psFetch = con.prepareStatement(fetchSql)) {
-                psFetch.setString(1, email2);
-                try (ResultSet rs = psFetch.executeQuery()) {
-                    if (rs.next()) {
-                        username = rs.getString("username");
-                    }
-                }
+            if (!passwordReset.resetPassword(newPassword)) {
+                DialogHelper.showError("Request a new code to reset your password.");
+                goBacktoLogin(event);
+                return;
             }
-
-            if (username != null) {
-                String hashedPassword = BCrypt.hashpw(newPasswordText, BCrypt.gensalt());
-                try (PreparedStatement psUpdate = con.prepareStatement(updateSql)) {
-                    psUpdate.setString(1, hashedPassword);
-                    psUpdate.setString(2, email2);
-                    psUpdate.executeUpdate();
-                }
-
-                DialogHelper.showInfo("New password is saved");
-                emailNotificationService.sendPasswordUpdated(email2, username);
-
-                sceneNavigator.navigateTo(newPassSave, "/gym3/view/Login.fxml", "Login");
-            } else {
-                DialogHelper.showError("User not found");
-            }
-        } catch (SQLException e) {
-            DialogHelper.showError(e.getMessage());
+        } catch (SQLException | IllegalStateException e) {
+            LOG.warn("Could not reset the account password", e);
+            DialogHelper.showError("Could not save the password. Try again.");
+            return;
         }
+
+        DialogHelper.showInfo("New password is saved.");
+        sceneNavigator.navigateTo(newPassSave, "/gym3/view/Login.fxml", "Login");
     }
 }

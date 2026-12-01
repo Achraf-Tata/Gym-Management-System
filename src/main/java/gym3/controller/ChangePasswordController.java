@@ -1,8 +1,7 @@
 package gym3.controller;
 
-import gym3.config.DatabaseConnectionManager;
+import gym3.service.AuthService;
 import gym3.model.data;
-import gym3.service.EmailNotificationService;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
@@ -10,33 +9,32 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.PasswordField;
 import javafx.scene.layout.AnchorPane;
-import org.mindrot.jbcrypt.BCrypt;
 
 import java.net.URL;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ResourceBundle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ChangePasswordController implements Initializable {
+    private static final Logger LOG = LoggerFactory.getLogger(ChangePasswordController.class);
 
     @FXML
     private AnchorPane changePassword;
     @FXML
     private Button goToSettings;
     @FXML
-    private TextField oldPass;
+    private PasswordField oldPass;
     @FXML
-    private TextField newPass;
+    private PasswordField newPass;
     @FXML
     private Button PassChange;
     @FXML
     private Label status;
 
-    private final EmailNotificationService emailNotificationService = new EmailNotificationService();
+    private final AuthService authService = new AuthService();
     private final SceneNavigator sceneNavigator = new SceneNavigator();
 
     @Override
@@ -57,79 +55,30 @@ public class ChangePasswordController implements Initializable {
 
     @FXML
     private void PassChange(ActionEvent event) {
-        String enteredOldPass = oldPass.getText() != null ? oldPass.getText() : "";
-        String enteredNewPass = newPass.getText() != null ? newPass.getText() : "";
-
-        if (enteredOldPass.isEmpty() || enteredNewPass.isEmpty()) {
-            status.setText("*Information required");
+        String currentPassword = oldPass.getText();
+        String newPassword = newPass.getText();
+        if (currentPassword.isEmpty() || newPassword.isBlank()) {
+            status.setText("Enter your current and new passwords.");
             return;
         }
-
-        if (enteredOldPass.equals(enteredNewPass)) {
-            status.setText("*Old password and new password can't be same");
+        if (currentPassword.equals(newPassword)) {
+            status.setText("Choose a different new password.");
             return;
         }
-
-        String userEmail = data.useremail;
-        String fetchSql = "SELECT username, password FROM `user` WHERE email = ?";
-        String updateSql = "UPDATE `user` SET password = ? WHERE email = ?";
 
         try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            String storedPassword = null;
-            String username = null;
-
-            try (PreparedStatement psFetch = con.prepareStatement(fetchSql)) {
-                psFetch.setString(1, userEmail);
-                try (ResultSet rs = psFetch.executeQuery()) {
-                    if (rs.next()) {
-                        username = rs.getString("username");
-                        storedPassword = rs.getString("password");
-                    }
-                }
-            }
-
-            if (storedPassword == null) {
-                status.setText("User not found");
+            if (!authService.changePassword(data.useremail, currentPassword, newPassword)) {
+                status.setText("Current password does not match.");
                 return;
             }
-
-            boolean matches = checkPassword(enteredOldPass, storedPassword);
-            if (!matches) {
-                status.setText("Old Password does not match");
-                return;
-            }
-
-            String hashedNewPassword = BCrypt.hashpw(enteredNewPass, BCrypt.gensalt());
-            try (PreparedStatement psUpdate = con.prepareStatement(updateSql)) {
-                psUpdate.setString(1, hashedNewPassword);
-                psUpdate.setString(2, userEmail);
-                psUpdate.executeUpdate();
-            }
-
-            if (username != null) {
-                emailNotificationService.sendPasswordUpdated(userEmail, username);
-            }
-
-            DialogHelper.showInfo("Successfully updated");
-            sceneNavigator.navigateTo(goToSettings, "/gym3/view/AfterLogin.fxml", "Gym Management System");
-            status.setText("");
-
-        } catch (SQLException e) {
-            DialogHelper.showError(e.getMessage());
+        } catch (SQLException | IllegalStateException e) {
+            LOG.warn("Could not change the account password", e);
+            DialogHelper.showError("Could not change the password. Try again.");
+            return;
         }
-    }
 
-    private boolean checkPassword(String candidate, String storedPassword) {
-        if (storedPassword == null) {
-            return false;
-        }
-        if (storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$")) {
-            try {
-                return BCrypt.checkpw(candidate, storedPassword);
-            } catch (Exception ignored) {
-            }
-        }
-        return storedPassword.equals(candidate);
+        status.setText("");
+        DialogHelper.showInfo("Password updated successfully.");
+        goToSettings(event);
     }
 }
