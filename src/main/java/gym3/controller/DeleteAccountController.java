@@ -1,6 +1,6 @@
 package gym3.controller;
 
-import gym3.config.DatabaseConnectionManager;
+import gym3.service.UserProfileService;
 import gym3.model.data;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
@@ -11,12 +11,13 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ResourceBundle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DeleteAccountController implements Initializable {
+    private static final Logger LOG = LoggerFactory.getLogger(DeleteAccountController.class);
 
     @FXML
     private StackPane deleteAccount;
@@ -25,6 +26,7 @@ public class DeleteAccountController implements Initializable {
     @FXML
     private Button DeleteProf;
 
+    private final UserProfileService profiles = new UserProfileService();
     private final SceneNavigator sceneNavigator = new SceneNavigator();
 
     @Override
@@ -45,24 +47,25 @@ public class DeleteAccountController implements Initializable {
 
     @FXML
     private void DeleteProf(ActionEvent event) {
-        String user = data.useremail;
-
-        if (DialogHelper.confirm("Are you sure you want to delete user: '" + user + "'")) {
-            String sql = "DELETE FROM `user` WHERE email = ?";
-            try {
-                Connection con = DatabaseConnectionManager.getInstance().getConnection();
-                try (PreparedStatement ps = con.prepareStatement(sql)) {
-                    ps.setString(1, user);
-                    ps.executeUpdate();
-                }
-
-                DialogHelper.showInfo("Successfully Deleted");
-                sceneNavigator.navigateTo(DeleteProf, "/gym3/view/Login.fxml", "Login");
-            } catch (SQLException e) {
-                DialogHelper.showError(e.getMessage());
-            }
-        } else {
-            DialogHelper.showInfo("Delete Cancelled");
+        String email = data.useremail;
+        if (!DialogHelper.confirm("Delete the account for " + email + "?")) {
+            DialogHelper.showInfo("Delete cancelled.");
+            return;
         }
+
+        try {
+            if (!profiles.deleteAccount(email)) {
+                DialogHelper.showError("Account not found.");
+                return;
+            }
+        } catch (SQLException e) {
+            LOG.warn("Could not delete the account", e);
+            DialogHelper.showError("Could not delete the account. Try again.");
+            return;
+        }
+
+        data.useremail = null;
+        DialogHelper.showInfo("Account deleted.");
+        sceneNavigator.navigateTo(DeleteProf, "/gym3/view/Login.fxml", "Login");
     }
 }
