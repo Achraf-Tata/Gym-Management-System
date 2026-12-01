@@ -1,6 +1,6 @@
 package gym3.controller;
 
-import gym3.config.DatabaseConnectionManager;
+import gym3.service.UserProfileService;
 import gym3.model.data;
 import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
@@ -11,13 +11,14 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 
 import java.net.URL;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Locale;
 import java.util.ResourceBundle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class MyProfController implements Initializable {
+    private static final Logger LOG = LoggerFactory.getLogger(MyProfController.class);
 
     @FXML
     private Button gotosettings;
@@ -30,6 +31,7 @@ public class MyProfController implements Initializable {
     @FXML
     private Label userz;
 
+    private final UserProfileService profiles = new UserProfileService();
     private final SceneNavigator sceneNavigator = new SceneNavigator();
 
     @Override
@@ -47,42 +49,15 @@ public class MyProfController implements Initializable {
     }
 
     public void displayUserProfile() {
-        String userEmail = data.useremail;
-        if (userEmail == null) {
-            return;
-        }
-
-        usery.setText(userEmail);
-
-        String sql = "SELECT username, password FROM `user` WHERE email = ?";
+        userz.setText("Hidden");
+        usery.setText(data.useremail);
         try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, userEmail);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        String username = rs.getString("username");
-                        String password = rs.getString("password");
-                        userx.setText(username != null ? username.toUpperCase() : "");
-                        userz.setText(password != null ? password : "");
-                    }
-                }
-            }
-        } catch (SQLException ignored) {
+            var profile = profiles.findProfile(data.useremail);
+            userx.setText(profile.map(user -> user.username().toUpperCase(Locale.ROOT))
+                    .orElse("Account not found"));
+        } catch (SQLException e) {
+            LOG.warn("Could not load the account profile", e);
+            userx.setText("Profile unavailable");
         }
-    }
-
-    public void displayUserName() {
-        displayUserProfile();
-    }
-
-    public void displayUseremail() {
-        if (data.useremail != null) {
-            usery.setText(data.useremail);
-        }
-    }
-
-    public void displayUserPassword() {
-        displayUserProfile();
     }
 }
