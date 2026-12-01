@@ -1,5 +1,6 @@
 package gym3.service;
 
+import gym3.model.SignupDTO;
 import gym3.model.User;
 import gym3.model.data;
 import gym3.repository.UserRepository;
@@ -11,13 +12,19 @@ import java.util.Optional;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final EmailNotificationService emailNotifications;
 
     public AuthService() {
         this(new UserRepository());
     }
 
     public AuthService(UserRepository userRepository) {
+        this(userRepository, new EmailNotificationService());
+    }
+
+    AuthService(UserRepository userRepository, EmailNotificationService emailNotifications) {
         this.userRepository = userRepository;
+        this.emailNotifications = emailNotifications;
     }
 
     public boolean authenticate(String email, String plainPassword) {
@@ -50,8 +57,40 @@ public class AuthService {
         return userRepository.save(new User(username.trim(), email.trim(), hashedPassword));
     }
 
+    public boolean register(SignupDTO signup) throws SQLException {
+        if (!register(signup.username(), signup.email(), signup.password())) {
+            return false;
+        }
+        emailNotifications.sendWelcome(signup.email().trim(), signup.username().trim());
+        return true;
+    }
+
+    public boolean changePassword(String email, String currentPassword, String newPassword) throws SQLException {
+        if (newPassword == null || newPassword.isBlank() || newPassword.equals(currentPassword)) {
+            return false;
+        }
+        return updatePassword(userRepository.findByEmail(email)
+                .filter(user -> checkPassword(currentPassword, user.getPassword())), newPassword);
+    }
+
+    boolean resetPassword(String email, String newPassword) throws SQLException {
+        return updatePassword(userRepository.findByEmail(email), newPassword);
+    }
+
+    private boolean updatePassword(Optional<User> account, String newPassword) throws SQLException {
+        if (account.isEmpty()) {
+            return false;
+        }
+        User user = account.get();
+        if (!userRepository.replacePassword(user, BCrypt.hashpw(newPassword, BCrypt.gensalt()))) {
+            return false;
+        }
+        emailNotifications.sendPasswordUpdated(user.getEmail(), user.getUsername());
+        return true;
+    }
+
     private boolean checkPassword(String candidate, String storedPassword) {
-        if (storedPassword == null) {
+        if (candidate == null || storedPassword == null) {
             return false;
         }
 
