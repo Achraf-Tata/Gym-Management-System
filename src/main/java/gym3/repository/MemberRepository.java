@@ -1,13 +1,11 @@
 package gym3.repository;
 
-import gym3.config.DatabaseConnectionManager;
+import gym3.exception.ValidationException;
 import gym3.model.memberData;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,254 +29,151 @@ public class MemberRepository {
         }
     }
 
-    public List<memberData> findAll() {
-        List<memberData> members = new ArrayList<>();
-        String sql = "SELECT id, email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture FROM member";
+    private final JdbcHelper jdbcHelper;
 
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    members.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch members", e);
+    public MemberRepository() {
+        this(new JdbcHelper());
+    }
+
+    public MemberRepository(JdbcHelper jdbcHelper) {
+        if (jdbcHelper == null) {
+            throw new ValidationException("JdbcHelper cannot be null");
         }
-        return members;
+        this.jdbcHelper = jdbcHelper;
+    }
+
+    public List<memberData> findAll() {
+        String sql = "SELECT id, email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture FROM member";
+        return jdbcHelper.queryForList(sql, null, this::mapRow);
     }
 
     public Optional<memberData> findByMemberId(String memberId) {
-        String sql = "SELECT id, email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture FROM member WHERE memberid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, memberId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(mapRow(rs));
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch member with id: " + memberId, e);
+        if (memberId == null || memberId.isBlank()) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        String sql = "SELECT id, email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture FROM member WHERE memberid = ?";
+        return jdbcHelper.queryForObject(sql, ps -> ps.setString(1, memberId), this::mapRow);
     }
 
     public boolean save(memberData member) {
-        String sql = "INSERT INTO member (email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, member.getEmail());
-                ps.setString(2, member.getMemberid());
-                ps.setString(3, member.getName());
-                ps.setString(4, member.getAddress());
-                ps.setString(5, member.getPhone());
-                ps.setString(6, member.getGender());
-                ps.setString(7, member.getSchedule());
-                ps.setString(8, member.getStartDate());
-                ps.setString(9, member.getEndDate());
-                ps.setString(10, member.getPrice());
-                ps.setString(11, member.getStatus());
-                ps.setString(12, member.getPicture() != null ? member.getPicture() : "");
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to insert member", e);
+        if (member == null) {
+            throw new ValidationException("Member data cannot be null");
         }
+        String sql = "INSERT INTO member (email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        return jdbcHelper.executeUpdate(sql, ps -> {
+            ps.setString(1, member.getEmail());
+            ps.setString(2, member.getMemberid());
+            setCommonFields(ps, member, 3);
+        }) > 0;
     }
 
     public boolean update(memberData member) {
-        String sql = "UPDATE member SET email = ?, name = ?, address = ?, phone = ?, gender = ?, schedule = ?, " +
-                     "startDate = ?, endDate = ?, price = ?, status = ?, picture = ? WHERE memberid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, member.getEmail());
-                ps.setString(2, member.getName());
-                ps.setString(3, member.getAddress());
-                ps.setString(4, member.getPhone());
-                ps.setString(5, member.getGender());
-                ps.setString(6, member.getSchedule());
-                ps.setString(7, member.getStartDate());
-                ps.setString(8, member.getEndDate());
-                ps.setString(9, member.getPrice());
-                ps.setString(10, member.getStatus());
-                ps.setString(11, member.getPicture() != null ? member.getPicture() : "");
-                ps.setString(12, member.getMemberid());
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to update member", e);
+        if (member == null) {
+            throw new ValidationException("Member data cannot be null");
         }
+        String sql = "UPDATE member SET email = ?, name = ?, address = ?, phone = ?, gender = ?, schedule = ?, "
+                + "startDate = ?, endDate = ?, price = ?, status = ?, picture = ? WHERE memberid = ?";
+        return jdbcHelper.executeUpdate(sql, ps -> {
+            ps.setString(1, member.getEmail());
+            setCommonFields(ps, member, 2);
+            ps.setString(12, member.getMemberid());
+        }) > 0;
     }
 
     public boolean deleteByMemberId(String memberId) {
-        String sql = "DELETE FROM member WHERE memberid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, memberId);
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete member with id: " + memberId, e);
+        if (memberId == null || memberId.isBlank()) {
+            return false;
         }
+        String sql = "DELETE FROM member WHERE memberid = ?";
+        return jdbcHelper.executeUpdate(sql, ps -> ps.setString(1, memberId)) > 0;
     }
 
     public int countPaidMembers() {
         String sql = "SELECT COUNT(*) FROM member WHERE status = 'Paid'";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to count paid members", e);
-        }
-        return 0;
+        return jdbcHelper.queryForObject(sql, null, rs -> rs.getInt(1)).orElse(0);
     }
 
     public double sumPaidMemberPrices() {
         String sql = "SELECT SUM(price) FROM member WHERE status = 'Paid'";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getDouble(1);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to calculate sum of paid member prices", e);
-        }
-        return 0.0;
+        return jdbcHelper.queryForObject(sql, null, rs -> rs.getDouble(1)).orElse(0.0);
     }
 
     public List<IncomeSummary> findIncomeByStartDate(int limit) {
-        List<IncomeSummary> list = new ArrayList<>();
-        String sql = "SELECT startDate, SUM(price) FROM member WHERE status = 'Paid' GROUP BY startDate ORDER BY startDate ASC LIMIT ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setInt(1, limit);
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        list.add(new IncomeSummary(rs.getString(1), rs.getDouble(2)));
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch income chart data", e);
+        if (limit <= 0) {
+            throw new ValidationException("Limit must be positive");
         }
-        return list;
+        String sql = "SELECT startDate, SUM(price) FROM member WHERE status = 'Paid' GROUP BY startDate ORDER BY startDate ASC LIMIT ?";
+        return jdbcHelper.queryForList(
+                sql,
+                ps -> ps.setInt(1, limit),
+                rs -> new IncomeSummary(rs.getString(1), rs.getDouble(2))
+        );
     }
 
     public List<String> findMemberIdsByStatus(String status) {
-        List<String> ids = new ArrayList<>();
-        String sql = "SELECT memberid FROM member WHERE status = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, status);
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        ids.add(rs.getString("memberid"));
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch member ids by status", e);
+        if (status == null || status.isBlank()) {
+            return List.of();
         }
-        return ids;
+        String sql = "SELECT memberid FROM member WHERE status = ?";
+        return jdbcHelper.queryForList(sql, ps -> ps.setString(1, status), rs -> rs.getString("memberid"));
     }
 
     public String findNameByMemberId(String memberId) {
-        String sql = "SELECT name FROM member WHERE memberid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, memberId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return rs.getString("name");
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch member name", e);
+        if (memberId == null || memberId.isBlank()) {
+            return null;
         }
-        return null;
+        String sql = "SELECT name FROM member WHERE memberid = ?";
+        return jdbcHelper.queryForObject(sql, ps -> ps.setString(1, memberId), rs -> rs.getString("name"))
+                .orElse(null);
     }
 
     public Double findPriceByNameAndMemberId(String name, String memberId) {
-        String sql = "SELECT price FROM member WHERE name = ? AND memberid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, name);
-                ps.setString(2, memberId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return rs.getDouble("price");
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch member price", e);
+        if (name == null || memberId == null) {
+            return null;
         }
-        return null;
+        String sql = "SELECT price FROM member WHERE name = ? AND memberid = ?";
+        return jdbcHelper.queryForObject(
+                sql,
+                ps -> {
+                    ps.setString(1, name);
+                    ps.setString(2, memberId);
+                },
+                rs -> rs.getDouble("price")
+        ).orElse(null);
     }
 
     public boolean updateStatus(String memberId, String status) {
-        String sql = "UPDATE member SET status = ? WHERE memberid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, status);
-                ps.setString(2, memberId);
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to update member status", e);
+        if (memberId == null || memberId.isBlank() || status == null || status.isBlank()) {
+            throw new ValidationException("Member ID and status cannot be null or blank");
         }
+        String sql = "UPDATE member SET status = ? WHERE memberid = ?";
+        return jdbcHelper.executeUpdate(sql, ps -> {
+            ps.setString(1, status);
+            ps.setString(2, memberId);
+        }) > 0;
     }
 
     public String findEmailByMemberId(String memberId) {
-        String sql = "SELECT email FROM member WHERE memberid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, memberId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return rs.getString("email");
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch member email", e);
+        if (memberId == null || memberId.isBlank()) {
+            return null;
         }
-        return null;
+        String sql = "SELECT email FROM member WHERE memberid = ?";
+        return jdbcHelper.queryForObject(sql, ps -> ps.setString(1, memberId), rs -> rs.getString("email"))
+                .orElse(null);
+    }
+
+    private void setCommonFields(PreparedStatement ps, memberData member, int startIndex) throws SQLException {
+        ps.setString(startIndex, member.getName());
+        ps.setString(startIndex + 1, member.getAddress());
+        ps.setString(startIndex + 2, member.getPhone());
+        ps.setString(startIndex + 3, member.getGender());
+        ps.setString(startIndex + 4, member.getSchedule());
+        ps.setString(startIndex + 5, member.getStartDate());
+        ps.setString(startIndex + 6, member.getEndDate());
+        ps.setString(startIndex + 7, member.getPrice());
+        ps.setString(startIndex + 8, member.getStatus());
+        ps.setString(startIndex + 9, member.getPicture() != null ? member.getPicture() : "");
     }
 
     private memberData mapRow(ResultSet rs) throws SQLException {

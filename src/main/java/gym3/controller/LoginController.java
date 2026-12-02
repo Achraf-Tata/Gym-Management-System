@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.DatabaseException;
 import gym3.service.AuthService;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
@@ -60,8 +61,8 @@ public class LoginController implements Initializable {
         boolean authenticated;
         try {
             authenticated = authService.authenticate(emailText, passwordText);
-        } catch (IllegalStateException e) {
-            LOG.warn("Could not authenticate with the configured database", e);
+        } catch (DatabaseException e) {
+            LOG.error("Could not authenticate with the configured database", e);
             DialogHelper.showError("Could not sign in. Check your database connection.");
             return;
         }

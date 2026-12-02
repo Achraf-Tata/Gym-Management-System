@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.DatabaseException;
 import gym3.service.UserProfileService;
 import gym3.model.data;
 import gym3.util.DialogHelper;
@@ -11,7 +12,6 @@ import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 
 import java.net.URL;
-import java.sql.SQLException;
 import java.util.ResourceBundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,8 +58,8 @@ public class DeleteAccountController implements Initializable {
                 DialogHelper.showError("Account not found.");
                 return;
             }
-        } catch (SQLException e) {
-            LOG.warn("Could not delete the account", e);
+        } catch (DatabaseException e) {
+            LOG.error("Could not delete the account", e);
             DialogHelper.showError("Could not delete the account. Try again.");
             return;
         }

@@ -1,5 +1,7 @@
 package gym3.service;
 
+import gym3.exception.ValidationException;
+
 public class ReportService {
 
     private final JasperReportExporter exporter;
@@ -9,6 +11,9 @@ public class ReportService {
     }
 
     public ReportService(JasperReportExporter exporter) {
+        if (exporter == null) {
+            throw new ValidationException("JasperReportExporter cannot be null");
+        }
         this.exporter = exporter;
     }
 
@@ -21,6 +26,9 @@ public class ReportService {
     }
 
     public void generatePaymentReceipt(String memberId) {
+        if (memberId == null || memberId.isBlank()) {
+            throw new ValidationException("Member ID cannot be null or blank");
+        }
         exporter.exportAndShow("/gym3/reports/payment.jrxml", "SELECT * FROM member WHERE memberid = '" + memberId + "'");
     }
 }

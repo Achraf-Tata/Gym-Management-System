@@ -1,5 +1,6 @@
 package gym3.service;
 
+import gym3.exception.ValidationException;
 import gym3.model.payment.PaymentRequest;
 import gym3.model.payment.Receipt;
 import gym3.repository.MemberRepository;
@@ -7,8 +8,12 @@ import gym3.service.discount.DiscountStrategy;
 import gym3.service.discount.NoDiscount;
 import gym3.service.payment.PaymentProcessor;
 import gym3.service.payment.PaymentProcessorFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class BillingService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(BillingService.class);
 
     private final PaymentProcessorFactory processorFactory;
     private final MemberRepository memberRepository;
@@ -21,6 +26,10 @@ public class BillingService {
 
     public BillingService(PaymentProcessorFactory processorFactory, MemberRepository memberRepository,
                           EmailNotificationService emailNotificationService, ReportService reportService) {
+        if (processorFactory == null || memberRepository == null
+                || emailNotificationService == null || reportService == null) {
+            throw new ValidationException("BillingService dependencies cannot be null");
+        }
         this.processorFactory = processorFactory;
         this.memberRepository = memberRepository;
         this.emailNotificationService = emailNotificationService;
@@ -28,10 +37,11 @@ public class BillingService {
     }
 
     public double calculateTotal(double baseAmount, DiscountStrategy discountStrategy) {
-        if (discountStrategy == null) {
-            discountStrategy = new NoDiscount();
+        if (baseAmount < 0) {
+            throw new ValidationException("Base amount cannot be negative");
         }
-        return Math.max(0.0, discountStrategy.apply(baseAmount));
+        DiscountStrategy strategy = discountStrategy != null ? discountStrategy : new NoDiscount();
+        return Math.max(0.0, strategy.apply(baseAmount));
     }
 
     public Receipt processPayment(PaymentRequest request) {
@@ -39,6 +49,10 @@ public class BillingService {
     }
 
     public Receipt processPayment(PaymentRequest request, DiscountStrategy discountStrategy) {
+        if (request == null) {
+            throw new ValidationException("Payment request cannot be null");
+        }
+
         double finalPrice = calculateTotal(request.getTotalPrice(), discountStrategy);
         PaymentRequest adjustedRequest = new PaymentRequest(
                 request.getMemberId(),
@@ -53,8 +67,11 @@ public class BillingService {
     }
 
     public Receipt processPayment(PaymentRequest request, PaymentProcessor processor) {
+        if (request == null) {
+            throw new ValidationException("Payment request cannot be null");
+        }
         if (processor == null) {
-            throw new IllegalArgumentException("Payment processor cannot be null.");
+            throw new ValidationException("Payment processor cannot be null.");
         }
 
         Receipt receipt = processor.process(request);
@@ -70,7 +87,8 @@ public class BillingService {
 
             try {
                 reportService.generatePaymentReceipt(request.getMemberId());
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                LOGGER.warn("Payment succeeded, but receipt report generation failed for member {}", request.getMemberId(), e);
             }
         }
 

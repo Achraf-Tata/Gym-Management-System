@@ -44,3 +44,6 @@ Decomposed AfterLoginController into repositories, services, and validators
 - Cleaned the codebase from legacu NetBeans imports and comments and some old commented code
 
 - Eliminated all repeated Navigation code in favor of using methods from the class SceneNavigator across all controllers (DRY)
+
+- Wrapped all Connection, PreparedStatement, and ResultSet objects in try-with-resources via JdbcHelper
+- Added exception classes (DatabaseException, ValidationException, AuthenticationException, EntityNotFoundException), fail-fast guard clauses across repositories, services, and controllers

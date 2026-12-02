@@ -31,7 +31,8 @@ public class EmailNotificationService {
             if (input != null) {
                 props.load(input);
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load mail properties from application.properties", e);
         }
 
         String envUser = System.getenv("GYM_SMTP_USER");

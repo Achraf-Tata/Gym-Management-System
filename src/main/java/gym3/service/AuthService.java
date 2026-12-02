@@ -1,15 +1,19 @@
 package gym3.service;
 
+import gym3.exception.ValidationException;
 import gym3.model.SignupDTO;
 import gym3.model.User;
 import gym3.model.data;
 import gym3.repository.UserRepository;
 import org.mindrot.jbcrypt.BCrypt;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.sql.SQLException;
 import java.util.Optional;
 
 public class AuthService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
     private final EmailNotificationService emailNotifications;
@@ -23,6 +27,12 @@ public class AuthService {
     }
 
     AuthService(UserRepository userRepository, EmailNotificationService emailNotifications) {
+        if (userRepository == null) {
+            throw new ValidationException("UserRepository cannot be null");
+        }
+        if (emailNotifications == null) {
+            throw new ValidationException("EmailNotificationService cannot be null");
+        }
         this.userRepository = userRepository;
         this.emailNotifications = emailNotifications;
     }
@@ -46,7 +56,7 @@ public class AuthService {
         return false;
     }
 
-    public boolean register(String username, String email, String password) throws SQLException {
+    public boolean register(String username, String email, String password) {
         if (username == null || email == null || password == null) {
             return false;
         }
@@ -57,7 +67,10 @@ public class AuthService {
         return userRepository.save(new User(username.trim(), email.trim(), hashedPassword));
     }
 
-    public boolean register(SignupDTO signup) throws SQLException {
+    public boolean register(SignupDTO signup) {
+        if (signup == null) {
+            throw new ValidationException("Signup details cannot be null");
+        }
         if (!register(signup.username(), signup.email(), signup.password())) {
             return false;
         }
@@ -65,19 +78,23 @@ public class AuthService {
         return true;
     }
 
-    public boolean changePassword(String email, String currentPassword, String newPassword) throws SQLException {
-        if (newPassword == null || newPassword.isBlank() || newPassword.equals(currentPassword)) {
+    public boolean changePassword(String email, String currentPassword, String newPassword) {
+        if (email == null || email.isBlank() || newPassword == null || newPassword.isBlank()
+                || newPassword.equals(currentPassword)) {
             return false;
         }
         return updatePassword(userRepository.findByEmail(email)
                 .filter(user -> checkPassword(currentPassword, user.getPassword())), newPassword);
     }
 
-    boolean resetPassword(String email, String newPassword) throws SQLException {
+    boolean resetPassword(String email, String newPassword) {
+        if (email == null || email.isBlank() || newPassword == null || newPassword.isBlank()) {
+            return false;
+        }
         return updatePassword(userRepository.findByEmail(email), newPassword);
     }
 
-    private boolean updatePassword(Optional<User> account, String newPassword) throws SQLException {
+    private boolean updatePassword(Optional<User> account, String newPassword) {
         if (account.isEmpty()) {
             return false;
         }
@@ -97,7 +114,9 @@ public class AuthService {
         if (storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$")) {
             try {
                 return BCrypt.checkpw(candidate, storedPassword);
-            } catch (Exception ignored) {
+            } catch (IllegalArgumentException e) {
+                LOGGER.warn("Malformed password hash encountered during verification", e);
+                return false;
             }
         }
 

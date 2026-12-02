@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.DatabaseException;
 import gym3.model.SignupDTO;
 import gym3.service.AuthService;
 import gym3.util.DialogHelper;
@@ -16,7 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.URL;
-import java.sql.SQLException;
 import java.util.ResourceBundle;
 
 public class SignupController implements Initializable {
@@ -76,8 +76,8 @@ public class SignupController implements Initializable {
                 status.setText("Email already exists.");
                 return;
             }
-        } catch (SQLException e) {
-            LOGGER.warn("Could not save a signup account", e);
+        } catch (DatabaseException e) {
+            LOGGER.error("Could not save a signup account", e);
             status.setText("Could not create the account. Check your database connection.");
             return;
         }

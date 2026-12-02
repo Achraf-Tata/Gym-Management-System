@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.DatabaseException;
 import gym3.service.AuthService;
 import gym3.model.data;
 import gym3.util.DialogHelper;
@@ -13,7 +14,6 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.layout.AnchorPane;
 
 import java.net.URL;
-import java.sql.SQLException;
 import java.util.ResourceBundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,8 +71,8 @@ public class ChangePasswordController implements Initializable {
                 status.setText("Current password does not match.");
                 return;
             }
-        } catch (SQLException | IllegalStateException e) {
-            LOG.warn("Could not change the account password", e);
+        } catch (DatabaseException e) {
+            LOG.error("Could not change the account password", e);
             DialogHelper.showError("Could not change the password. Try again.");
             return;
         }

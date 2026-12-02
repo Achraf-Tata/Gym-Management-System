@@ -1,124 +1,84 @@
 package gym3.repository;
 
-import gym3.config.DatabaseConnectionManager;
+import gym3.exception.ValidationException;
 import gym3.model.coachData;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public class CoachRepository {
 
-    public List<coachData> findAll() {
-        List<coachData> coaches = new ArrayList<>();
-        String sql = "SELECT coachid, name, address, gender, phone, status, picture FROM coach";
+    private final JdbcHelper jdbcHelper;
 
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    coaches.add(mapRow(rs));
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch coaches", e);
+    public CoachRepository() {
+        this(new JdbcHelper());
+    }
+
+    public CoachRepository(JdbcHelper jdbcHelper) {
+        if (jdbcHelper == null) {
+            throw new ValidationException("JdbcHelper cannot be null");
         }
-        return coaches;
+        this.jdbcHelper = jdbcHelper;
+    }
+
+    public List<coachData> findAll() {
+        String sql = "SELECT coachid, name, address, gender, phone, status, picture FROM coach";
+        return jdbcHelper.queryForList(sql, null, this::mapRow);
     }
 
     public Optional<coachData> findById(String coachId) {
-        String sql = "SELECT coachid, name, address, gender, phone, status, picture FROM coach WHERE coachid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, coachId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) {
-                        return Optional.of(mapRow(rs));
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to fetch coach with id: " + coachId, e);
+        if (coachId == null || coachId.isBlank()) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        String sql = "SELECT coachid, name, address, gender, phone, status, picture FROM coach WHERE coachid = ?";
+        return jdbcHelper.queryForObject(sql, ps -> ps.setString(1, coachId), this::mapRow);
     }
 
     public boolean save(coachData coach) {
-        String sql = "INSERT INTO coach (coachid, name, address, gender, phone, status, picture) VALUES (?, ?, ?, ?, ?, ?, ?)";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, coach.getCoachid());
-                ps.setString(2, coach.getName());
-                ps.setString(3, coach.getAddress());
-                ps.setString(4, coach.getGender());
-                ps.setString(5, coach.getPhone());
-                ps.setString(6, coach.getStatus());
-                ps.setString(7, coach.getPicture() != null ? coach.getPicture() : "");
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to insert coach", e);
+        if (coach == null) {
+            throw new ValidationException("Coach data cannot be null");
         }
+        String sql = "INSERT INTO coach (coachid, name, address, gender, phone, status, picture) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        return jdbcHelper.executeUpdate(sql, ps -> {
+            ps.setString(1, coach.getCoachid());
+            ps.setString(2, coach.getName());
+            ps.setString(3, coach.getAddress());
+            ps.setString(4, coach.getGender());
+            ps.setString(5, coach.getPhone());
+            ps.setString(6, coach.getStatus());
+            ps.setString(7, coach.getPicture() != null ? coach.getPicture() : "");
+        }) > 0;
     }
 
     public boolean update(coachData coach) {
-        String sql = "UPDATE coach SET name = ?, address = ?, gender = ?, phone = ?, status = ?, picture = ? WHERE coachid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, coach.getName());
-                ps.setString(2, coach.getAddress());
-                ps.setString(3, coach.getGender());
-                ps.setString(4, coach.getPhone());
-                ps.setString(5, coach.getStatus());
-                ps.setString(6, coach.getPicture() != null ? coach.getPicture() : "");
-                ps.setString(7, coach.getCoachid());
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to update coach", e);
+        if (coach == null) {
+            throw new ValidationException("Coach data cannot be null");
         }
+        String sql = "UPDATE coach SET name = ?, address = ?, gender = ?, phone = ?, status = ?, picture = ? WHERE coachid = ?";
+        return jdbcHelper.executeUpdate(sql, ps -> {
+            ps.setString(1, coach.getName());
+            ps.setString(2, coach.getAddress());
+            ps.setString(3, coach.getGender());
+            ps.setString(4, coach.getPhone());
+            ps.setString(5, coach.getStatus());
+            ps.setString(6, coach.getPicture() != null ? coach.getPicture() : "");
+            ps.setString(7, coach.getCoachid());
+        }) > 0;
     }
 
     public boolean deleteById(String coachId) {
-        String sql = "DELETE FROM coach WHERE coachid = ?";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-                ps.setString(1, coachId);
-                return ps.executeUpdate() > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete coach with id: " + coachId, e);
+        if (coachId == null || coachId.isBlank()) {
+            return false;
         }
+        String sql = "DELETE FROM coach WHERE coachid = ?";
+        return jdbcHelper.executeUpdate(sql, ps -> ps.setString(1, coachId)) > 0;
     }
 
     public int countActiveCoaches() {
         String sql = "SELECT COUNT(*) FROM coach WHERE status = 'Active'";
-
-        try {
-            Connection con = DatabaseConnectionManager.getInstance().getConnection();
-            try (PreparedStatement ps = con.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to count active coaches", e);
-        }
-        return 0;
+        return jdbcHelper.queryForObject(sql, null, rs -> rs.getInt(1)).orElse(0);
     }
 
     private coachData mapRow(ResultSet rs) throws SQLException {

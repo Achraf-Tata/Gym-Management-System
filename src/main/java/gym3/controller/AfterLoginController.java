@@ -50,8 +50,12 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class AfterLoginController implements Initializable {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(AfterLoginController.class);
 
     @FXML
     private Button doLogout;
@@ -236,11 +240,12 @@ public class AfterLoginController implements Initializable {
     @FXML
     private TextField Gym_Coaches_Search;
 
-    public String[] gender = {"Male", "Female", "Others"};
-    public String[] gender2 = {"Male", "Female", "Others"};
-    private final String[] status = {"Active", "Inactive"};
-    private final String[] schedule = {"8am - 10am", "10am - 12pm", "12pm - 2pm", "2pm - 4pm", "4pm - 6pm", "6pm - 8pm", "8pm - 10pm"};
-    private final String[] status2 = {"Paid", "Due"};
+    public String[] gender = { "Male", "Female", "Others" };
+    public String[] gender2 = { "Male", "Female", "Others" };
+    private final String[] status = { "Active", "Inactive" };
+    private final String[] schedule = { "8am - 10am", "10am - 12pm", "12pm - 2pm", "2pm - 4pm", "4pm - 6pm",
+            "6pm - 8pm", "8pm - 10pm" };
+    private final String[] status2 = { "Paid", "Due" };
 
     private final CoachRepository coachRepository = new CoachRepository();
     private final MemberRepository memberRepository = new MemberRepository();
@@ -426,25 +431,32 @@ public class AfterLoginController implements Initializable {
         String coachid = coaches_coachID.getText();
         String coachName = coaches_name.getText();
         String address = coaches_address.getText();
-        String selectedGender = coaches_gender.getSelectionModel().getSelectedItem() != null ? coaches_gender.getSelectionModel().getSelectedItem() : "";
+        String selectedGender = coaches_gender.getSelectionModel().getSelectedItem() != null
+                ? coaches_gender.getSelectionModel().getSelectedItem()
+                : "";
         String phone = coaches_phone.getText();
-        String selectedStatus = coaches_status.getSelectionModel().getSelectedItem() != null ? coaches_status.getSelectionModel().getSelectedItem() : "";
+        String selectedStatus = coaches_status.getSelectionModel().getSelectedItem() != null
+                ? coaches_status.getSelectionModel().getSelectedItem()
+                : "";
         String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone, selectedStatus);
+        ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone,
+                selectedStatus);
         if (!validation.isValid()) {
             DialogHelper.showError(validation.getErrorMessage());
             return;
         }
 
         try {
-            coachData newCoach = new coachData(coachid, coachName, address, selectedGender, phone, selectedStatus, picture);
+            coachData newCoach = new coachData(coachid, coachName, address, selectedGender, phone, selectedStatus,
+                    picture);
             coachRepository.save(newCoach);
 
             DialogHelper.showInfo("Successfully Added");
             showCoachData();
             coaches_clear(event);
         } catch (Exception e) {
+            LOGGER.error("Failed to save coach {}", coachid, e);
             DialogHelper.showError(e.getMessage());
         }
     }
@@ -454,12 +466,17 @@ public class AfterLoginController implements Initializable {
         String coachid = coaches_coachID.getText();
         String coachName = coaches_name.getText();
         String address = coaches_address.getText();
-        String selectedGender = coaches_gender.getSelectionModel().getSelectedItem() != null ? coaches_gender.getSelectionModel().getSelectedItem() : "";
+        String selectedGender = coaches_gender.getSelectionModel().getSelectedItem() != null
+                ? coaches_gender.getSelectionModel().getSelectedItem()
+                : "";
         String phone = coaches_phone.getText();
-        String selectedStatus = coaches_status.getSelectionModel().getSelectedItem() != null ? coaches_status.getSelectionModel().getSelectedItem() : "";
+        String selectedStatus = coaches_status.getSelectionModel().getSelectedItem() != null
+                ? coaches_status.getSelectionModel().getSelectedItem()
+                : "";
         String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone, selectedStatus);
+        ValidationResult validation = coachValidator.validate(coachid, coachName, address, selectedGender, phone,
+                selectedStatus);
         if (!validation.isValid()) {
             DialogHelper.showError(validation.getErrorMessage());
             return;
@@ -467,12 +484,14 @@ public class AfterLoginController implements Initializable {
 
         if (DialogHelper.confirm("Are you sure you want to update Coach ID : '" + coachid + "'")) {
             try {
-                coachData updatedCoach = new coachData(coachid, coachName, address, selectedGender, phone, selectedStatus, picture);
+                coachData updatedCoach = new coachData(coachid, coachName, address, selectedGender, phone,
+                        selectedStatus, picture);
                 coachRepository.update(updatedCoach);
 
                 DialogHelper.showInfo("Successfully updated");
                 showCoachData();
             } catch (Exception e) {
+                LOGGER.error("Failed to update coach {}", coachid, e);
                 DialogHelper.showError(e.getMessage());
             }
         } else {
@@ -495,6 +514,7 @@ public class AfterLoginController implements Initializable {
                 showCoachData();
                 coaches_clear(event);
             } catch (Exception e) {
+                LOGGER.error("Failed to delete coach {}", coachid, e);
                 DialogHelper.showError(e.getMessage());
             }
         } else {
@@ -533,7 +553,8 @@ public class AfterLoginController implements Initializable {
                 Image image = new Image("file:" + cd.getPicture());
                 coach_image_view.setImage(image);
                 file_path.setText(cd.getPicture());
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load coach image: {}", cd.getPicture(), e);
             }
         } else {
             coach_image_view.setImage(null);
@@ -546,6 +567,7 @@ public class AfterLoginController implements Initializable {
         try {
             reportService.generateCoachListReport();
         } catch (Exception e) {
+            LOGGER.error("Failed to generate coach list report", e);
             DialogHelper.showError("Failed to generate coach report: " + e.getMessage());
         }
     }
@@ -611,7 +633,8 @@ public class AfterLoginController implements Initializable {
                 Image image = new Image("file:" + md.getPicture());
                 member_image_view.setImage(image);
                 file_path.setText(md.getPicture());
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load member image: {}", md.getPicture(), e);
             }
         } else {
             member_image_view.setImage(null);
@@ -630,14 +653,21 @@ public class AfterLoginController implements Initializable {
         String memberName = members_name.getText();
         String address = members_address.getText();
         String phone = members_phone.getText();
-        String selectedGender = members_gender.getSelectionModel().getSelectedItem() != null ? members_gender.getSelectionModel().getSelectedItem() : "";
-        String selectedSchedule = members_schedule.getSelectionModel().getSelectedItem() != null ? members_schedule.getSelectionModel().getSelectedItem() : "";
+        String selectedGender = members_gender.getSelectionModel().getSelectedItem() != null
+                ? members_gender.getSelectionModel().getSelectedItem()
+                : "";
+        String selectedSchedule = members_schedule.getSelectionModel().getSelectedItem() != null
+                ? members_schedule.getSelectionModel().getSelectedItem()
+                : "";
         LocalDate startDate = members_startDate.getValue();
         LocalDate endDate = members_endDate.getValue();
-        String selectedStatus = members_status.getSelectionModel().getSelectedItem() != null ? members_status.getSelectionModel().getSelectedItem() : "";
+        String selectedStatus = members_status.getSelectionModel().getSelectedItem() != null
+                ? members_status.getSelectionModel().getSelectedItem()
+                : "";
         String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone, selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
+        ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone,
+                selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
         if (!validation.isValid()) {
             DialogHelper.showError(validation.getErrorMessage());
             return;
@@ -650,14 +680,14 @@ public class AfterLoginController implements Initializable {
             memberData newMember = new memberData(
                     email, 0, memberid, memberName, address, phone, selectedGender,
                     selectedSchedule, startDate.toString(), endDate.toString(),
-                    String.valueOf(calculatedPrice), selectedStatus, picture
-            );
+                    String.valueOf(calculatedPrice), selectedStatus, picture);
             memberRepository.save(newMember);
 
             DialogHelper.showInfo("Successfully Added");
             showMemberData();
             members_clear(event);
         } catch (Exception e) {
+            LOGGER.error("Failed to save member {}", memberid, e);
             DialogHelper.showError(e.getMessage());
         }
     }
@@ -669,14 +699,21 @@ public class AfterLoginController implements Initializable {
         String memberName = members_name.getText();
         String address = members_address.getText();
         String phone = members_phone.getText();
-        String selectedGender = members_gender.getSelectionModel().getSelectedItem() != null ? members_gender.getSelectionModel().getSelectedItem() : "";
-        String selectedSchedule = members_schedule.getSelectionModel().getSelectedItem() != null ? members_schedule.getSelectionModel().getSelectedItem() : "";
+        String selectedGender = members_gender.getSelectionModel().getSelectedItem() != null
+                ? members_gender.getSelectionModel().getSelectedItem()
+                : "";
+        String selectedSchedule = members_schedule.getSelectionModel().getSelectedItem() != null
+                ? members_schedule.getSelectionModel().getSelectedItem()
+                : "";
         LocalDate startDate = members_startDate.getValue();
         LocalDate endDate = members_endDate.getValue();
-        String selectedStatus = members_status.getSelectionModel().getSelectedItem() != null ? members_status.getSelectionModel().getSelectedItem() : "";
+        String selectedStatus = members_status.getSelectionModel().getSelectedItem() != null
+                ? members_status.getSelectionModel().getSelectedItem()
+                : "";
         String picture = file_path.getText() != null ? file_path.getText() : "";
 
-        ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone, selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
+        ValidationResult validation = memberValidator.validate(email, memberid, memberName, address, phone,
+                selectedGender, selectedSchedule, startDate, endDate, selectedStatus);
         if (!validation.isValid()) {
             DialogHelper.showError(validation.getErrorMessage());
             return;
@@ -690,13 +727,13 @@ public class AfterLoginController implements Initializable {
                 memberData updatedMember = new memberData(
                         email, 0, memberid, memberName, address, phone, selectedGender,
                         selectedSchedule, startDate.toString(), endDate.toString(),
-                        String.valueOf(calculatedPrice), selectedStatus, picture
-                );
+                        String.valueOf(calculatedPrice), selectedStatus, picture);
                 memberRepository.update(updatedMember);
 
                 DialogHelper.showInfo("Successfully updated");
                 showMemberData();
             } catch (Exception e) {
+                LOGGER.error("Failed to update member {}", memberid, e);
                 DialogHelper.showError(e.getMessage());
             }
         } else {
@@ -719,6 +756,7 @@ public class AfterLoginController implements Initializable {
                 showMemberData();
                 members_clear(event);
             } catch (Exception e) {
+                LOGGER.error("Failed to delete member {}", memberid, e);
                 DialogHelper.showError(e.getMessage());
             }
         } else {
@@ -747,6 +785,7 @@ public class AfterLoginController implements Initializable {
         try {
             reportService.generateMemberListReport();
         } catch (Exception e) {
+            LOGGER.error("Failed to generate member list report", e);
             DialogHelper.showError("Failed to generate member report: " + e.getMessage());
         }
     }
@@ -824,7 +863,8 @@ public class AfterLoginController implements Initializable {
                 change = amount - totalPrice;
                 payment_change.setText(String.valueOf(change));
             }
-        } catch (NumberFormatException ignored) {
+        } catch (NumberFormatException e) {
+            LOGGER.debug("Invalid payment amount entered: {}", payment_amount.getText(), e);
         }
     }
 
@@ -840,7 +880,8 @@ public class AfterLoginController implements Initializable {
 
         if (DialogHelper.confirm("Are you sure you want to payment member ID : '" + memberid + "'")) {
             try {
-                PaymentRequest request = new PaymentRequest(memberid, memberName, amount, totalPrice, PaymentMethod.CASH);
+                PaymentRequest request = new PaymentRequest(memberid, memberName, amount, totalPrice,
+                        PaymentMethod.CASH);
                 Receipt receipt = billingService.processPayment(request);
 
                 if (receipt.isSuccessful()) {
@@ -851,7 +892,8 @@ public class AfterLoginController implements Initializable {
                     DialogHelper.showError(receipt.getMessage());
                 }
             } catch (Exception e) {
-                DialogHelper.showInfo(e.getMessage());
+                LOGGER.error("Payment processing failed for member {}", memberid, e);
+                DialogHelper.showError(e.getMessage());
             }
         }
     }
@@ -868,7 +910,8 @@ public class AfterLoginController implements Initializable {
             try {
                 Image image = new Image("file:" + md.getPicture());
                 payment_image_view.setImage(image);
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load payment member image: {}", md.getPicture(), e);
             }
         } else {
             payment_image_view.setImage(null);
@@ -888,12 +931,18 @@ public class AfterLoginController implements Initializable {
                     return true;
                 }
                 String searchKey = newValue.toLowerCase();
-                return (predicateMemberData.getEmail() != null && predicateMemberData.getEmail().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getId() != null && String.valueOf(predicateMemberData.getId()).contains(searchKey))
-                        || (predicateMemberData.getName() != null && predicateMemberData.getName().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getStartDate() != null && predicateMemberData.getStartDate().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getEndDate() != null && predicateMemberData.getEndDate().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getStatus() != null && predicateMemberData.getStatus().toLowerCase().contains(searchKey));
+                return (predicateMemberData.getEmail() != null
+                        && predicateMemberData.getEmail().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getId() != null
+                                && String.valueOf(predicateMemberData.getId()).contains(searchKey))
+                        || (predicateMemberData.getName() != null
+                                && predicateMemberData.getName().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStartDate() != null
+                                && predicateMemberData.getStartDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getEndDate() != null
+                                && predicateMemberData.getEndDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStatus() != null
+                                && predicateMemberData.getStatus().toLowerCase().contains(searchKey));
             });
         });
 
@@ -911,16 +960,26 @@ public class AfterLoginController implements Initializable {
                     return true;
                 }
                 String searchKey = newValue.toLowerCase();
-                return (predicateMemberData.getEmail() != null && predicateMemberData.getEmail().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getId() != null && String.valueOf(predicateMemberData.getId()).contains(searchKey))
-                        || (predicateMemberData.getName() != null && predicateMemberData.getName().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getAddress() != null && predicateMemberData.getAddress().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getPhone() != null && predicateMemberData.getPhone().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getGender() != null && predicateMemberData.getGender().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getSchedule() != null && predicateMemberData.getSchedule().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getStartDate() != null && predicateMemberData.getStartDate().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getEndDate() != null && predicateMemberData.getEndDate().toLowerCase().contains(searchKey))
-                        || (predicateMemberData.getStatus() != null && predicateMemberData.getStatus().toLowerCase().contains(searchKey));
+                return (predicateMemberData.getEmail() != null
+                        && predicateMemberData.getEmail().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getId() != null
+                                && String.valueOf(predicateMemberData.getId()).contains(searchKey))
+                        || (predicateMemberData.getName() != null
+                                && predicateMemberData.getName().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getAddress() != null
+                                && predicateMemberData.getAddress().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getPhone() != null
+                                && predicateMemberData.getPhone().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getGender() != null
+                                && predicateMemberData.getGender().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getSchedule() != null
+                                && predicateMemberData.getSchedule().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStartDate() != null
+                                && predicateMemberData.getStartDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getEndDate() != null
+                                && predicateMemberData.getEndDate().toLowerCase().contains(searchKey))
+                        || (predicateMemberData.getStatus() != null
+                                && predicateMemberData.getStatus().toLowerCase().contains(searchKey));
             });
         });
 
@@ -938,12 +997,18 @@ public class AfterLoginController implements Initializable {
                     return true;
                 }
                 String searchKey = newValue.toLowerCase();
-                return (predicateCoachData.getCoachid() != null && predicateCoachData.getCoachid().toLowerCase().contains(searchKey))
-                        || (predicateCoachData.getName() != null && predicateCoachData.getName().toLowerCase().contains(searchKey))
-                        || (predicateCoachData.getAddress() != null && predicateCoachData.getAddress().toLowerCase().contains(searchKey))
-                        || (predicateCoachData.getGender() != null && predicateCoachData.getGender().toLowerCase().contains(searchKey))
-                        || (predicateCoachData.getPhone() != null && predicateCoachData.getPhone().toLowerCase().contains(searchKey))
-                        || (predicateCoachData.getStatus() != null && predicateCoachData.getStatus().toLowerCase().contains(searchKey));
+                return (predicateCoachData.getCoachid() != null
+                        && predicateCoachData.getCoachid().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getName() != null
+                                && predicateCoachData.getName().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getAddress() != null
+                                && predicateCoachData.getAddress().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getGender() != null
+                                && predicateCoachData.getGender().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getPhone() != null
+                                && predicateCoachData.getPhone().toLowerCase().contains(searchKey))
+                        || (predicateCoachData.getStatus() != null
+                                && predicateCoachData.getStatus().toLowerCase().contains(searchKey));
             });
         });
 
