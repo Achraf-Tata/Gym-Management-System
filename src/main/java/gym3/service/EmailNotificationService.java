@@ -1,5 +1,6 @@
 package gym3.service;
 
+import gym3.service.notification.NotificationSender;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,7 +15,7 @@ import javax.mail.internet.MimeMessage;
 import java.io.InputStream;
 import java.util.Properties;
 
-public class EmailNotificationService {
+public class EmailNotificationService implements NotificationSender {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EmailNotificationService.class);
 
@@ -31,7 +32,8 @@ public class EmailNotificationService {
             if (input != null) {
                 props.load(input);
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load mail properties from application.properties", e);
         }
 
         String envUser = System.getenv("GYM_SMTP_USER");
@@ -73,6 +75,11 @@ public class EmailNotificationService {
                 return new PasswordAuthentication(fromEmail, emailPassword);
             }
         });
+    }
+
+    @Override
+    public boolean send(String recipientEmail, String subject, String body) {
+        return sendEmail(recipientEmail, subject, body);
     }
 
     public boolean sendEmail(String recipientEmail, String subject, String body) {

@@ -372,32 +372,44 @@
                                           <Font name="Calibri" size="22.0" />
                                        </font>
                                     </Button>
-                                    <Label layoutX="55.0" layoutY="321.0" text="Member ID : " textFill="WHITE" />
-                                    <Label layoutX="56.0" layoutY="381.0" text="Name : " textFill="WHITE" />
-                                    <Label layoutX="56.0" layoutY="444.0" text="Total : " textFill="WHITE" />
-                                    <Label layoutX="58.0" layoutY="507.0" text="Amount : " textFill="WHITE" />
-                                    <Label layoutX="67.0" layoutY="574.0" text="Change : " textFill="WHITE" />
-                                    <ComboBox fx:id="payment_memberid" layoutX="161.0" layoutY="316.0" onAction="#payment_memberid" prefWidth="150.0">
+                                    <Label layoutX="55.0" layoutY="295.0" text="Member ID : " textFill="WHITE" />
+                                    <Label layoutX="56.0" layoutY="340.0" text="Name : " textFill="WHITE" />
+                                    <Label layoutX="56.0" layoutY="385.0" text="Method : " textFill="WHITE" />
+                                    <Label layoutX="56.0" layoutY="430.0" text="Discount : " textFill="WHITE" />
+                                    <Label layoutX="56.0" layoutY="478.0" text="Total : " textFill="WHITE" />
+                                    <Label layoutX="58.0" layoutY="530.0" text="Amount : " textFill="WHITE" />
+                                    <Label layoutX="67.0" layoutY="585.0" text="Change : " textFill="WHITE" />
+                                    <ComboBox fx:id="payment_memberid" layoutX="161.0" layoutY="290.0" onAction="#payment_memberid" prefWidth="157.0">
                                        <cursor>
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
                                     </ComboBox>
-                                    <ComboBox fx:id="payment_name" layoutX="160.0" layoutY="376.0" onAction="#payment_name" prefHeight="31.0" prefWidth="153.0">
+                                    <ComboBox fx:id="payment_name" layoutX="160.0" layoutY="335.0" onAction="#payment_name" prefHeight="31.0" prefWidth="157.0">
                                        <cursor>
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
                                     </ComboBox>
-                                    <TextField fx:id="payment_amount" layoutX="158.0" layoutY="502.0" onAction="#payment_amount" prefHeight="31.0" prefWidth="157.0" promptText="\$0.0">
+                                    <ComboBox fx:id="payment_method" layoutX="160.0" layoutY="380.0" onAction="#paymentMethodChanged" prefHeight="31.0" prefWidth="157.0">
+                                       <cursor>
+                                          <Cursor fx:constant="HAND" />
+                                       </cursor>
+                                    </ComboBox>
+                                    <ComboBox fx:id="payment_discount" layoutX="160.0" layoutY="425.0" onAction="#paymentDiscountChanged" prefHeight="31.0" prefWidth="157.0">
+                                       <cursor>
+                                          <Cursor fx:constant="HAND" />
+                                       </cursor>
+                                    </ComboBox>
+                                    <TextField fx:id="payment_amount" layoutX="158.0" layoutY="525.0" onAction="#payment_amount" prefHeight="31.0" prefWidth="157.0" promptText="\$0.0">
                                        <cursor>
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
                                     </TextField>
-                                    <Label fx:id="payment_total" layoutX="158.0" layoutY="435.0" prefHeight="9.0" prefWidth="148.0" text="\$0.0" textFill="WHITE">
+                                    <Label fx:id="payment_total" layoutX="158.0" layoutY="470.0" prefHeight="9.0" prefWidth="148.0" text="\$0.0" textFill="WHITE">
                                        <font>
                                           <Font size="28.0" />
                                        </font>
                                     </Label>
-                                    <Label fx:id="payment_change" layoutX="158.0" layoutY="565.0" prefHeight="9.0" prefWidth="148.0" text="\$0.0" textFill="WHITE">
+                                    <Label fx:id="payment_change" layoutX="158.0" layoutY="576.0" prefHeight="9.0" prefWidth="148.0" text="\$0.0" textFill="WHITE">
                                        <font>
                                           <Font size="28.0" />
                                        </font>

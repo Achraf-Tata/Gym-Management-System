@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.DatabaseException;
 import gym3.service.UserProfileService;
 import gym3.model.data;
 import gym3.util.SceneNavigator;
@@ -11,7 +12,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
 
 import java.net.URL;
-import java.sql.SQLException;
 import java.util.Locale;
 import java.util.ResourceBundle;
 import org.slf4j.Logger;
@@ -55,8 +55,8 @@ public class MyProfController implements Initializable {
             var profile = profiles.findProfile(data.useremail);
             userx.setText(profile.map(user -> user.username().toUpperCase(Locale.ROOT))
                     .orElse("Account not found"));
-        } catch (SQLException e) {
-            LOG.warn("Could not load the account profile", e);
+        } catch (DatabaseException e) {
+            LOG.error("Could not load the account profile", e);
             userx.setText("Profile unavailable");
         }
     }

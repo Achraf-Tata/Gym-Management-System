@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.DatabaseException;
 import gym3.service.PasswordResetService;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
@@ -14,7 +15,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.AnchorPane;
 
 import java.net.URL;
-import java.sql.SQLException;
 import java.util.ResourceBundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -99,8 +99,8 @@ public class ForgetPasswordController implements Initializable {
                 case ACCOUNT_NOT_FOUND -> status2.setText("Account not found.");
                 case EMAIL_UNAVAILABLE -> DialogHelper.showError("Could not send a code. Check your email settings.");
             }
-        } catch (SQLException e) {
-            LOG.warn("Could not look up the account for password reset", e);
+        } catch (DatabaseException e) {
+            LOG.error("Could not look up the account for password reset", e);
             DialogHelper.showError("Could not request a code. Check the database connection.");
         }
     }
@@ -142,8 +142,8 @@ public class ForgetPasswordController implements Initializable {
                 goBacktoLogin(event);
                 return;
             }
-        } catch (SQLException | IllegalStateException e) {
-            LOG.warn("Could not reset the account password", e);
+        } catch (DatabaseException e) {
+            LOG.error("Could not reset the account password", e);
             DialogHelper.showError("Could not save the password. Try again.");
             return;
         }

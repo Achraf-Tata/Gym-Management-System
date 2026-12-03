@@ -1,9 +1,9 @@
 package gym3.service;
 
+import gym3.exception.ValidationException;
 import gym3.repository.UserRepository;
 
 import java.security.SecureRandom;
-import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -33,14 +33,20 @@ public final class PasswordResetService {
     }
 
     PasswordResetService(UserRepository users, EmailNotificationService emailNotifications, Clock clock) {
+        if (users == null || emailNotifications == null || clock == null) {
+            throw new ValidationException("PasswordResetService dependencies cannot be null");
+        }
         this.users = users;
         this.emailNotifications = emailNotifications;
         this.authService = new AuthService(users, emailNotifications);
         this.clock = clock;
     }
 
-    public DeliveryResult sendCode(String requestedEmail) throws SQLException {
+    public DeliveryResult sendCode(String requestedEmail) {
         cancel();
+        if (requestedEmail == null || requestedEmail.isBlank()) {
+            return DeliveryResult.ACCOUNT_NOT_FOUND;
+        }
         var profile = users.findProfileByEmail(requestedEmail);
         if (profile.isEmpty()) {
             return DeliveryResult.ACCOUNT_NOT_FOUND;
@@ -58,7 +64,7 @@ public final class PasswordResetService {
     }
 
     public boolean verifyCode(String enteredCode) {
-        if (!hasActiveCode() || verified) {
+        if (!hasActiveCode() || verified || enteredCode == null) {
             return false;
         }
         if (!code.equals(enteredCode)) {
@@ -72,7 +78,7 @@ public final class PasswordResetService {
         return true;
     }
 
-    public boolean resetPassword(String newPassword) throws SQLException {
+    public boolean resetPassword(String newPassword) {
         if (!hasActiveCode() || !verified || newPassword == null || newPassword.isBlank()) {
             return false;
         }

@@ -1,26 +1,37 @@
 package gym3.service;
 
+import gym3.exception.ValidationException;
+import gym3.service.report.ReportFactory;
+import gym3.service.report.ReportType;
+
 public class ReportService {
 
-    private final JasperReportExporter exporter;
+    private final ReportFactory reportFactory;
 
     public ReportService() {
-        this.exporter = new JasperReportExporter();
+        this(new ReportFactory());
     }
 
     public ReportService(JasperReportExporter exporter) {
-        this.exporter = exporter;
+        this(new ReportFactory(exporter));
+    }
+
+    public ReportService(ReportFactory reportFactory) {
+        if (reportFactory == null) {
+            throw new ValidationException("ReportFactory cannot be null");
+        }
+        this.reportFactory = reportFactory;
     }
 
     public void generateCoachListReport() {
-        exporter.exportAndShow("/gym3/reports/coachList.jrxml", "SELECT * FROM coach");
+        reportFactory.create(ReportType.COACH_LIST).generate();
     }
 
     public void generateMemberListReport() {
-        exporter.exportAndShow("/gym3/reports/memberList.jrxml", "SELECT * FROM member");
+        reportFactory.create(ReportType.MEMBER_LIST).generate();
     }
 
     public void generatePaymentReceipt(String memberId) {
-        exporter.exportAndShow("/gym3/reports/payment.jrxml", "SELECT * FROM member WHERE memberid = '" + memberId + "'");
+        reportFactory.create(ReportType.PAYMENT_RECEIPT).generate(memberId);
     }
 }

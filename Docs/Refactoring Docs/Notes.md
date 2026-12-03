@@ -44,3 +44,18 @@ Decomposed AfterLoginController into repositories, services, and validators
 - Cleaned the codebase from legacu NetBeans imports and comments and some old commented code
 
 - Eliminated all repeated Navigation code in favor of using methods from the class SceneNavigator across all controllers (DRY)
+
+- Wrapped all Connection, PreparedStatement, and ResultSet objects in try-with-resources via JdbcHelper
+- Added exception classes (DatabaseException, ValidationException, AuthenticationException, EntityNotFoundException), fail-fast guard clauses across repositories, services, and controllers
+
+Completed AfterLoginController decomposition and implemented Prototype, Factory Method, and Strategy patterns
+
+- Extracted CoachService, MemberService, IncomeSummary, and TableSearchHelper to complete AfterLoginController decomposition (SRP)
+
+- Implemented Prototype pattern for membership plans (MembershipPlan, StandardPlan, AnnualPlan, PlanRegistry)
+
+- Added DiscountType, DiscountStrategyFactory, and payment method/discount selectors in AfterLogin.fxml
+- Centralized regex and blank-field checks in ValidationUtils across all validators
+
+
+- Implemented NotificationFactory and ReportFactory
