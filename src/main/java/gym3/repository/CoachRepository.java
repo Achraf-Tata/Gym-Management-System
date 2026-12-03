@@ -3,12 +3,20 @@ package gym3.repository;
 import gym3.exception.ValidationException;
 import gym3.model.coachData;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
 public class CoachRepository {
+
+    private static final RowMapper<coachData> COACH_ROW_MAPPER = rs -> new coachData(
+            rs.getString("coachid"),
+            rs.getString("name"),
+            rs.getString("address"),
+            rs.getString("gender"),
+            rs.getString("phone"),
+            rs.getString("status"),
+            rs.getString("picture")
+    );
 
     private final JdbcHelper jdbcHelper;
 
@@ -25,7 +33,7 @@ public class CoachRepository {
 
     public List<coachData> findAll() {
         String sql = "SELECT coachid, name, address, gender, phone, status, picture FROM coach";
-        return jdbcHelper.queryForList(sql, null, this::mapRow);
+        return jdbcHelper.queryForList(sql, COACH_ROW_MAPPER);
     }
 
     public Optional<coachData> findById(String coachId) {
@@ -33,7 +41,7 @@ public class CoachRepository {
             return Optional.empty();
         }
         String sql = "SELECT coachid, name, address, gender, phone, status, picture FROM coach WHERE coachid = ?";
-        return jdbcHelper.queryForObject(sql, ps -> ps.setString(1, coachId), this::mapRow);
+        return jdbcHelper.queryForObject(sql, COACH_ROW_MAPPER, coachId);
     }
 
     public boolean save(coachData coach) {
@@ -41,15 +49,16 @@ public class CoachRepository {
             throw new ValidationException("Coach data cannot be null");
         }
         String sql = "INSERT INTO coach (coachid, name, address, gender, phone, status, picture) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        return jdbcHelper.executeUpdate(sql, ps -> {
-            ps.setString(1, coach.getCoachid());
-            ps.setString(2, coach.getName());
-            ps.setString(3, coach.getAddress());
-            ps.setString(4, coach.getGender());
-            ps.setString(5, coach.getPhone());
-            ps.setString(6, coach.getStatus());
-            ps.setString(7, coach.getPicture() != null ? coach.getPicture() : "");
-        }) > 0;
+        return jdbcHelper.executeUpdate(
+                sql,
+                coach.getCoachid(),
+                coach.getName(),
+                coach.getAddress(),
+                coach.getGender(),
+                coach.getPhone(),
+                coach.getStatus(),
+                coach.getPicture() != null ? coach.getPicture() : ""
+        ) > 0;
     }
 
     public boolean update(coachData coach) {
@@ -57,15 +66,16 @@ public class CoachRepository {
             throw new ValidationException("Coach data cannot be null");
         }
         String sql = "UPDATE coach SET name = ?, address = ?, gender = ?, phone = ?, status = ?, picture = ? WHERE coachid = ?";
-        return jdbcHelper.executeUpdate(sql, ps -> {
-            ps.setString(1, coach.getName());
-            ps.setString(2, coach.getAddress());
-            ps.setString(3, coach.getGender());
-            ps.setString(4, coach.getPhone());
-            ps.setString(5, coach.getStatus());
-            ps.setString(6, coach.getPicture() != null ? coach.getPicture() : "");
-            ps.setString(7, coach.getCoachid());
-        }) > 0;
+        return jdbcHelper.executeUpdate(
+                sql,
+                coach.getName(),
+                coach.getAddress(),
+                coach.getGender(),
+                coach.getPhone(),
+                coach.getStatus(),
+                coach.getPicture() != null ? coach.getPicture() : "",
+                coach.getCoachid()
+        ) > 0;
     }
 
     public boolean deleteById(String coachId) {
@@ -73,23 +83,11 @@ public class CoachRepository {
             return false;
         }
         String sql = "DELETE FROM coach WHERE coachid = ?";
-        return jdbcHelper.executeUpdate(sql, ps -> ps.setString(1, coachId)) > 0;
+        return jdbcHelper.executeUpdate(sql, coachId) > 0;
     }
 
     public int countActiveCoaches() {
         String sql = "SELECT COUNT(*) FROM coach WHERE status = 'Active'";
-        return jdbcHelper.queryForObject(sql, null, rs -> rs.getInt(1)).orElse(0);
-    }
-
-    private coachData mapRow(ResultSet rs) throws SQLException {
-        return new coachData(
-                rs.getString("coachid"),
-                rs.getString("name"),
-                rs.getString("address"),
-                rs.getString("gender"),
-                rs.getString("phone"),
-                rs.getString("status"),
-                rs.getString("picture")
-        );
+        return jdbcHelper.queryForObject(sql, rs -> rs.getInt(1)).orElse(0);
     }
 }

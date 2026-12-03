@@ -3,8 +3,10 @@ package gym3.service.payment;
 import gym3.exception.ValidationException;
 import gym3.model.payment.PaymentMethod;
 
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Set;
 
 public class PaymentProcessorFactory {
 
@@ -32,5 +34,9 @@ public class PaymentProcessorFactory {
             throw new ValidationException("No payment processor registered for method: " + method);
         }
         return processor;
+    }
+
+    public Set<PaymentMethod> getSupportedMethods() {
+        return Collections.unmodifiableSet(processors.keySet());
     }
 }

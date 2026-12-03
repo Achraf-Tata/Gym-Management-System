@@ -1,24 +1,26 @@
 package gym3.validator;
 
+import gym3.util.ValidationUtils;
+
 public class CoachValidator {
 
     public ValidationResult validate(String coachId, String name, String address, String gender, String phone, String status) {
-        if (coachId == null || coachId.trim().isEmpty()) {
+        if (ValidationUtils.isBlank(coachId)) {
             return ValidationResult.fail("Coach ID is required.");
         }
-        if (name == null || name.trim().isEmpty()) {
+        if (ValidationUtils.isBlank(name)) {
             return ValidationResult.fail("Coach name is required.");
         }
-        if (address == null || address.trim().isEmpty()) {
+        if (ValidationUtils.isBlank(address)) {
             return ValidationResult.fail("Coach address is required.");
         }
-        if (gender == null || gender.trim().isEmpty()) {
+        if (ValidationUtils.isBlank(gender)) {
             return ValidationResult.fail("Coach gender is required.");
         }
-        if (phone == null || phone.trim().isEmpty()) {
+        if (ValidationUtils.isBlank(phone)) {
             return ValidationResult.fail("Coach phone is required.");
         }
-        if (status == null || status.trim().isEmpty()) {
+        if (ValidationUtils.isBlank(status)) {
             return ValidationResult.fail("Coach status is required.");
         }
         return ValidationResult.ok();

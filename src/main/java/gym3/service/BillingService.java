@@ -1,10 +1,12 @@
 package gym3.service;
 
 import gym3.exception.ValidationException;
+import gym3.model.payment.DiscountType;
 import gym3.model.payment.PaymentRequest;
 import gym3.model.payment.Receipt;
 import gym3.repository.MemberRepository;
 import gym3.service.discount.DiscountStrategy;
+import gym3.service.discount.DiscountStrategyFactory;
 import gym3.service.discount.NoDiscount;
 import gym3.service.payment.PaymentProcessor;
 import gym3.service.payment.PaymentProcessorFactory;
@@ -16,24 +18,38 @@ public class BillingService {
     private static final Logger LOGGER = LoggerFactory.getLogger(BillingService.class);
 
     private final PaymentProcessorFactory processorFactory;
+    private final DiscountStrategyFactory discountFactory;
     private final MemberRepository memberRepository;
     private final EmailNotificationService emailNotificationService;
     private final ReportService reportService;
 
     public BillingService() {
-        this(new PaymentProcessorFactory(), new MemberRepository(), new EmailNotificationService(), new ReportService());
+        this(new PaymentProcessorFactory(), new DiscountStrategyFactory(), new MemberRepository(),
+                new EmailNotificationService(), new ReportService());
     }
 
     public BillingService(PaymentProcessorFactory processorFactory, MemberRepository memberRepository,
                           EmailNotificationService emailNotificationService, ReportService reportService) {
-        if (processorFactory == null || memberRepository == null
+        this(processorFactory, new DiscountStrategyFactory(), memberRepository,
+                emailNotificationService, reportService);
+    }
+
+    public BillingService(PaymentProcessorFactory processorFactory, DiscountStrategyFactory discountFactory,
+                          MemberRepository memberRepository, EmailNotificationService emailNotificationService,
+                          ReportService reportService) {
+        if (processorFactory == null || discountFactory == null || memberRepository == null
                 || emailNotificationService == null || reportService == null) {
             throw new ValidationException("BillingService dependencies cannot be null");
         }
         this.processorFactory = processorFactory;
+        this.discountFactory = discountFactory;
         this.memberRepository = memberRepository;
         this.emailNotificationService = emailNotificationService;
         this.reportService = reportService;
+    }
+
+    public double calculateTotal(double baseAmount, DiscountType discountType) {
+        return calculateTotal(baseAmount, discountFactory.getStrategy(discountType));
     }
 
     public double calculateTotal(double baseAmount, DiscountStrategy discountStrategy) {
@@ -46,6 +62,10 @@ public class BillingService {
 
     public Receipt processPayment(PaymentRequest request) {
         return processPayment(request, new NoDiscount());
+    }
+
+    public Receipt processPayment(PaymentRequest request, DiscountType discountType) {
+        return processPayment(request, discountFactory.getStrategy(discountType));
     }
 
     public Receipt processPayment(PaymentRequest request, DiscountStrategy discountStrategy) {

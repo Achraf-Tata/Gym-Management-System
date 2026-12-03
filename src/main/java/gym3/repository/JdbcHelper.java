@@ -25,13 +25,12 @@ public class JdbcHelper {
     }
 
     @FunctionalInterface
-    public interface RowMapper<T> {
-        T mapRow(ResultSet resultSet) throws SQLException;
-    }
-
-    @FunctionalInterface
     private interface ResultSetHandler<R> {
         R handle(ResultSet resultSet) throws SQLException;
+    }
+
+    public <T> List<T> queryForList(String sql, RowMapper<T> mapper, Object... params) {
+        return queryForList(sql, bindParams(params), mapper);
     }
 
     public <T> List<T> queryForList(String sql, StatementConfigurer configurer, RowMapper<T> mapper) {
@@ -39,20 +38,28 @@ public class JdbcHelper {
         return executeQuery(sql, configurer, resultSet -> {
             List<T> results = new ArrayList<>();
             while (resultSet.next()) {
-                results.add(mapper.mapRow(resultSet));
+                results.add(mapper.map(resultSet));
             }
             return results;
         });
+    }
+
+    public <T> Optional<T> queryForObject(String sql, RowMapper<T> mapper, Object... params) {
+        return queryForObject(sql, bindParams(params), mapper);
     }
 
     public <T> Optional<T> queryForObject(String sql, StatementConfigurer configurer, RowMapper<T> mapper) {
         validateMapper(mapper);
         return executeQuery(sql, configurer, resultSet -> {
             if (resultSet.next()) {
-                return Optional.ofNullable(mapper.mapRow(resultSet));
+                return Optional.ofNullable(mapper.map(resultSet));
             }
             return Optional.empty();
         });
+    }
+
+    public int executeUpdate(String sql, Object... params) {
+        return executeUpdate(sql, bindParams(params));
     }
 
     public int executeUpdate(String sql, StatementConfigurer configurer) {
@@ -88,6 +95,17 @@ public class JdbcHelper {
             LOGGER.error("Failed to execute database query: {}", sql, e);
             throw new DatabaseException("Failed to execute database query", e);
         }
+    }
+
+    private StatementConfigurer bindParams(Object... params) {
+        if (params == null || params.length == 0) {
+            return null;
+        }
+        return statement -> {
+            for (int i = 0; i < params.length; i++) {
+                statement.setObject(i + 1, params[i]);
+            }
+        };
     }
 
     private void validateSql(String sql) {

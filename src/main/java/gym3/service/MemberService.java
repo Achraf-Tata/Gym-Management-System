@@ -1,0 +1,114 @@
+package gym3.service;
+
+import gym3.exception.ValidationException;
+import gym3.model.IncomeSummary;
+import gym3.model.memberData;
+import gym3.model.plan.MembershipPlan;
+import gym3.model.plan.PlanRegistry;
+import gym3.repository.MemberRepository;
+import gym3.validator.MemberValidator;
+import gym3.validator.ValidationResult;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+public class MemberService {
+
+    private final MemberRepository memberRepository;
+    private final MemberValidator memberValidator;
+    private final PlanRegistry planRegistry;
+
+    public MemberService() {
+        this(new MemberRepository(), new MemberValidator(), new PlanRegistry());
+    }
+
+    public MemberService(MemberRepository memberRepository, MemberValidator memberValidator,
+                         PlanRegistry planRegistry) {
+        if (memberRepository == null || memberValidator == null || planRegistry == null) {
+            throw new ValidationException("MemberService dependencies cannot be null");
+        }
+        this.memberRepository = memberRepository;
+        this.memberValidator = memberValidator;
+        this.planRegistry = planRegistry;
+    }
+
+    public List<memberData> findAll() {
+        return memberRepository.findAll();
+    }
+
+    public boolean addMember(String email, String memberId, String name, String address,
+                             String phone, String gender, String schedule, LocalDate startDate,
+                             LocalDate endDate, String status, String picture) {
+        memberData member = buildValidatedMember(email, memberId, name, address, phone,
+                gender, schedule, startDate, endDate, status, picture);
+        return memberRepository.save(member);
+    }
+
+    public boolean updateMember(String email, String memberId, String name, String address,
+                                String phone, String gender, String schedule, LocalDate startDate,
+                                LocalDate endDate, String status, String picture) {
+        memberData member = buildValidatedMember(email, memberId, name, address, phone,
+                gender, schedule, startDate, endDate, status, picture);
+        return memberRepository.update(member);
+    }
+
+    public boolean deleteMember(String memberId) {
+        if (memberId == null || memberId.trim().isEmpty()) {
+            throw new ValidationException("Please select a member to delete.");
+        }
+        return memberRepository.deleteByMemberId(memberId);
+    }
+
+    public double calculateMembershipPrice(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new ValidationException("Start and end dates are required.");
+        }
+        long days = ChronoUnit.DAYS.between(startDate, endDate);
+        MembershipPlan plan = planRegistry.selectPlanForDuration(days);
+        double dailyRate = plan.getPrice() / plan.getDurationDays();
+        return Math.round(days * dailyRate * 100.0) / 100.0;
+    }
+
+    public int countPaidMembers() {
+        return memberRepository.countPaidMembers();
+    }
+
+    public double sumPaidRevenue() {
+        return memberRepository.sumPaidMemberPrices();
+    }
+
+    public List<IncomeSummary> getIncomeByStartDate(int limit) {
+        return memberRepository.findIncomeByStartDate(limit);
+    }
+
+    public List<String> findDueMemberIds() {
+        return memberRepository.findMemberIdsByStatus("Due");
+    }
+
+    public String findNameByMemberId(String memberId) {
+        return memberRepository.findNameByMemberId(memberId);
+    }
+
+    public Double findPriceByNameAndMemberId(String name, String memberId) {
+        return memberRepository.findPriceByNameAndMemberId(name, memberId);
+    }
+
+    private memberData buildValidatedMember(String email, String memberId, String name, String address,
+                                            String phone, String gender, String schedule,
+                                            LocalDate startDate, LocalDate endDate, String status,
+                                            String picture) {
+        ValidationResult validation = memberValidator.validate(email, memberId, name, address, phone,
+                gender, schedule, startDate, endDate, status);
+        if (!validation.isValid()) {
+            throw new ValidationException(validation.getErrorMessage());
+        }
+        double calculatedPrice = calculateMembershipPrice(startDate, endDate);
+        return new memberData(
+                email, 0, memberId, name, address, phone, gender, schedule,
+                startDate.toString(), endDate.toString(),
+                String.valueOf(calculatedPrice), status,
+                picture != null ? picture : ""
+        );
+    }
+}

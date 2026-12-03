@@ -10,6 +10,17 @@ import java.util.Optional;
 
 public class UserRepository {
 
+    private static final RowMapper<User> USER_ROW_MAPPER = result -> new User(
+            result.getString("username"),
+            result.getString("email"),
+            result.getString("password")
+    );
+
+    private static final RowMapper<UserProfile> PROFILE_ROW_MAPPER = result -> new UserProfile(
+            result.getString("username"),
+            result.getString("email")
+    );
+
     private final JdbcHelper jdbcHelper;
 
     public UserRepository() {
@@ -28,15 +39,7 @@ public class UserRepository {
             return Optional.empty();
         }
         String sql = "SELECT username, email, password FROM `user` WHERE email = ?";
-        return jdbcHelper.queryForObject(
-                sql,
-                statement -> statement.setString(1, email),
-                result -> new User(
-                        result.getString("username"),
-                        result.getString("email"),
-                        result.getString("password")
-                )
-        );
+        return jdbcHelper.queryForObject(sql, USER_ROW_MAPPER, email);
     }
 
     public String findUsernameByEmail(String email) {
@@ -48,11 +51,7 @@ public class UserRepository {
             return Optional.empty();
         }
         String sql = "SELECT username, email FROM `user` WHERE email = ?";
-        return jdbcHelper.queryForObject(
-                sql,
-                statement -> statement.setString(1, email),
-                result -> new UserProfile(result.getString("username"), result.getString("email"))
-        );
+        return jdbcHelper.queryForObject(sql, PROFILE_ROW_MAPPER, email);
     }
 
     public boolean replacePassword(User user, String passwordHash) {
@@ -64,11 +63,7 @@ public class UserRepository {
         }
         String sql = "UPDATE `user` SET password = ? WHERE email = ? "
                 + "AND CAST(password AS BINARY(1020)) = CAST(? AS BINARY(1020))";
-        return jdbcHelper.executeUpdate(sql, statement -> {
-            statement.setString(1, passwordHash);
-            statement.setString(2, user.getEmail());
-            statement.setString(3, user.getPassword());
-        }) == 1;
+        return jdbcHelper.executeUpdate(sql, passwordHash, user.getEmail(), user.getPassword()) == 1;
     }
 
     public boolean delete(String email) {
@@ -76,7 +71,7 @@ public class UserRepository {
             return false;
         }
         String sql = "DELETE FROM `user` WHERE email = ?";
-        return jdbcHelper.executeUpdate(sql, statement -> statement.setString(1, email)) == 1;
+        return jdbcHelper.executeUpdate(sql, email) == 1;
     }
 
     public boolean save(User user) {
@@ -85,11 +80,7 @@ public class UserRepository {
         }
         String sql = "INSERT INTO `user` (username, email, password) VALUES (?, ?, ?)";
         try {
-            return jdbcHelper.executeUpdate(sql, statement -> {
-                statement.setString(1, user.getUsername());
-                statement.setString(2, user.getEmail());
-                statement.setString(3, user.getPassword());
-            }) == 1;
+            return jdbcHelper.executeUpdate(sql, user.getUsername(), user.getEmail(), user.getPassword()) == 1;
         } catch (DatabaseException e) {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
                 return false;
