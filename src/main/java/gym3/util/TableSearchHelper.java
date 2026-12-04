@@ -7,6 +7,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 public final class TableSearchHelper {
     private TableSearchHelper() {
@@ -18,13 +19,19 @@ public final class TableSearchHelper {
             return;
         }
 
-        String query = searchField.getText();
-        FilteredList<T> filter = new FilteredList<>(sourceList, item -> matcher.test(item, query));
+        FilteredList<T> filter = new FilteredList<>(sourceList, createPredicate(searchField.getText(), matcher));
         searchField.textProperty().addListener((observable, oldValue, newValue) ->
-                filter.setPredicate(item -> matcher.test(item, newValue)));
+                filter.setPredicate(createPredicate(newValue, matcher)));
 
         SortedList<T> sortedList = new SortedList<>(filter);
         sortedList.comparatorProperty().bind(table.comparatorProperty());
         table.setItems(sortedList);
+    }
+
+    static <T> Predicate<T> createPredicate(String query, BiPredicate<T, String> matcher) {
+        if (matcher == null) {
+            return item -> true;
+        }
+        return item -> matcher.test(item, query);
     }
 }

@@ -16,10 +16,7 @@ public final class DialogHelper {
 
     public static void showError(String title, String message) {
         LOGGER.warn("Displaying error dialog - {}: {}", title, message);
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(title != null ? title : "Error Message");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
+        Alert alert = createAlert(Alert.AlertType.ERROR, resolveTitle(title, "Error Message"), message);
         alert.showAndWait();
     }
 
@@ -28,10 +25,7 @@ public final class DialogHelper {
     }
 
     public static void showInfo(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(title != null ? title : "Information Message");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
+        Alert alert = createAlert(Alert.AlertType.INFORMATION, resolveTitle(title, "Information Message"), message);
         alert.showAndWait();
     }
 
@@ -40,15 +34,27 @@ public final class DialogHelper {
     }
 
     public static boolean confirm(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle(title != null ? title : "Confirmation Message");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        Optional<ButtonType> option = alert.showAndWait();
-        return option.isPresent() && option.get().equals(ButtonType.OK);
+        Alert alert = createAlert(Alert.AlertType.CONFIRMATION, resolveTitle(title, "Confirmation Message"), message);
+        return isConfirmed(alert.showAndWait());
     }
 
     public static boolean confirm(String message) {
         return confirm("Confirmation Message", message);
+    }
+
+    static String resolveTitle(String title, String fallbackTitle) {
+        return title != null && !title.isBlank() ? title : fallbackTitle;
+    }
+
+    static boolean isConfirmed(Optional<ButtonType> option) {
+        return option != null && option.isPresent() && ButtonType.OK.equals(option.get());
+    }
+
+    private static Alert createAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        return alert;
     }
 }
