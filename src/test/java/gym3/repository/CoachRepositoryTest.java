@@ -10,8 +10,8 @@ class CoachRepositoryTest {
     void onlyCountsCoachesWithTheActiveLabel() throws Exception {
         try (var database = new RepositoryTestDatabase()) {
             var repository = new CoachRepository(database.jdbcHelper());
-            repository.save(new Coach("C-1", "Taylor", null, null, null, "Active", null));
-            repository.save(new Coach("C-2", "Jordan", null, null, null, "Inactive", null));
+            repository.save(Coach.builder().coachId("C-1").name("Taylor").status("Active").build());
+            repository.save(Coach.builder().coachId("C-2").name("Jordan").status("Inactive").build());
 
             assertThat(repository.countActiveCoaches()).isEqualTo(1);
         }
