@@ -1,5 +1,6 @@
 package gym3.service;
 
+import gym3.config.ServiceFactory;
 import gym3.exception.ValidationException;
 import gym3.model.domain.Coach;
 import gym3.repository.CoachRepository;
@@ -14,7 +15,7 @@ public class CoachService {
     private final CoachValidator coachValidator;
 
     public CoachService() {
-        this(new CoachRepository(), new CoachValidator());
+        this(ServiceFactory.repositories().coachRepository(), new CoachValidator());
     }
 
     public CoachService(CoachRepository coachRepository, CoachValidator coachValidator) {
