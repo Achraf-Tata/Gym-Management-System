@@ -3,8 +3,11 @@ package gym3.controller;
 import gym3.model.IncomeSummary;
 import gym3.model.data;
 import gym3.model.domain.Coach;
+import gym3.model.domain.CoachStatus;
 import gym3.model.domain.GymAccount;
 import gym3.model.domain.Member;
+import gym3.model.domain.MemberStatus;
+import gym3.model.domain.Schedule;
 import gym3.model.payment.DiscountType;
 import gym3.model.payment.PaymentMethod;
 import gym3.model.payment.PaymentRequest;
@@ -50,6 +53,7 @@ import java.io.File;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -245,11 +249,7 @@ public class AfterLoginController implements Initializable {
     @FXML
     private TextField Gym_Coaches_Search;
 
-    private final String[] gender = { "Male", "Female", "Others" };
-    private final String[] coachStatuses = { "Active", "Inactive" };
-    private final String[] schedules = { "8am - 10am", "10am - 12pm", "12pm - 2pm", "2pm - 4pm", "4pm - 6pm",
-            "6pm - 8pm", "8pm - 10pm" };
-    private final String[] memberStatuses = { "Paid", "Due" };
+    private static final List<String> GENDERS = List.of("Male", "Female", "Others");
 
     private final CoachService coachService = new CoachService();
     private final MemberService memberService = new MemberService();
@@ -393,11 +393,12 @@ public class AfterLoginController implements Initializable {
     }
 
     public void coachesGenderList() {
-        coaches_gender.setItems(FXCollections.observableArrayList(gender));
+        coaches_gender.setItems(FXCollections.observableArrayList(GENDERS));
     }
 
     public void coachesStatusList() {
-        coaches_status.setItems(FXCollections.observableArrayList(coachStatuses));
+        coaches_status.setItems(FXCollections.observableArrayList(
+                Arrays.stream(CoachStatus.values()).map(CoachStatus::toDbValue).toList()));
     }
 
     private ObservableList<CoachRow> loadCoachRows() {
@@ -523,15 +524,17 @@ public class AfterLoginController implements Initializable {
     }
 
     public void memberGenderList() {
-        members_gender.setItems(FXCollections.observableArrayList(gender));
+        members_gender.setItems(FXCollections.observableArrayList(GENDERS));
     }
 
     public void memberSchedule() {
-        members_schedule.setItems(FXCollections.observableArrayList(schedules));
+        members_schedule.setItems(FXCollections.observableArrayList(
+                Arrays.stream(Schedule.values()).map(Schedule::toDbValue).toList()));
     }
 
     public void memberStatus() {
-        members_status.setItems(FXCollections.observableArrayList(memberStatuses));
+        members_status.setItems(FXCollections.observableArrayList(
+                Arrays.stream(MemberStatus.values()).map(MemberStatus::toDbValue).toList()));
     }
 
     private ObservableList<MemberRow> loadMemberRows() {
