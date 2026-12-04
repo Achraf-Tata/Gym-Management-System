@@ -11,11 +11,21 @@ import static org.assertj.core.api.Assertions.tuple;
 class GymAccountTest {
     @Test
     void readsIdentityFromEveryAccountTypeThroughTheSameContract() {
-        Member member = new Member("member@example.com", 42, "M-42", "Member Name",
-                "North", "0612345678", "Female", "Morning", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 1),
-                "100.0", "Active", "");
-        Coach coach = new Coach("C-5", "Coach Name", "South", "Male", "0623456789",
-                "Active", "");
+        Member member = Member.builder()
+                .memberId("M-42")
+                .name("Member Name")
+                .databaseId(42)
+                .email("member@example.com")
+                .phone("0612345678")
+                .gender("Female")
+                .endDate(LocalDate.of(2026, 2, 1))
+                .build();
+        Coach coach = Coach.builder()
+                .coachId("C-5")
+                .name("Coach Name")
+                .gender("Male")
+                .phone("0623456789")
+                .build();
         Admin admin = new Admin("Admin Name", "admin@example.com");
         List<GymAccount> accounts = List.of(member, coach, admin);
 
