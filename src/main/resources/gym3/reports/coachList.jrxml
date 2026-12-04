@@ -3,6 +3,8 @@
 	<property name="ireport.zoom" value="1.771561000000001"/>
 	<property name="ireport.x" value="332"/>
 	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.export.csv.column.names.table" value="Coach ID,Name,Address,Gender,Phone,Status"/>
+	<property name="net.sf.jasperreports.export.csv.write.header" value="true"/>
 	<queryString language="SQL">
 		<![CDATA[SELECT
  *
@@ -115,32 +117,44 @@ FROM
 	<detail>
 		<band height="62" splitType="Stretch">
 			<textField>
-				<reportElement x="0" y="24" width="100" height="20" uuid="ab2df02d-f724-4d44-a45b-88521a9b1955"/>
+				<reportElement x="0" y="24" width="100" height="20" uuid="ab2df02d-f724-4d44-a45b-88521a9b1955">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Coach ID"/>
+				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{coachid}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="100" y="24" width="100" height="20" uuid="7ec17545-331d-4ce3-a0df-1a88b73653da"/>
+				<reportElement x="100" y="24" width="100" height="20" uuid="7ec17545-331d-4ce3-a0df-1a88b73653da">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
+				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="200" y="24" width="100" height="20" uuid="beee236f-eb71-43d9-bd9d-bddbc2ea3dd4"/>
+				<reportElement x="200" y="24" width="100" height="20" uuid="beee236f-eb71-43d9-bd9d-bddbc2ea3dd4">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
+				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{address}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="300" y="24" width="100" height="20" uuid="9237214d-0ff7-4ec4-a0b3-7522883263d9"/>
+				<reportElement x="300" y="24" width="100" height="20" uuid="9237214d-0ff7-4ec4-a0b3-7522883263d9">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Gender"/>
+				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{gender}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="400" y="24" width="100" height="20" uuid="1743afe8-6a0e-43ef-acbe-6ac2219785b1"/>
+				<reportElement x="400" y="24" width="100" height="20" uuid="1743afe8-6a0e-43ef-acbe-6ac2219785b1">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Phone"/>
+				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{phone}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="500" y="24" width="100" height="20" uuid="436467c6-0ce3-4538-a9dc-cbe07d118395"/>
+				<reportElement x="500" y="24" width="100" height="20" uuid="436467c6-0ce3-4538-a9dc-cbe07d118395">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Status"/>
+				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
 			</textField>
