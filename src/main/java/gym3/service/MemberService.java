@@ -13,6 +13,7 @@ import gym3.validator.ValidationResult;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 
 public class MemberService {
 
@@ -36,6 +37,17 @@ public class MemberService {
 
     public List<Member> findAll() {
         return memberRepository.findAll();
+    }
+
+    public boolean matchesMemberSearch(Member member, String query) {
+        return matchesPaymentSearch(member, query)
+                || SearchText.contains(query, member.address(), member.phone(), member.gender(), member.schedule());
+    }
+
+    public boolean matchesPaymentSearch(Member member, String query) {
+        return SearchText.contains(query, member.email(), member.memberId(), Objects.toString(member.id(), null),
+                member.name(), Objects.toString(member.startDate(), null),
+                Objects.toString(member.endDate(), null), member.status());
     }
 
     public boolean addMember(String email, String memberId, String name, String address,
@@ -107,7 +119,7 @@ public class MemberService {
         double calculatedPrice = calculateMembershipPrice(startDate, endDate);
         return new Member(
                 email, 0, memberId, name, address, phone, gender, schedule,
-                startDate.toString(), endDate.toString(),
+                startDate, endDate,
                 String.valueOf(calculatedPrice), status,
                 picture != null ? picture : ""
         );
