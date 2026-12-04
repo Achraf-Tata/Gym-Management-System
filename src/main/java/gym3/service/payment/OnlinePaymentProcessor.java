@@ -3,15 +3,20 @@ package gym3.service.payment;
 import gym3.model.payment.PaymentMethod;
 import gym3.model.payment.PaymentRequest;
 import gym3.model.payment.Receipt;
+import gym3.validator.PositiveAmountRule;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class OnlinePaymentProcessor implements PaymentProcessor {
 
+    private static final PositiveAmountRule TOTAL_RULE =
+            new PositiveAmountRule("Invalid amount for online payment gateway.");
+
     @Override
     public Receipt process(PaymentRequest request) {
-        if (request.getTotalPrice() <= 0) {
+        var error = TOTAL_RULE.validate(request.getTotalPrice());
+        if (error.isPresent()) {
             return new Receipt(
                     UUID.randomUUID().toString().substring(0, 8),
                     request.getMemberId(),
@@ -21,7 +26,7 @@ public class OnlinePaymentProcessor implements PaymentProcessor {
                     0.0,
                     PaymentMethod.ONLINE,
                     false,
-                    "Invalid amount for online payment gateway.",
+                    error.get(),
                     LocalDateTime.now()
             );
         }

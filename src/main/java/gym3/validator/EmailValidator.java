@@ -1,10 +1,10 @@
 package gym3.validator;
 
-import gym3.util.ValidationUtils;
-
 public class EmailValidator {
 
+    private static final EmailFormatRule EMAIL_FORMAT = new EmailFormatRule();
+
     public boolean isValid(String email) {
-        return ValidationUtils.isValidEmail(email);
+        return EMAIL_FORMAT.validate(email).isEmpty();
     }
 }
