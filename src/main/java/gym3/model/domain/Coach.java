@@ -7,14 +7,6 @@ public final class Coach extends GymAccount {
     private final String status;
     private final String picture;
 
-    public Coach(String coachId, String name, String address, String gender, String phone,
-                 String status, String picture) {
-        super(coachId, name, null, phone, gender);
-        this.address = address;
-        this.status = status;
-        this.picture = picture;
-    }
-
     private Coach(Builder builder) {
         super(builder.coachId, builder.name, null, builder.phone, builder.gender);
         this.address = builder.address;
