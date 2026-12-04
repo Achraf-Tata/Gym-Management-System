@@ -3,11 +3,15 @@
 	<property name="ireport.zoom" value="1.7715610000000013"/>
 	<property name="ireport.x" value="175"/>
 	<property name="ireport.y" value="0"/>
+	<property name="net.sf.jasperreports.export.csv.column.names.table" value="Email,Member ID,Name,Address,Phone,Gender,Schedule,Start Date,End Date,Price,Status"/>
+	<property name="net.sf.jasperreports.export.csv.write.header" value="true"/>
+	<parameter name="memberId" class="java.lang.String"/>
 	<queryString language="SQL">
 		<![CDATA[SELECT
     *
 FROM
-     member]]>
+     member
+WHERE memberid = $P{memberId}]]>
 	</queryString>
 	<field name="email" class="java.lang.String">
 		<fieldDescription><![CDATA[]]></fieldDescription>
@@ -181,77 +185,99 @@ FROM
 	<detail>
 		<band height="36" splitType="Stretch">
 			<textField>
-				<reportElement x="0" y="0" width="129" height="20" uuid="84bd1d5c-fd22-46c7-958c-0162465bc495"/>
+				<reportElement x="0" y="0" width="129" height="20" uuid="84bd1d5c-fd22-46c7-958c-0162465bc495">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Email"/>
+				</reportElement>
 				<textElement>
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{email}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="129" y="0" width="69" height="20" uuid="49d569a2-520c-4327-ba39-83d3a39c7c3c"/>
+				<reportElement x="129" y="0" width="69" height="20" uuid="49d569a2-520c-4327-ba39-83d3a39c7c3c">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Member ID"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{memberid}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="198" y="0" width="47" height="20" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324"/>
+				<reportElement x="198" y="0" width="47" height="20" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="245" y="0" width="100" height="20" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d"/>
+				<reportElement x="245" y="0" width="100" height="20" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{address}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="345" y="0" width="100" height="20" uuid="1c28a25a-1ebe-4c9b-879e-bbb98651f4e7"/>
+				<reportElement x="345" y="0" width="100" height="20" uuid="1c28a25a-1ebe-4c9b-879e-bbb98651f4e7">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Phone"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{phone}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="445" y="0" width="56" height="20" uuid="3f5f5d04-a6bf-4c30-ac7c-c9ccb24dfb16"/>
+				<reportElement x="445" y="0" width="56" height="20" uuid="3f5f5d04-a6bf-4c30-ac7c-c9ccb24dfb16">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Gender"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{gender}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="501" y="0" width="72" height="20" uuid="e2b50173-9173-478f-ad32-212e9ff09de5"/>
+				<reportElement x="501" y="0" width="72" height="20" uuid="e2b50173-9173-478f-ad32-212e9ff09de5">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Schedule"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{schedule}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="573" y="0" width="62" height="20" uuid="cd147ed3-b5ad-44b3-8510-7dd1ec5df735"/>
+				<reportElement x="573" y="0" width="62" height="20" uuid="cd147ed3-b5ad-44b3-8510-7dd1ec5df735">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Start Date"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{startDate}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="635" y="0" width="59" height="20" uuid="6d63c784-f98a-46fd-b039-fbb04c047b4c"/>
+				<reportElement x="635" y="0" width="59" height="20" uuid="6d63c784-f98a-46fd-b039-fbb04c047b4c">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="End Date"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{endDate}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="694" y="0" width="48" height="20" uuid="a809569e-d33a-4e93-b5d1-c08780bfc478"/>
+				<reportElement x="694" y="0" width="48" height="20" uuid="a809569e-d33a-4e93-b5d1-c08780bfc478">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Price"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{price}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="742" y="0" width="60" height="20" uuid="32658520-90e4-4914-9946-8b8e9c0e5322"/>
+				<reportElement x="742" y="0" width="60" height="20" uuid="32658520-90e4-4914-9946-8b8e9c0e5322">
+					<property name="net.sf.jasperreports.export.csv.column.name" value="Status"/>
+				</reportElement>
 				<textElement textAlignment="Center">
 					<font fontName="Calibri"/>
 				</textElement>
