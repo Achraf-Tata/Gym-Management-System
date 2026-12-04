@@ -31,10 +31,14 @@ public final class ValidationUtils {
             return false;
         }
         try {
-            return Double.parseDouble(value.trim()) > 0;
+            return isPositiveAmount(Double.parseDouble(value.trim()));
         } catch (NumberFormatException e) {
             return false;
         }
+    }
+
+    public static boolean isPositiveAmount(double value) {
+        return Double.isFinite(value) && value > 0;
     }
 
     public static String requireNonBlank(String value, String fieldName) {
