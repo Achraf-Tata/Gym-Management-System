@@ -118,11 +118,20 @@ public class MemberService {
             throw new ValidationException(validation.getErrorMessage());
         }
         double calculatedPrice = calculateMembershipPrice(startDate, endDate);
-        return new Member(
-                email, 0, memberId, name, address, phone, gender, schedule,
-                startDate, endDate,
-                String.valueOf(calculatedPrice), status,
-                picture != null ? picture : ""
-        );
+        return Member.builder()
+                .memberId(memberId)
+                .name(name)
+                .databaseId(0)
+                .email(email)
+                .address(address)
+                .phone(phone)
+                .gender(gender)
+                .schedule(schedule)
+                .startDate(startDate)
+                .endDate(endDate)
+                .price(String.valueOf(calculatedPrice))
+                .status(status)
+                .picture(picture != null ? picture : "")
+                .build();
     }
 }

@@ -14,21 +14,21 @@ import java.util.Optional;
 
 public final class JdbcMemberRepository implements MemberRepository {
 
-    private static final RowMapper<Member> MEMBER_ROW_MAPPER = rs -> new Member(
-            rs.getString("email"),
-            rs.getInt("id"),
-            rs.getString("memberid"),
-            rs.getString("name"),
-            rs.getString("address"),
-            rs.getString("phone"),
-            rs.getString("gender"),
-            rs.getString("schedule"),
-            toLocalDate(rs.getDate("startDate")),
-            toLocalDate(rs.getDate("endDate")),
-            readPrice(rs),
-            rs.getString("status"),
-            rs.getString("picture")
-    );
+    private static final RowMapper<Member> MEMBER_ROW_MAPPER = rs -> Member.builder()
+            .memberId(rs.getString("memberid"))
+            .name(rs.getString("name"))
+            .databaseId(rs.getInt("id"))
+            .email(rs.getString("email"))
+            .address(rs.getString("address"))
+            .phone(rs.getString("phone"))
+            .gender(rs.getString("gender"))
+            .schedule(rs.getString("schedule"))
+            .startDate(toLocalDate(rs.getDate("startDate")))
+            .endDate(toLocalDate(rs.getDate("endDate")))
+            .price(readPrice(rs))
+            .status(rs.getString("status"))
+            .picture(rs.getString("picture"))
+            .build();
 
     private final JdbcHelper jdbcHelper;
 

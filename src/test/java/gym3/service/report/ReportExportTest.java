@@ -43,8 +43,15 @@ class ReportExportTest {
         }
         var coaches = new CoachRepository();
         var members = new JdbcMemberRepository();
-        assertThat(coaches.save(new Coach("C01", "Émilie Coach", "North", "Female", "0612345678", "Active", "")))
-                .isTrue();
+        Coach coach = Coach.builder()
+                .coachId("C01")
+                .name("Émilie Coach")
+                .address("North")
+                .gender("Female")
+                .phone("0612345678")
+                .status("Active")
+                .build();
+        assertThat(coaches.save(coach)).isTrue();
         assertThat(members.save(member(MEMBER_ID, MEMBER_NAME))).isTrue();
         assertThat(members.save(member("M02", OTHER_MEMBER))).isTrue();
     }
@@ -129,7 +136,18 @@ class ReportExportTest {
     }
 
     private Member member(String id, String name) {
-        return new Member("demo@example.com", null, id, name, "North", "0612345678", "Female",
-                "8am - 10am", LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), "100", "Paid", "");
+        return Member.builder()
+                .memberId(id)
+                .name(name)
+                .email("demo@example.com")
+                .address("North")
+                .phone("0612345678")
+                .gender("Female")
+                .schedule("8am - 10am")
+                .startDate(LocalDate.of(2026, 12, 1))
+                .endDate(LocalDate.of(2026, 12, 31))
+                .price("100")
+                .status("Paid")
+                .build();
     }
 }

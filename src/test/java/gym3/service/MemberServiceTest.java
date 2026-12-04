@@ -10,8 +10,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MemberServiceTest {
     @Test
     void tableSearchMatchesDisplayedIdsAndDatesAndHandlesMissingFields() {
-        Member member = new Member(null, 42, "M-42", "Taylor", "North", null,
-                null, null, LocalDate.of(2026, 2, 1), null, null, "Due", null);
+        Member member = Member.builder()
+                .memberId("M-42")
+                .name("Taylor")
+                .databaseId(42)
+                .address("North")
+                .startDate(LocalDate.of(2026, 2, 1))
+                .status("Due")
+                .build();
         MemberService service = new MemberService();
 
         assertThat(service.matchesMemberSearch(member, "m-42")).isTrue();

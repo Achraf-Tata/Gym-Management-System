@@ -37,24 +37,31 @@ public class CoachService {
 
     public boolean addCoach(String coachId, String name, String address, String gender,
                             String phone, String status, String picture) {
-        ValidationResult validation = coachValidator.validate(coachId, name, address, gender, phone, status);
-        if (!validation.isValid()) {
-            throw new ValidationException(validation.getErrorMessage());
-        }
-        Coach coach = new Coach(coachId, name, address, gender, phone, status,
-                picture != null ? picture : "");
+        Coach coach = buildValidatedCoach(coachId, name, address, gender, phone, status, picture);
         return coachRepository.save(coach);
     }
 
     public boolean updateCoach(String coachId, String name, String address, String gender,
                                String phone, String status, String picture) {
+        Coach coach = buildValidatedCoach(coachId, name, address, gender, phone, status, picture);
+        return coachRepository.update(coach);
+    }
+
+    private Coach buildValidatedCoach(String coachId, String name, String address, String gender,
+                                      String phone, String status, String picture) {
         ValidationResult validation = coachValidator.validate(coachId, name, address, gender, phone, status);
         if (!validation.isValid()) {
             throw new ValidationException(validation.getErrorMessage());
         }
-        Coach coach = new Coach(coachId, name, address, gender, phone, status,
-                picture != null ? picture : "");
-        return coachRepository.update(coach);
+        return Coach.builder()
+                .coachId(coachId)
+                .name(name)
+                .address(address)
+                .gender(gender)
+                .phone(phone)
+                .status(status)
+                .picture(picture != null ? picture : "")
+                .build();
     }
 
     public boolean deleteCoach(String coachId) {

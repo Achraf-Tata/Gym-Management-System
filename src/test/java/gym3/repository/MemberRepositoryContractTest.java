@@ -87,8 +87,7 @@ abstract class MemberRepositoryContractTest {
 
     @Test
     void keepsAbsentDatesOnExistingMemberRecords() {
-        Member undated = new Member(null, null, "M-1", "Taylor", null, null, null, null,
-                null, null, null, null, null);
+        Member undated = Member.builder().memberId("M-1").name("Taylor").build();
         assertThat(repository.save(undated)).isTrue();
         Member saved = repository.findByMemberId("M-1").orElseThrow();
         assertThat(saved.startDate()).isNull();
@@ -123,7 +122,15 @@ abstract class MemberRepositoryContractTest {
     }
 
     private static Member member(String id, String name, String status, String startDate, String price) {
-        return new Member("member@example.com", null, id, name, "North", null, null, null,
-                LocalDate.parse(startDate), LocalDate.of(2026, 2, 1), price, status, null);
+        return Member.builder()
+                .memberId(id)
+                .name(name)
+                .email("member@example.com")
+                .address("North")
+                .startDate(LocalDate.parse(startDate))
+                .endDate(LocalDate.of(2026, 2, 1))
+                .price(price)
+                .status(status)
+                .build();
     }
 }

@@ -16,19 +16,17 @@ public final class Receipt {
     private final String message;
     private final LocalDateTime timestamp;
 
-    public Receipt(String transactionId, String memberId, String memberName, double amountPaid,
-                   double totalPrice, double change, PaymentMethod paymentMethod,
-                   boolean successful, String message, LocalDateTime timestamp) {
-        this.transactionId = Objects.requireNonNull(transactionId, "transactionId");
-        this.memberId = memberId;
-        this.memberName = memberName;
-        this.amountPaid = amountPaid;
-        this.totalPrice = totalPrice;
-        this.change = change;
-        this.paymentMethod = Objects.requireNonNull(paymentMethod, "paymentMethod");
-        this.successful = successful;
-        this.message = message;
-        this.timestamp = timestamp != null ? timestamp : LocalDateTime.now();
+    private Receipt(Builder builder) {
+        this.transactionId = Objects.requireNonNull(builder.transactionId, "transactionId");
+        this.memberId = builder.memberId;
+        this.memberName = builder.memberName;
+        this.amountPaid = builder.amountPaid;
+        this.totalPrice = builder.totalPrice;
+        this.change = builder.change;
+        this.paymentMethod = Objects.requireNonNull(builder.paymentMethod, "paymentMethod");
+        this.successful = builder.successful;
+        this.message = builder.message;
+        this.timestamp = builder.timestamp != null ? builder.timestamp : LocalDateTime.now();
     }
 
     public String getTransactionId() {
@@ -69,5 +67,79 @@ public final class Receipt {
 
     public LocalDateTime getTimestamp() {
         return timestamp;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private String transactionId;
+        private String memberId;
+        private String memberName;
+        private double amountPaid;
+        private double totalPrice;
+        private double change;
+        private PaymentMethod paymentMethod;
+        private boolean successful;
+        private String message;
+        private LocalDateTime timestamp;
+
+        private Builder() {
+        }
+
+        public Builder transactionId(String transactionId) {
+            this.transactionId = transactionId;
+            return this;
+        }
+
+        public Builder memberId(String memberId) {
+            this.memberId = memberId;
+            return this;
+        }
+
+        public Builder memberName(String memberName) {
+            this.memberName = memberName;
+            return this;
+        }
+
+        public Builder amountPaid(double amountPaid) {
+            this.amountPaid = amountPaid;
+            return this;
+        }
+
+        public Builder totalPrice(double totalPrice) {
+            this.totalPrice = totalPrice;
+            return this;
+        }
+
+        public Builder change(double change) {
+            this.change = change;
+            return this;
+        }
+
+        public Builder paymentMethod(PaymentMethod paymentMethod) {
+            this.paymentMethod = paymentMethod;
+            return this;
+        }
+
+        public Builder successful(boolean successful) {
+            this.successful = successful;
+            return this;
+        }
+
+        public Builder message(String message) {
+            this.message = message;
+            return this;
+        }
+
+        public Builder timestamp(LocalDateTime timestamp) {
+            this.timestamp = timestamp;
+            return this;
+        }
+
+        public Receipt build() {
+            return new Receipt(this);
+        }
     }
 }

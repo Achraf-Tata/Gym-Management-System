@@ -13,18 +13,16 @@ public final class Member extends GymAccount {
     private final String status;
     private final String picture;
 
-    public Member(String email, Integer id, String memberId, String name, String address,
-                  String phone, String gender, String schedule, LocalDate startDate, LocalDate endDate,
-                  String price, String status, String picture) {
-        super(memberId, name, email, phone, gender);
-        this.id = id;
-        this.address = address;
-        this.schedule = schedule;
-        this.startDate = startDate;
-        this.endDate = endDate;
-        this.price = price;
-        this.status = status;
-        this.picture = picture;
+    private Member(Builder builder) {
+        super(builder.memberId, builder.name, builder.email, builder.phone, builder.gender);
+        this.id = builder.databaseId;
+        this.address = builder.address;
+        this.schedule = builder.schedule;
+        this.startDate = builder.startDate;
+        this.endDate = builder.endDate;
+        this.price = builder.price;
+        this.status = builder.status;
+        this.picture = builder.picture;
     }
 
     public Integer id() {
@@ -100,5 +98,97 @@ public final class Member extends GymAccount {
     public int hashCode() {
         return Objects.hash(email(), id, memberId(), name(), address, phone(), gender(),
                 schedule, startDate, endDate, price, status, picture);
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private String memberId;
+        private String name;
+        private String email;
+        private Integer databaseId;
+        private String address;
+        private String phone;
+        private String gender;
+        private String schedule;
+        private LocalDate startDate;
+        private LocalDate endDate;
+        private String price;
+        private String status;
+        private String picture;
+
+        private Builder() {
+        }
+
+        public Builder memberId(String memberId) {
+            this.memberId = memberId;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder email(String email) {
+            this.email = email;
+            return this;
+        }
+
+        public Builder databaseId(Integer databaseId) {
+            this.databaseId = databaseId;
+            return this;
+        }
+
+        public Builder address(String address) {
+            this.address = address;
+            return this;
+        }
+
+        public Builder phone(String phone) {
+            this.phone = phone;
+            return this;
+        }
+
+        public Builder gender(String gender) {
+            this.gender = gender;
+            return this;
+        }
+
+        public Builder schedule(String schedule) {
+            this.schedule = schedule;
+            return this;
+        }
+
+        public Builder startDate(LocalDate startDate) {
+            this.startDate = startDate;
+            return this;
+        }
+
+        public Builder endDate(LocalDate endDate) {
+            this.endDate = endDate;
+            return this;
+        }
+
+        public Builder price(String price) {
+            this.price = price;
+            return this;
+        }
+
+        public Builder status(String status) {
+            this.status = status;
+            return this;
+        }
+
+        public Builder picture(String picture) {
+            this.picture = picture;
+            return this;
+        }
+
+        public Member build() {
+            return new Member(this);
+        }
     }
 }
