@@ -1,6 +1,7 @@
 package gym3.service;
 
 import gym3.exception.ValidationException;
+import gym3.model.domain.MemberStatus;
 import gym3.model.payment.DiscountType;
 import gym3.model.payment.PaymentRequest;
 import gym3.model.payment.Receipt;
@@ -98,7 +99,7 @@ public class BillingService {
         Receipt receipt = processor.process(request);
 
         if (receipt.isSuccessful()) {
-            memberRepository.updateStatus(request.getMemberId(), "Paid");
+            memberRepository.updateStatus(request.getMemberId(), MemberStatus.PAID.toDbValue());
 
             String email = memberRepository.findEmailByMemberId(request.getMemberId());
             if (email != null && !email.trim().isEmpty()) {
