@@ -147,9 +147,21 @@ public final class InMemoryMemberRepository implements MemberRepository {
     private static Member storedMember(Member member, int id, String status) {
         try {
             String price = member.price() == null ? null : Double.toString(Double.parseDouble(member.price()));
-            return new Member(member.email(), id, member.memberId(), member.name(), member.address(),
-                    member.phone(), member.gender(), member.schedule(), member.startDate(), member.endDate(), price, status,
-                    member.picture() == null ? "" : member.picture());
+            return Member.builder()
+                    .memberId(member.memberId())
+                    .name(member.name())
+                    .databaseId(id)
+                    .email(member.email())
+                    .address(member.address())
+                    .phone(member.phone())
+                    .gender(member.gender())
+                    .schedule(member.schedule())
+                    .startDate(member.startDate())
+                    .endDate(member.endDate())
+                    .price(price)
+                    .status(status)
+                    .picture(member.picture() == null ? "" : member.picture())
+                    .build();
         } catch (NumberFormatException e) {
             throw new DatabaseException("Failed to execute database update", e);
         }
