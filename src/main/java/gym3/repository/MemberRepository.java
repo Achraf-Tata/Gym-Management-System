@@ -6,7 +6,7 @@ import gym3.model.domain.Member;
 import java.util.List;
 import java.util.Optional;
 
-/** Storage operations for members and their payments. */
+/** Storage operations for members and their payments. List queries return immutable snapshots. */
 public interface MemberRepository {
     List<Member> findAll();
 
