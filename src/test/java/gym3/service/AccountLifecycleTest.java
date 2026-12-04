@@ -1,11 +1,11 @@
 package gym3.service;
 
 import gym3.config.DatabaseConnectionManager;
+import gym3.config.ServiceFactory;
 import gym3.model.SignupDTO;
 import gym3.model.User;
 import gym3.model.data;
 import gym3.model.domain.Admin;
-import gym3.repository.JdbcUserRepository;
 import gym3.repository.UserRepository;
 import org.h2.tools.RunScript;
 import org.junit.jupiter.api.AfterEach;
@@ -26,12 +26,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AccountLifecycleTest {
     private static final String EMAIL = "demo@example.com";
     private static final String PASSWORD = "Demo'Password";
-    private final UserRepository users = new JdbcUserRepository();
     private final RecordingEmail mail = new RecordingEmail();
-    private final AuthService auth = new AuthService(users, mail);
-    private final UserProfileService profiles = new UserProfileService();
     private final MutableClock clock = new MutableClock();
-    private final PasswordResetService reset = new PasswordResetService(users, mail, clock);
+    private UserRepository users;
+    private AuthService auth;
+    private UserProfileService profiles;
+    private PasswordResetService reset;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -41,6 +41,10 @@ class AccountLifecycleTest {
                 Objects.requireNonNull(getClass().getResourceAsStream("/db/schema.sql")), StandardCharsets.UTF_8)) {
             RunScript.execute(manager.getConnection(), schema);
         }
+        users = ServiceFactory.repositories().userRepository();
+        auth = new AuthService(users, mail);
+        profiles = new UserProfileService();
+        reset = new PasswordResetService(users, mail, clock);
     }
 
     @AfterEach
