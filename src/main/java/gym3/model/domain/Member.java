@@ -1,18 +1,90 @@
 package gym3.model.domain;
 
-public record Member(
-        String email,
-        Integer id,
-        String memberId,
-        String name,
-        String address,
-        String phone,
-        String gender,
-        String schedule,
-        String startDate,
-        String endDate,
-        String price,
-        String status,
-        String picture
-) {
+import java.util.Objects;
+
+public final class Member extends GymAccount {
+    private final Integer id;
+    private final String address;
+    private final String schedule;
+    private final String startDate;
+    private final String endDate;
+    private final String price;
+    private final String status;
+    private final String picture;
+
+    public Member(String email, Integer id, String memberId, String name, String address,
+                  String phone, String gender, String schedule, String startDate, String endDate,
+                  String price, String status, String picture) {
+        super(memberId, name, email, phone, gender);
+        this.id = id;
+        this.address = address;
+        this.schedule = schedule;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.price = price;
+        this.status = status;
+        this.picture = picture;
+    }
+
+    public Integer id() {
+        return id;
+    }
+
+    public String memberId() {
+        return accountId();
+    }
+
+    public String address() {
+        return address;
+    }
+
+    public String schedule() {
+        return schedule;
+    }
+
+    public String startDate() {
+        return startDate;
+    }
+
+    public String endDate() {
+        return endDate;
+    }
+
+    public String price() {
+        return price;
+    }
+
+    public String status() {
+        return status;
+    }
+
+    public String picture() {
+        return picture;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof Member member)) {
+            return false;
+        }
+        return Objects.equals(email(), member.email())
+                && Objects.equals(id, member.id)
+                && Objects.equals(memberId(), member.memberId())
+                && Objects.equals(name(), member.name())
+                && Objects.equals(address, member.address)
+                && Objects.equals(phone(), member.phone())
+                && Objects.equals(gender(), member.gender())
+                && Objects.equals(schedule, member.schedule)
+                && Objects.equals(startDate, member.startDate)
+                && Objects.equals(endDate, member.endDate)
+                && Objects.equals(price, member.price)
+                && Objects.equals(status, member.status)
+                && Objects.equals(picture, member.picture);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(email(), id, memberId(), name(), address, phone(), gender(),
+                schedule, startDate, endDate, price, status, picture);
+    }
 }
