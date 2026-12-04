@@ -12,9 +12,8 @@ class GymAccountContractTest {
     private static final String ACCOUNT_ID = "account@example.com";
     private static final String DISPLAY_NAME = "Account Name";
     private static final List<BiFunction<String, String, GymAccount>> ACCOUNT_FACTORIES = List.of(
-            (id, name) -> new Member(null, null, id, name, null, null, null,
-                    null, null, null, null, null, null),
-            (id, name) -> new Coach(id, name, null, null, null, null, null),
+            (id, name) -> Member.builder().memberId(id).name(name).build(),
+            (id, name) -> Coach.builder().coachId(id).name(name).build(),
             (id, name) -> new Admin(name, id)
     );
 
