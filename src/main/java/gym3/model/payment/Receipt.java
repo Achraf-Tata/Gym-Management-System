@@ -16,21 +16,6 @@ public final class Receipt {
     private final String message;
     private final LocalDateTime timestamp;
 
-    public Receipt(String transactionId, String memberId, String memberName, double amountPaid,
-                   double totalPrice, double change, PaymentMethod paymentMethod,
-                   boolean successful, String message, LocalDateTime timestamp) {
-        this.transactionId = Objects.requireNonNull(transactionId, "transactionId");
-        this.memberId = memberId;
-        this.memberName = memberName;
-        this.amountPaid = amountPaid;
-        this.totalPrice = totalPrice;
-        this.change = change;
-        this.paymentMethod = Objects.requireNonNull(paymentMethod, "paymentMethod");
-        this.successful = successful;
-        this.message = message;
-        this.timestamp = timestamp != null ? timestamp : LocalDateTime.now();
-    }
-
     private Receipt(Builder builder) {
         this.transactionId = Objects.requireNonNull(builder.transactionId, "transactionId");
         this.memberId = builder.memberId;
