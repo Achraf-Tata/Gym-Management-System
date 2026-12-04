@@ -1,28 +1,34 @@
 package gym3.validator;
 
-import gym3.util.ValidationUtils;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CoachValidator {
+    public record Form(String coachId, String name, String address, String gender, String phone, String status) {
+    }
+
+    private static final List<ValidationRule<Form>> DEFAULT_RULES = List.of(
+            new NonEmptyRule("Coach ID").forField(Form::coachId),
+            new NonEmptyRule("Coach name").forField(Form::name),
+            new NonEmptyRule("Coach address").forField(Form::address),
+            new NonEmptyRule("Coach gender").forField(Form::gender),
+            new NonEmptyRule("Coach phone").forField(Form::phone),
+            new NonEmptyRule("Coach status").forField(Form::status)
+    );
+
+    private final CompositeValidator<Form> validator;
+
+    public CoachValidator() {
+        this(List.of());
+    }
+
+    public CoachValidator(List<ValidationRule<Form>> additionalRules) {
+        List<ValidationRule<Form>> rules = new ArrayList<>(DEFAULT_RULES);
+        rules.addAll(additionalRules);
+        validator = new CompositeValidator<>(rules);
+    }
 
     public ValidationResult validate(String coachId, String name, String address, String gender, String phone, String status) {
-        if (ValidationUtils.isBlank(coachId)) {
-            return ValidationResult.fail("Coach ID is required.");
-        }
-        if (ValidationUtils.isBlank(name)) {
-            return ValidationResult.fail("Coach name is required.");
-        }
-        if (ValidationUtils.isBlank(address)) {
-            return ValidationResult.fail("Coach address is required.");
-        }
-        if (ValidationUtils.isBlank(gender)) {
-            return ValidationResult.fail("Coach gender is required.");
-        }
-        if (ValidationUtils.isBlank(phone)) {
-            return ValidationResult.fail("Coach phone is required.");
-        }
-        if (ValidationUtils.isBlank(status)) {
-            return ValidationResult.fail("Coach status is required.");
-        }
-        return ValidationResult.ok();
+        return validator.validate(new Form(coachId, name, address, gender, phone, status));
     }
 }
