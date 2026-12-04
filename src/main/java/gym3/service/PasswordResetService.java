@@ -1,6 +1,7 @@
 package gym3.service;
 
 import gym3.exception.ValidationException;
+import gym3.repository.JdbcUserRepository;
 import gym3.repository.UserRepository;
 
 import java.security.SecureRandom;
@@ -29,7 +30,7 @@ public final class PasswordResetService {
     private boolean verified;
 
     public PasswordResetService() {
-        this(new UserRepository(), new EmailNotificationService(), Clock.systemUTC());
+        this(new JdbcUserRepository(), new EmailNotificationService(), Clock.systemUTC());
     }
 
     PasswordResetService(UserRepository users, EmailNotificationService emailNotifications, Clock clock) {
