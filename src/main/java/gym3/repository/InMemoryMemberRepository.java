@@ -6,12 +6,12 @@ import gym3.model.IncomeSummary;
 import gym3.model.domain.Member;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -83,7 +83,7 @@ public final class InMemoryMemberRepository implements MemberRepository {
         if (limit <= 0) {
             throw new ValidationException("Limit must be positive");
         }
-        Map<String, Double> incomeByDate = new TreeMap<>(Comparator.nullsFirst(Comparator.naturalOrder()));
+        Map<LocalDate, Double> incomeByDate = new TreeMap<>(Comparator.nullsFirst(Comparator.naturalOrder()));
         for (Member member : members.values()) {
             if ("Paid".equals(member.status())) {
                 incomeByDate.merge(member.startDate(), priceOrZero(member), Double::sum);
@@ -91,7 +91,7 @@ public final class InMemoryMemberRepository implements MemberRepository {
         }
         return incomeByDate.entrySet().stream()
                 .limit(limit)
-                .map(entry -> new IncomeSummary(entry.getKey(), entry.getValue()))
+                .map(entry -> new IncomeSummary(Objects.toString(entry.getKey(), null), entry.getValue()))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -144,12 +144,10 @@ public final class InMemoryMemberRepository implements MemberRepository {
     private static Member storedMember(Member member, int id, String status) {
         try {
             String price = member.price() == null ? null : Double.toString(Double.parseDouble(member.price()));
-            String startDate = member.startDate() == null ? null : LocalDate.parse(member.startDate()).toString();
-            String endDate = member.endDate() == null ? null : LocalDate.parse(member.endDate()).toString();
             return new Member(member.email(), id, member.memberId(), member.name(), member.address(),
-                    member.phone(), member.gender(), member.schedule(), startDate, endDate, price, status,
+                    member.phone(), member.gender(), member.schedule(), member.startDate(), member.endDate(), price, status,
                     member.picture() == null ? "" : member.picture());
-        } catch (NumberFormatException | DateTimeParseException e) {
+        } catch (NumberFormatException e) {
             throw new DatabaseException("Failed to execute database update", e);
         }
     }
