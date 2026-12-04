@@ -2,7 +2,7 @@ package gym3.service;
 
 import gym3.exception.ValidationException;
 import gym3.model.IncomeSummary;
-import gym3.model.memberData;
+import gym3.model.domain.Member;
 import gym3.model.plan.MembershipPlan;
 import gym3.model.plan.PlanRegistry;
 import gym3.repository.MemberRepository;
@@ -33,14 +33,14 @@ public class MemberService {
         this.planRegistry = planRegistry;
     }
 
-    public List<memberData> findAll() {
+    public List<Member> findAll() {
         return memberRepository.findAll();
     }
 
     public boolean addMember(String email, String memberId, String name, String address,
                              String phone, String gender, String schedule, LocalDate startDate,
                              LocalDate endDate, String status, String picture) {
-        memberData member = buildValidatedMember(email, memberId, name, address, phone,
+        Member member = buildValidatedMember(email, memberId, name, address, phone,
                 gender, schedule, startDate, endDate, status, picture);
         return memberRepository.save(member);
     }
@@ -48,7 +48,7 @@ public class MemberService {
     public boolean updateMember(String email, String memberId, String name, String address,
                                 String phone, String gender, String schedule, LocalDate startDate,
                                 LocalDate endDate, String status, String picture) {
-        memberData member = buildValidatedMember(email, memberId, name, address, phone,
+        Member member = buildValidatedMember(email, memberId, name, address, phone,
                 gender, schedule, startDate, endDate, status, picture);
         return memberRepository.update(member);
     }
@@ -94,7 +94,7 @@ public class MemberService {
         return memberRepository.findPriceByNameAndMemberId(name, memberId);
     }
 
-    private memberData buildValidatedMember(String email, String memberId, String name, String address,
+    private Member buildValidatedMember(String email, String memberId, String name, String address,
                                             String phone, String gender, String schedule,
                                             LocalDate startDate, LocalDate endDate, String status,
                                             String picture) {
@@ -104,7 +104,7 @@ public class MemberService {
             throw new ValidationException(validation.getErrorMessage());
         }
         double calculatedPrice = calculateMembershipPrice(startDate, endDate);
-        return new memberData(
+        return new Member(
                 email, 0, memberId, name, address, phone, gender, schedule,
                 startDate.toString(), endDate.toString(),
                 String.valueOf(calculatedPrice), status,
