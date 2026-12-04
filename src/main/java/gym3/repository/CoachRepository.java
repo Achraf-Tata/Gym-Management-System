@@ -9,15 +9,15 @@ import java.util.Optional;
 
 public class CoachRepository {
 
-    private static final RowMapper<Coach> COACH_ROW_MAPPER = rs -> new Coach(
-            rs.getString("coachid"),
-            rs.getString("name"),
-            rs.getString("address"),
-            rs.getString("gender"),
-            rs.getString("phone"),
-            rs.getString("status"),
-            rs.getString("picture")
-    );
+    private static final RowMapper<Coach> COACH_ROW_MAPPER = rs -> Coach.builder()
+            .coachId(rs.getString("coachid"))
+            .name(rs.getString("name"))
+            .address(rs.getString("address"))
+            .gender(rs.getString("gender"))
+            .phone(rs.getString("phone"))
+            .status(rs.getString("status"))
+            .picture(rs.getString("picture"))
+            .build();
 
     private final JdbcHelper jdbcHelper;
 
