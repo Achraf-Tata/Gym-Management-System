@@ -4,8 +4,10 @@ import gym3.exception.ValidationException;
 import gym3.model.IncomeSummary;
 import gym3.model.domain.Member;
 
+import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,14 +22,22 @@ public final class JdbcMemberRepository implements MemberRepository {
             rs.getString("phone"),
             rs.getString("gender"),
             rs.getString("schedule"),
-            rs.getString("startDate"),
-            rs.getString("endDate"),
+            toLocalDate(rs.getDate("startDate")),
+            toLocalDate(rs.getDate("endDate")),
             readPrice(rs),
             rs.getString("status"),
             rs.getString("picture")
     );
 
     private final JdbcHelper jdbcHelper;
+
+    private static LocalDate toLocalDate(Date date) {
+        return date == null ? null : date.toLocalDate();
+    }
+
+    private static Date toSqlDate(LocalDate date) {
+        return date == null ? null : Date.valueOf(date);
+    }
 
     private static String readPrice(ResultSet row) throws SQLException {
         double price = row.getDouble("price");
@@ -76,8 +86,8 @@ public final class JdbcMemberRepository implements MemberRepository {
                 member.phone(),
                 member.gender(),
                 member.schedule(),
-                member.startDate(),
-                member.endDate(),
+                toSqlDate(member.startDate()),
+                toSqlDate(member.endDate()),
                 member.price(),
                 member.status(),
                 member.picture() != null ? member.picture() : ""
@@ -99,8 +109,8 @@ public final class JdbcMemberRepository implements MemberRepository {
                 member.phone(),
                 member.gender(),
                 member.schedule(),
-                member.startDate(),
-                member.endDate(),
+                toSqlDate(member.startDate()),
+                toSqlDate(member.endDate()),
                 member.price(),
                 member.status(),
                 member.picture() != null ? member.picture() : "",
