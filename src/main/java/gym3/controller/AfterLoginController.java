@@ -1,9 +1,9 @@
 package gym3.controller;
 
 import gym3.model.IncomeSummary;
-import gym3.model.UserProfile;
 import gym3.model.data;
 import gym3.model.domain.Coach;
+import gym3.model.domain.GymAccount;
 import gym3.model.domain.Member;
 import gym3.model.payment.DiscountType;
 import gym3.model.payment.PaymentMethod;
@@ -387,7 +387,7 @@ public class AfterLoginController implements Initializable {
 
     private void updateProfileLabel(Label targetLabel) {
         userProfileService.findProfile(data.useremail)
-                .map(UserProfile::username)
+                .map(GymAccount::getDisplayName)
                 .map(String::toUpperCase)
                 .ifPresent(targetLabel::setText);
     }
