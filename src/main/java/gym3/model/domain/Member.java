@@ -13,20 +13,6 @@ public final class Member extends GymAccount {
     private final String status;
     private final String picture;
 
-    public Member(String email, Integer id, String memberId, String name, String address,
-                  String phone, String gender, String schedule, LocalDate startDate, LocalDate endDate,
-                  String price, String status, String picture) {
-        super(memberId, name, email, phone, gender);
-        this.id = id;
-        this.address = address;
-        this.schedule = schedule;
-        this.startDate = startDate;
-        this.endDate = endDate;
-        this.price = price;
-        this.status = status;
-        this.picture = picture;
-    }
-
     private Member(Builder builder) {
         super(builder.memberId, builder.name, builder.email, builder.phone, builder.gender);
         this.id = builder.databaseId;
