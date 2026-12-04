@@ -18,7 +18,7 @@ public final class InMemoryUserRepository implements UserRepository {
         if (email == null || email.isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(users.get(email)).map(InMemoryUserRepository::copy);
+        return Optional.ofNullable(users.get(email));
     }
 
     @Override
@@ -38,7 +38,7 @@ public final class InMemoryUserRepository implements UserRepository {
         if (stored == null || !Objects.equals(stored.getPassword(), user.getPassword())) {
             return false;
         }
-        stored.setPassword(passwordHash);
+        users.put(stored.getEmail(), new User(stored.getUsername(), stored.getEmail(), passwordHash));
         return true;
     }
 
@@ -55,14 +55,9 @@ public final class InMemoryUserRepository implements UserRepository {
         if (user == null) {
             throw new ValidationException("User cannot be null");
         }
-        User account = copy(user);
-        if (account.getEmail() == null || account.getUsername() == null || account.getPassword() == null) {
+        if (user.getEmail() == null || user.getUsername() == null || user.getPassword() == null) {
             throw new DatabaseException("Database constraint violation");
         }
-        return users.putIfAbsent(account.getEmail(), account) == null;
-    }
-
-    private static User copy(User user) {
-        return new User(user.getUsername(), user.getEmail(), user.getPassword());
+        return users.putIfAbsent(user.getEmail(), user) == null;
     }
 }

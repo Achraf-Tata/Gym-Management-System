@@ -3,6 +3,7 @@ package gym3.repository;
 import gym3.exception.ValidationException;
 import gym3.model.IncomeSummary;
 import gym3.model.domain.Member;
+import gym3.model.domain.MemberStatus;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -119,14 +120,14 @@ public final class JdbcMemberRepository implements MemberRepository {
 
     @Override
     public int countPaidMembers() {
-        String sql = "SELECT COUNT(*) FROM member WHERE status = 'Paid'";
-        return jdbcHelper.queryForObject(sql, rs -> rs.getInt(1)).orElse(0);
+        String sql = "SELECT COUNT(*) FROM member WHERE status = ?";
+        return jdbcHelper.queryForObject(sql, rs -> rs.getInt(1), MemberStatus.PAID.toDbValue()).orElse(0);
     }
 
     @Override
     public double sumPaidMemberPrices() {
-        String sql = "SELECT SUM(price) FROM member WHERE status = 'Paid'";
-        return jdbcHelper.queryForObject(sql, rs -> rs.getDouble(1)).orElse(0.0);
+        String sql = "SELECT SUM(price) FROM member WHERE status = ?";
+        return jdbcHelper.queryForObject(sql, rs -> rs.getDouble(1), MemberStatus.PAID.toDbValue()).orElse(0.0);
     }
 
     @Override
@@ -134,10 +135,11 @@ public final class JdbcMemberRepository implements MemberRepository {
         if (limit <= 0) {
             throw new ValidationException("Limit must be positive");
         }
-        String sql = "SELECT startDate, SUM(price) FROM member WHERE status = 'Paid' GROUP BY startDate ORDER BY startDate ASC LIMIT ?";
+        String sql = "SELECT startDate, SUM(price) FROM member WHERE status = ? GROUP BY startDate ORDER BY startDate ASC LIMIT ?";
         return jdbcHelper.queryForList(
                 sql,
                 rs -> new IncomeSummary(rs.getString(1), rs.getDouble(2)),
+                MemberStatus.PAID.toDbValue(),
                 limit
         );
     }

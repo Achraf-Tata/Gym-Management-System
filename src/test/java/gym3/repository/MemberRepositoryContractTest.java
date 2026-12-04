@@ -21,6 +21,20 @@ abstract class MemberRepositoryContractTest {
     protected abstract MemberRepository createRepository() throws Exception;
 
     @Test
+    void queryListsAreImmutableSnapshots() {
+        var members = repository.findAll();
+        repository.save(member("M-1", "Taylor", "Paid", "2026-01-01", "15"));
+
+        assertThat(members).isEmpty();
+        assertThatThrownBy(() -> repository.findAll().clear()).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> repository.findMemberIdsByStatus("Paid").clear())
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> repository.findIncomeByStartDate(1).clear())
+                .isInstanceOf(UnsupportedOperationException.class);
+        assertThat(repository.findByMemberId("M-1")).isPresent();
+    }
+
+    @Test
     void missingMembersHaveEmptyLookupsAndNoWrites() {
         assertThat(repository.findAll()).isEmpty();
         assertThat(repository.findByMemberId("M-1")).isEmpty();

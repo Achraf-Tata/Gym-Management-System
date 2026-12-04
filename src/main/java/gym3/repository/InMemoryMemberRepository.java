@@ -4,10 +4,12 @@ import gym3.exception.DatabaseException;
 import gym3.exception.ValidationException;
 import gym3.model.IncomeSummary;
 import gym3.model.domain.Member;
+import gym3.model.domain.MemberStatus;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,7 +24,7 @@ public final class InMemoryMemberRepository implements MemberRepository {
 
     @Override
     public synchronized List<Member> findAll() {
-        return new ArrayList<>(members.values());
+        return List.copyOf(members.values());
     }
 
     @Override
@@ -66,14 +68,14 @@ public final class InMemoryMemberRepository implements MemberRepository {
     @Override
     public synchronized int countPaidMembers() {
         return (int) members.values().stream()
-                .filter(member -> "Paid".equals(member.status()))
+                .filter(InMemoryMemberRepository::isPaid)
                 .count();
     }
 
     @Override
     public synchronized double sumPaidMemberPrices() {
         return members.values().stream()
-                .filter(member -> "Paid".equals(member.status()))
+                .filter(InMemoryMemberRepository::isPaid)
                 .mapToDouble(InMemoryMemberRepository::priceOrZero)
                 .sum();
     }
@@ -85,14 +87,15 @@ public final class InMemoryMemberRepository implements MemberRepository {
         }
         Map<String, Double> incomeByDate = new TreeMap<>(Comparator.nullsFirst(Comparator.naturalOrder()));
         for (Member member : members.values()) {
-            if ("Paid".equals(member.status())) {
+            if (isPaid(member)) {
                 incomeByDate.merge(member.startDate(), priceOrZero(member), Double::sum);
             }
         }
-        return incomeByDate.entrySet().stream()
+        List<IncomeSummary> summaries = incomeByDate.entrySet().stream()
                 .limit(limit)
                 .map(entry -> new IncomeSummary(entry.getKey(), entry.getValue()))
                 .collect(Collectors.toCollection(ArrayList::new));
+        return Collections.unmodifiableList(summaries);
     }
 
     @Override
@@ -103,7 +106,7 @@ public final class InMemoryMemberRepository implements MemberRepository {
         return members.values().stream()
                 .filter(member -> status.equals(member.status()))
                 .map(Member::memberId)
-                .collect(Collectors.toCollection(ArrayList::new));
+                .toList();
     }
 
     @Override
@@ -152,6 +155,10 @@ public final class InMemoryMemberRepository implements MemberRepository {
         } catch (NumberFormatException | DateTimeParseException e) {
             throw new DatabaseException("Failed to execute database update", e);
         }
+    }
+
+    private static boolean isPaid(Member member) {
+        return MemberStatus.PAID.toDbValue().equals(member.status());
     }
 
     private static double priceOrZero(Member member) {

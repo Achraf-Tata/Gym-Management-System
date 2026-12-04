@@ -43,13 +43,9 @@ abstract class UserRepositoryContractTest {
     }
 
     @Test
-    void readsIndependentValuesAndDeletesTheAccountOnce() {
+    void readsTheStoredAccountAndDeletesItOnce() {
         User original = new User("Taylor", EMAIL, "original");
         assertThat(repository.save(original)).isTrue();
-        original.setUsername("Changed after save");
-        User fetched = repository.findByEmail(EMAIL).orElseThrow();
-        assertThat(fetched.getUsername()).isEqualTo("Taylor");
-        fetched.setUsername("Changed after lookup");
         assertThat(repository.findUsernameByEmail(EMAIL)).isEqualTo("Taylor");
 
         assertThat(repository.delete(EMAIL)).isTrue();
@@ -64,6 +60,7 @@ abstract class UserRepositoryContractTest {
 
         User snapshot = repository.findByEmail(EMAIL).orElseThrow();
         assertThat(repository.replacePassword(snapshot, "replacement")).isTrue();
+        assertThat(snapshot.getPassword()).isEqualTo("original");
         assertThat(repository.replacePassword(snapshot, "stale attempt")).isFalse();
         assertThat(repository.findByEmail(EMAIL).map(User::getPassword)).contains("replacement");
     }

@@ -2,6 +2,7 @@ package gym3.repository;
 
 import gym3.exception.ValidationException;
 import gym3.model.domain.Coach;
+import gym3.model.domain.CoachStatus;
 
 import java.util.List;
 import java.util.Optional;
@@ -87,7 +88,7 @@ public class CoachRepository {
     }
 
     public int countActiveCoaches() {
-        String sql = "SELECT COUNT(*) FROM coach WHERE status = 'Active'";
-        return jdbcHelper.queryForObject(sql, rs -> rs.getInt(1)).orElse(0);
+        String sql = "SELECT COUNT(*) FROM coach WHERE status = ?";
+        return jdbcHelper.queryForObject(sql, rs -> rs.getInt(1), CoachStatus.ACTIVE.toDbValue()).orElse(0);
     }
 }

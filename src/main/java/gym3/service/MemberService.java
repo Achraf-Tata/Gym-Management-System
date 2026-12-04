@@ -3,6 +3,7 @@ package gym3.service;
 import gym3.exception.ValidationException;
 import gym3.model.IncomeSummary;
 import gym3.model.domain.Member;
+import gym3.model.domain.MemberStatus;
 import gym3.model.plan.MembershipPlan;
 import gym3.model.plan.PlanRegistry;
 import gym3.repository.JdbcMemberRepository;
@@ -84,7 +85,7 @@ public class MemberService {
     }
 
     public List<String> findDueMemberIds() {
-        return memberRepository.findMemberIdsByStatus("Due");
+        return memberRepository.findMemberIdsByStatus(MemberStatus.DUE.toDbValue());
     }
 
     public String findNameByMemberId(String memberId) {

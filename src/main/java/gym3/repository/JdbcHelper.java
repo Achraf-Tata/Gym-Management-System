@@ -55,7 +55,7 @@ public class JdbcHelper {
             while (resultSet.next()) {
                 results.add(mapper.map(resultSet));
             }
-            return results;
+            return List.copyOf(results);
         });
     }
 
