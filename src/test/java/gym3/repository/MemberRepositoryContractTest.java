@@ -1,0 +1,101 @@
+package gym3.repository;
+
+import gym3.exception.DatabaseException;
+import gym3.exception.ValidationException;
+import gym3.model.IncomeSummary;
+import gym3.model.domain.Member;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+abstract class MemberRepositoryContractTest {
+    private MemberRepository repository;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        repository = createRepository();
+    }
+
+    protected abstract MemberRepository createRepository() throws Exception;
+
+    @Test
+    void missingMembersHaveEmptyLookupsAndNoWrites() {
+        assertThat(repository.findAll()).isEmpty();
+        assertThat(repository.findByMemberId("M-1")).isEmpty();
+        assertThat(repository.findByMemberId(null)).isEmpty();
+        assertThat(repository.findByMemberId(" ")).isEmpty();
+        assertThat(repository.findEmailByMemberId("M-1")).isNull();
+        assertThat(repository.findNameByMemberId("M-1")).isNull();
+        assertThat(repository.findPriceByNameAndMemberId("Taylor", "M-1")).isNull();
+        assertThat(repository.deleteByMemberId("M-1")).isFalse();
+        assertThat(repository.deleteByMemberId(null)).isFalse();
+        assertThat(repository.update(member("M-1", "Taylor", "Due", "2026-01-01", "15"))).isFalse();
+        assertThat(repository.updateStatus("M-1", "Paid")).isFalse();
+    }
+
+    @Test
+    void duplicateMemberIdRaisesADatabaseExceptionAndKeepsTheFirstMember() {
+        assertThat(repository.save(member("M-1", "Taylor", "Due", "2026-01-01", "15"))).isTrue();
+
+        assertThatThrownBy(() -> repository.save(member("M-1", "Jordan", "Paid", "2026-01-02", "20")))
+                .isInstanceOf(DatabaseException.class);
+        assertThat(repository.findAll()).extracting(Member::name).containsExactly("Taylor");
+    }
+
+    @Test
+    void updatingKeepsTheDatabaseIdAndDeletingRemovesTheMember() {
+        assertThat(repository.save(member("M-1", "Taylor", "Due", "2026-01-01", null))).isTrue();
+        Member saved = repository.findByMemberId("M-1").orElseThrow();
+        assertThat(saved.id()).isPositive();
+        assertThat(saved.price()).isNull();
+        assertThat(saved.picture()).isEmpty();
+
+        assertThat(repository.update(member("M-1", "Jordan", "Due", "2026-01-02", "20"))).isTrue();
+        assertThat(repository.updateStatus("M-1", "Paid")).isTrue();
+        Member updated = repository.findByMemberId("M-1").orElseThrow();
+        assertThat(updated.id()).isEqualTo(saved.id());
+        assertThat(updated.name()).isEqualTo("Jordan");
+        assertThat(updated.status()).isEqualTo("Paid");
+        assertThat(updated.price()).isEqualTo("20.0");
+        assertThat(repository.findPriceByNameAndMemberId("Jordan", "M-1")).isEqualTo(20.0);
+        assertThat(repository.findEmailByMemberId("M-1")).isEqualTo("member@example.com");
+
+        assertThat(repository.deleteByMemberId("M-1")).isTrue();
+        assertThat(repository.deleteByMemberId("M-1")).isFalse();
+        assertThat(repository.findByMemberId("M-1")).isEmpty();
+    }
+
+    @Test
+    void totalsAndIncomeGroupsUsePaidMembers() {
+        assertThat(repository.countPaidMembers()).isZero();
+        assertThat(repository.sumPaidMemberPrices()).isZero();
+        assertThat(repository.findIncomeByStartDate(2)).isEmpty();
+        repository.save(member("M-1", "Taylor", "Paid", "2026-01-02", "15.5"));
+        repository.save(member("M-2", "Jordan", "Paid", "2026-01-01", "10"));
+        repository.save(member("M-3", "Casey", "Paid", "2026-01-01", "5"));
+        repository.save(member("M-4", "Riley", "Due", "2026-01-01", "99"));
+
+        assertThat(repository.countPaidMembers()).isEqualTo(3);
+        assertThat(repository.sumPaidMemberPrices()).isEqualTo(30.5);
+        assertThat(repository.findIncomeByStartDate(2)).containsExactly(
+                new IncomeSummary("2026-01-01", 15.0),
+                new IncomeSummary("2026-01-02", 15.5));
+        assertThat(repository.findIncomeByStartDate(1)).containsExactly(new IncomeSummary("2026-01-01", 15.0));
+        assertThat(repository.findMemberIdsByStatus("Due")).containsExactly("M-4");
+    }
+
+    @Test
+    void invalidArgumentsRaiseValidationExceptions() {
+        assertThatThrownBy(() -> repository.save(null)).isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> repository.update(null)).isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> repository.updateStatus("M-1", "")).isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> repository.findIncomeByStartDate(0)).isInstanceOf(ValidationException.class);
+    }
+
+    private static Member member(String id, String name, String status, String startDate, String price) {
+        return new Member("member@example.com", null, id, name, "North", null, null, null,
+                startDate, "2026-02-01", price, status, null);
+    }
+}
