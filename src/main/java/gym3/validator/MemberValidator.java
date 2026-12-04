@@ -1,47 +1,45 @@
 package gym3.validator;
 
-import gym3.util.ValidationUtils;
-
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public class MemberValidator {
+    public record Form(String email, String memberId, String name, String address, String phone,
+                       String gender, String schedule, LocalDate startDate, LocalDate endDate, String status) {
+    }
+
+    private static final List<ValidationRule<Form>> DEFAULT_RULES = List.of(
+            new EmailFormatRule().forField(Form::email),
+            new NonEmptyRule("Member ID").forField(Form::memberId),
+            new NonEmptyRule("Member name").forField(Form::name),
+            new NonEmptyRule("Member address").forField(Form::address),
+            new NonEmptyRule("Member phone").forField(Form::phone),
+            new NonEmptyRule("Member gender").forField(Form::gender),
+            new NonEmptyRule("Member schedule").forField(Form::schedule),
+            form -> form.startDate() == null ? Optional.of("Start date is required.") : Optional.empty(),
+            form -> form.endDate() == null ? Optional.of("End date is required.") : Optional.empty(),
+            new DateOrderRule<>(Form::startDate, Form::endDate),
+            new NonEmptyRule("Member status").forField(Form::status)
+    );
+
+    private final CompositeValidator<Form> validator;
+
+    public MemberValidator() {
+        this(List.of());
+    }
+
+    public MemberValidator(List<ValidationRule<Form>> additionalRules) {
+        List<ValidationRule<Form>> rules = new ArrayList<>(DEFAULT_RULES);
+        rules.addAll(additionalRules);
+        validator = new CompositeValidator<>(rules);
+    }
 
     public ValidationResult validate(String email, String memberId, String name, String address,
                                      String phone, String gender, String schedule,
                                      LocalDate startDate, LocalDate endDate, String status) {
-        if (!ValidationUtils.isValidEmail(email)) {
-            return ValidationResult.fail("A valid email address is required.");
-        }
-        if (ValidationUtils.isBlank(memberId)) {
-            return ValidationResult.fail("Member ID is required.");
-        }
-        if (ValidationUtils.isBlank(name)) {
-            return ValidationResult.fail("Member name is required.");
-        }
-        if (ValidationUtils.isBlank(address)) {
-            return ValidationResult.fail("Member address is required.");
-        }
-        if (ValidationUtils.isBlank(phone)) {
-            return ValidationResult.fail("Member phone is required.");
-        }
-        if (ValidationUtils.isBlank(gender)) {
-            return ValidationResult.fail("Member gender is required.");
-        }
-        if (ValidationUtils.isBlank(schedule)) {
-            return ValidationResult.fail("Member schedule is required.");
-        }
-        if (startDate == null) {
-            return ValidationResult.fail("Start date is required.");
-        }
-        if (endDate == null) {
-            return ValidationResult.fail("End date is required.");
-        }
-        if (endDate.isBefore(startDate)) {
-            return ValidationResult.fail("End date must be after start date.");
-        }
-        if (ValidationUtils.isBlank(status)) {
-            return ValidationResult.fail("Member status is required.");
-        }
-        return ValidationResult.ok();
+        return validator.validate(new Form(email, memberId, name, address, phone, gender, schedule,
+                startDate, endDate, status));
     }
 }
