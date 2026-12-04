@@ -46,10 +46,10 @@ class ServiceFactoryTest {
             assertThat(factory).isInstanceOf(H2DAOFactory.class);
 
             assertThat(factory.userRepository().save(new User("Taylor", "test@example.com", "stored"))).isTrue();
-            assertThat(factory.memberRepository().save(new Member(null, null, "M-1", "Jordan",
-                    null, null, null, null, null, null, null, null, null))).isTrue();
-            assertThat(factory.coachRepository().save(new Coach("C-1", "Morgan",
-                    null, null, null, null, null))).isTrue();
+            assertThat(factory.memberRepository().save(Member.builder().memberId("M-1").name("Jordan").build()))
+                    .isTrue();
+            assertThat(factory.coachRepository().save(Coach.builder().coachId("C-1").name("Morgan").build()))
+                    .isTrue();
 
             assertThat(factory.userRepository().findUsernameByEmail("test@example.com")).isEqualTo("Taylor");
             assertThat(factory.memberRepository().findNameByMemberId("M-1")).isEqualTo("Jordan");
