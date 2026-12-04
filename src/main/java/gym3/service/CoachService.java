@@ -1,7 +1,7 @@
 package gym3.service;
 
 import gym3.exception.ValidationException;
-import gym3.model.coachData;
+import gym3.model.domain.Coach;
 import gym3.repository.CoachRepository;
 import gym3.validator.CoachValidator;
 import gym3.validator.ValidationResult;
@@ -25,7 +25,7 @@ public class CoachService {
         this.coachValidator = coachValidator;
     }
 
-    public List<coachData> findAll() {
+    public List<Coach> findAll() {
         return coachRepository.findAll();
     }
 
@@ -35,7 +35,7 @@ public class CoachService {
         if (!validation.isValid()) {
             throw new ValidationException(validation.getErrorMessage());
         }
-        coachData coach = new coachData(coachId, name, address, gender, phone, status,
+        Coach coach = new Coach(coachId, name, address, gender, phone, status,
                 picture != null ? picture : "");
         return coachRepository.save(coach);
     }
@@ -46,7 +46,7 @@ public class CoachService {
         if (!validation.isValid()) {
             throw new ValidationException(validation.getErrorMessage());
         }
-        coachData coach = new coachData(coachId, name, address, gender, phone, status,
+        Coach coach = new Coach(coachId, name, address, gender, phone, status,
                 picture != null ? picture : "");
         return coachRepository.update(coach);
     }

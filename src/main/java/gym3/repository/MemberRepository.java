@@ -2,14 +2,14 @@ package gym3.repository;
 
 import gym3.exception.ValidationException;
 import gym3.model.IncomeSummary;
-import gym3.model.memberData;
+import gym3.model.domain.Member;
 
 import java.util.List;
 import java.util.Optional;
 
 public class MemberRepository {
 
-    private static final RowMapper<memberData> MEMBER_ROW_MAPPER = rs -> new memberData(
+    private static final RowMapper<Member> MEMBER_ROW_MAPPER = rs -> new Member(
             rs.getString("email"),
             rs.getInt("id"),
             rs.getString("memberid"),
@@ -38,12 +38,12 @@ public class MemberRepository {
         this.jdbcHelper = jdbcHelper;
     }
 
-    public List<memberData> findAll() {
+    public List<Member> findAll() {
         String sql = "SELECT id, email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture FROM member";
         return jdbcHelper.queryForList(sql, MEMBER_ROW_MAPPER);
     }
 
-    public Optional<memberData> findByMemberId(String memberId) {
+    public Optional<Member> findByMemberId(String memberId) {
         if (memberId == null || memberId.isBlank()) {
             return Optional.empty();
         }
@@ -51,7 +51,7 @@ public class MemberRepository {
         return jdbcHelper.queryForObject(sql, MEMBER_ROW_MAPPER, memberId);
     }
 
-    public boolean save(memberData member) {
+    public boolean save(Member member) {
         if (member == null) {
             throw new ValidationException("Member data cannot be null");
         }
@@ -59,22 +59,22 @@ public class MemberRepository {
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         return jdbcHelper.executeUpdate(
                 sql,
-                member.getEmail(),
-                member.getMemberid(),
-                member.getName(),
-                member.getAddress(),
-                member.getPhone(),
-                member.getGender(),
-                member.getSchedule(),
-                member.getStartDate(),
-                member.getEndDate(),
-                member.getPrice(),
-                member.getStatus(),
-                member.getPicture() != null ? member.getPicture() : ""
+                member.email(),
+                member.memberId(),
+                member.name(),
+                member.address(),
+                member.phone(),
+                member.gender(),
+                member.schedule(),
+                member.startDate(),
+                member.endDate(),
+                member.price(),
+                member.status(),
+                member.picture() != null ? member.picture() : ""
         ) > 0;
     }
 
-    public boolean update(memberData member) {
+    public boolean update(Member member) {
         if (member == null) {
             throw new ValidationException("Member data cannot be null");
         }
@@ -82,18 +82,18 @@ public class MemberRepository {
                 + "startDate = ?, endDate = ?, price = ?, status = ?, picture = ? WHERE memberid = ?";
         return jdbcHelper.executeUpdate(
                 sql,
-                member.getEmail(),
-                member.getName(),
-                member.getAddress(),
-                member.getPhone(),
-                member.getGender(),
-                member.getSchedule(),
-                member.getStartDate(),
-                member.getEndDate(),
-                member.getPrice(),
-                member.getStatus(),
-                member.getPicture() != null ? member.getPicture() : "",
-                member.getMemberid()
+                member.email(),
+                member.name(),
+                member.address(),
+                member.phone(),
+                member.gender(),
+                member.schedule(),
+                member.startDate(),
+                member.endDate(),
+                member.price(),
+                member.status(),
+                member.picture() != null ? member.picture() : "",
+                member.memberId()
         ) > 0;
     }
 

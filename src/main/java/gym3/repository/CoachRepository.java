@@ -1,14 +1,14 @@
 package gym3.repository;
 
 import gym3.exception.ValidationException;
-import gym3.model.coachData;
+import gym3.model.domain.Coach;
 
 import java.util.List;
 import java.util.Optional;
 
 public class CoachRepository {
 
-    private static final RowMapper<coachData> COACH_ROW_MAPPER = rs -> new coachData(
+    private static final RowMapper<Coach> COACH_ROW_MAPPER = rs -> new Coach(
             rs.getString("coachid"),
             rs.getString("name"),
             rs.getString("address"),
@@ -31,12 +31,12 @@ public class CoachRepository {
         this.jdbcHelper = jdbcHelper;
     }
 
-    public List<coachData> findAll() {
+    public List<Coach> findAll() {
         String sql = "SELECT coachid, name, address, gender, phone, status, picture FROM coach";
         return jdbcHelper.queryForList(sql, COACH_ROW_MAPPER);
     }
 
-    public Optional<coachData> findById(String coachId) {
+    public Optional<Coach> findById(String coachId) {
         if (coachId == null || coachId.isBlank()) {
             return Optional.empty();
         }
@@ -44,37 +44,37 @@ public class CoachRepository {
         return jdbcHelper.queryForObject(sql, COACH_ROW_MAPPER, coachId);
     }
 
-    public boolean save(coachData coach) {
+    public boolean save(Coach coach) {
         if (coach == null) {
             throw new ValidationException("Coach data cannot be null");
         }
         String sql = "INSERT INTO coach (coachid, name, address, gender, phone, status, picture) VALUES (?, ?, ?, ?, ?, ?, ?)";
         return jdbcHelper.executeUpdate(
                 sql,
-                coach.getCoachid(),
-                coach.getName(),
-                coach.getAddress(),
-                coach.getGender(),
-                coach.getPhone(),
-                coach.getStatus(),
-                coach.getPicture() != null ? coach.getPicture() : ""
+                coach.coachId(),
+                coach.name(),
+                coach.address(),
+                coach.gender(),
+                coach.phone(),
+                coach.status(),
+                coach.picture() != null ? coach.picture() : ""
         ) > 0;
     }
 
-    public boolean update(coachData coach) {
+    public boolean update(Coach coach) {
         if (coach == null) {
             throw new ValidationException("Coach data cannot be null");
         }
         String sql = "UPDATE coach SET name = ?, address = ?, gender = ?, phone = ?, status = ?, picture = ? WHERE coachid = ?";
         return jdbcHelper.executeUpdate(
                 sql,
-                coach.getName(),
-                coach.getAddress(),
-                coach.getGender(),
-                coach.getPhone(),
-                coach.getStatus(),
-                coach.getPicture() != null ? coach.getPicture() : "",
-                coach.getCoachid()
+                coach.name(),
+                coach.address(),
+                coach.gender(),
+                coach.phone(),
+                coach.status(),
+                coach.picture() != null ? coach.picture() : "",
+                coach.coachId()
         ) > 0;
     }
 

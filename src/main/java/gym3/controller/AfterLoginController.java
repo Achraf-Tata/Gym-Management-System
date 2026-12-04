@@ -2,9 +2,9 @@ package gym3.controller;
 
 import gym3.model.IncomeSummary;
 import gym3.model.UserProfile;
-import gym3.model.coachData;
 import gym3.model.data;
-import gym3.model.memberData;
+import gym3.model.domain.Coach;
+import gym3.model.domain.Member;
 import gym3.model.payment.DiscountType;
 import gym3.model.payment.PaymentMethod;
 import gym3.model.payment.PaymentRequest;
@@ -20,6 +20,8 @@ import gym3.service.payment.PaymentProcessorFactory;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
 import gym3.util.TableSearchHelper;
+import gym3.viewmodel.CoachRow;
+import gym3.viewmodel.MemberRow;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -35,7 +37,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
@@ -50,6 +51,7 @@ import java.net.URL;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 
 public class AfterLoginController implements Initializable {
@@ -107,43 +109,43 @@ public class AfterLoginController implements Initializable {
     @FXML
     private Button coachesListDownload;
     @FXML
-    private TableView<coachData> coaches_table;
+    private TableView<CoachRow> coaches_table;
     @FXML
-    private TableColumn<coachData, String> coaches_col_coachID;
+    private TableColumn<CoachRow, String> coaches_col_coachID;
     @FXML
-    private TableColumn<coachData, String> coaches_col_name;
+    private TableColumn<CoachRow, String> coaches_col_name;
     @FXML
-    private TableColumn<coachData, String> coaches_col_address;
+    private TableColumn<CoachRow, String> coaches_col_address;
     @FXML
-    private TableColumn<coachData, String> coaches_col_gender;
+    private TableColumn<CoachRow, String> coaches_col_gender;
     @FXML
-    private TableColumn<coachData, String> coaches_col_phone;
+    private TableColumn<CoachRow, String> coaches_col_phone;
     @FXML
-    private TableColumn<coachData, String> coaches_col_status;
+    private TableColumn<CoachRow, String> coaches_col_status;
     @FXML
-    private TableView<memberData> members_table;
+    private TableView<MemberRow> members_table;
     @FXML
-    private TableColumn<memberData, String> member_col_email;
+    private TableColumn<MemberRow, String> member_col_email;
     @FXML
-    private TableColumn<memberData, String> member_col_memberid;
+    private TableColumn<MemberRow, String> member_col_memberid;
     @FXML
-    private TableColumn<memberData, String> member_col_name;
+    private TableColumn<MemberRow, String> member_col_name;
     @FXML
-    private TableColumn<memberData, String> member_col_address;
+    private TableColumn<MemberRow, String> member_col_address;
     @FXML
-    private TableColumn<memberData, String> member_col_phone;
+    private TableColumn<MemberRow, String> member_col_phone;
     @FXML
-    private TableColumn<memberData, String> member_col_gender;
+    private TableColumn<MemberRow, String> member_col_gender;
     @FXML
-    private TableColumn<memberData, String> member_col_schedule;
+    private TableColumn<MemberRow, String> member_col_schedule;
     @FXML
-    private TableColumn<memberData, String> member_col_startDate;
+    private TableColumn<MemberRow, String> member_col_startDate;
     @FXML
-    private TableColumn<memberData, String> member_col_endDate;
+    private TableColumn<MemberRow, String> member_col_endDate;
     @FXML
-    private TableColumn<memberData, String> member_col_price;
+    private TableColumn<MemberRow, String> member_col_price;
     @FXML
-    private TableColumn<memberData, String> member_col_status;
+    private TableColumn<MemberRow, String> member_col_status;
     @FXML
     private Button members_update;
     @FXML
@@ -175,19 +177,19 @@ public class AfterLoginController implements Initializable {
     @FXML
     private Button memberListDownload;
     @FXML
-    private TableView<memberData> payment_table;
+    private TableView<MemberRow> payment_table;
     @FXML
-    private TableColumn<memberData, String> payment_col_email;
+    private TableColumn<MemberRow, String> payment_col_email;
     @FXML
-    private TableColumn<memberData, String> payment_col_memberid;
+    private TableColumn<MemberRow, String> payment_col_memberid;
     @FXML
-    private TableColumn<memberData, String> payment_col_name;
+    private TableColumn<MemberRow, String> payment_col_name;
     @FXML
-    private TableColumn<memberData, String> payment_col_startDate;
+    private TableColumn<MemberRow, String> payment_col_startDate;
     @FXML
-    private TableColumn<memberData, String> payment_col_endDate;
+    private TableColumn<MemberRow, String> payment_col_endDate;
     @FXML
-    private TableColumn<memberData, String> payment_col_status;
+    private TableColumn<MemberRow, String> payment_col_status;
     @FXML
     private Button payFull;
     @FXML
@@ -258,9 +260,9 @@ public class AfterLoginController implements Initializable {
     private final DiscountStrategyFactory discountFactory = new DiscountStrategyFactory();
     private final BillingService billingService = new BillingService();
 
-    private ObservableList<coachData> coachListData;
-    private ObservableList<memberData> memberListData;
-    private ObservableList<memberData> paymentDataList;
+    private ObservableList<CoachRow> coachListData;
+    private ObservableList<MemberRow> memberListData;
+    private ObservableList<MemberRow> paymentDataList;
 
     private double baseTotalPrice;
     private double totalPrice;
@@ -398,18 +400,18 @@ public class AfterLoginController implements Initializable {
         coaches_status.setItems(FXCollections.observableArrayList(coachStatuses));
     }
 
-    public ObservableList<coachData> coachDataList() {
-        return FXCollections.observableArrayList(coachService.findAll());
+    private ObservableList<CoachRow> loadCoachRows() {
+        return FXCollections.observableArrayList(coachService.findAll().stream().map(CoachRow::new).toList());
     }
 
     public void showCoachData() {
-        coachListData = coachDataList();
-        coaches_col_coachID.setCellValueFactory(new PropertyValueFactory<>("coachid"));
-        coaches_col_name.setCellValueFactory(new PropertyValueFactory<>("name"));
-        coaches_col_address.setCellValueFactory(new PropertyValueFactory<>("address"));
-        coaches_col_gender.setCellValueFactory(new PropertyValueFactory<>("gender"));
-        coaches_col_phone.setCellValueFactory(new PropertyValueFactory<>("phone"));
-        coaches_col_status.setCellValueFactory(new PropertyValueFactory<>("status"));
+        coachListData = loadCoachRows();
+        coaches_col_coachID.setCellValueFactory(cell -> cell.getValue().cellValue(Coach::coachId));
+        coaches_col_name.setCellValueFactory(cell -> cell.getValue().cellValue(Coach::name));
+        coaches_col_address.setCellValueFactory(cell -> cell.getValue().cellValue(Coach::address));
+        coaches_col_gender.setCellValueFactory(cell -> cell.getValue().cellValue(Coach::gender));
+        coaches_col_phone.setCellValueFactory(cell -> cell.getValue().cellValue(Coach::phone));
+        coaches_col_status.setCellValueFactory(cell -> cell.getValue().cellValue(Coach::status));
         coaches_table.setItems(coachListData);
     }
 
@@ -496,18 +498,18 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     public void coachesSelect() {
-        coachData cd = coaches_table.getSelectionModel().getSelectedItem();
-        int num = coaches_table.getSelectionModel().getSelectedIndex();
-        if (num < 0 || cd == null) {
+        CoachRow row = coaches_table.getSelectionModel().getSelectedItem();
+        if (row == null) {
             return;
         }
-        coaches_coachID.setText(cd.getCoachid());
-        coaches_name.setText(cd.getName());
-        coaches_address.setText(cd.getAddress());
-        coaches_phone.setText(cd.getPhone());
-        coaches_gender.setValue(cd.getGender());
-        coaches_status.setValue(cd.getStatus());
-        loadPreviewImage(cd.getPicture(), coach_image_view, true);
+        Coach coach = row.coach();
+        coaches_coachID.setText(coach.coachId());
+        coaches_name.setText(coach.name());
+        coaches_address.setText(coach.address());
+        coaches_phone.setText(coach.phone());
+        coaches_gender.setValue(coach.gender());
+        coaches_status.setValue(coach.status());
+        loadPreviewImage(coach.picture(), coach_image_view, true);
     }
 
     @FXML
@@ -532,51 +534,51 @@ public class AfterLoginController implements Initializable {
         members_status.setItems(FXCollections.observableArrayList(memberStatuses));
     }
 
-    private ObservableList<memberData> memberDataList() {
-        return FXCollections.observableArrayList(memberService.findAll());
+    private ObservableList<MemberRow> loadMemberRows() {
+        return FXCollections.observableArrayList(memberService.findAll().stream().map(MemberRow::new).toList());
     }
 
     public void showMemberData() {
-        memberListData = memberDataList();
-        member_col_email.setCellValueFactory(new PropertyValueFactory<>("email"));
-        member_col_memberid.setCellValueFactory(new PropertyValueFactory<>("memberid"));
-        member_col_name.setCellValueFactory(new PropertyValueFactory<>("name"));
-        member_col_address.setCellValueFactory(new PropertyValueFactory<>("address"));
-        member_col_phone.setCellValueFactory(new PropertyValueFactory<>("phone"));
-        member_col_gender.setCellValueFactory(new PropertyValueFactory<>("gender"));
-        member_col_schedule.setCellValueFactory(new PropertyValueFactory<>("schedule"));
-        member_col_startDate.setCellValueFactory(new PropertyValueFactory<>("startDate"));
-        member_col_endDate.setCellValueFactory(new PropertyValueFactory<>("endDate"));
-        member_col_price.setCellValueFactory(new PropertyValueFactory<>("price"));
-        member_col_status.setCellValueFactory(new PropertyValueFactory<>("status"));
+        memberListData = loadMemberRows();
+        member_col_email.setCellValueFactory(cell -> cell.getValue().cellValue(Member::email));
+        member_col_memberid.setCellValueFactory(cell -> cell.getValue().cellValue(Member::memberId));
+        member_col_name.setCellValueFactory(cell -> cell.getValue().cellValue(Member::name));
+        member_col_address.setCellValueFactory(cell -> cell.getValue().cellValue(Member::address));
+        member_col_phone.setCellValueFactory(cell -> cell.getValue().cellValue(Member::phone));
+        member_col_gender.setCellValueFactory(cell -> cell.getValue().cellValue(Member::gender));
+        member_col_schedule.setCellValueFactory(cell -> cell.getValue().cellValue(Member::schedule));
+        member_col_startDate.setCellValueFactory(cell -> cell.getValue().cellValue(Member::startDate));
+        member_col_endDate.setCellValueFactory(cell -> cell.getValue().cellValue(Member::endDate));
+        member_col_price.setCellValueFactory(cell -> cell.getValue().cellValue(Member::price));
+        member_col_status.setCellValueFactory(cell -> cell.getValue().cellValue(Member::status));
         members_table.setItems(memberListData);
     }
 
     @FXML
     public void memberSelect() {
-        memberData md = members_table.getSelectionModel().getSelectedItem();
-        int num = members_table.getSelectionModel().getSelectedIndex();
-        if (num < 0 || md == null) {
+        MemberRow row = members_table.getSelectionModel().getSelectedItem();
+        if (row == null) {
             return;
         }
 
-        members_email.setText(md.getEmail());
-        members_memberid.setText(md.getMemberid());
-        members_name.setText(md.getName());
-        members_address.setText(md.getAddress());
-        members_phone.setText(md.getPhone());
+        Member member = row.member();
+        members_email.setText(member.email());
+        members_memberid.setText(member.memberId());
+        members_name.setText(member.name());
+        members_address.setText(member.address());
+        members_phone.setText(member.phone());
 
-        if (md.getStartDate() != null && !md.getStartDate().isEmpty()) {
-            members_startDate.setValue(LocalDate.parse(md.getStartDate()));
+        if (member.startDate() != null && !member.startDate().isEmpty()) {
+            members_startDate.setValue(LocalDate.parse(member.startDate()));
         }
-        if (md.getEndDate() != null && !md.getEndDate().isEmpty()) {
-            members_endDate.setValue(LocalDate.parse(md.getEndDate()));
+        if (member.endDate() != null && !member.endDate().isEmpty()) {
+            members_endDate.setValue(LocalDate.parse(member.endDate()));
         }
 
-        loadPreviewImage(md.getPicture(), member_image_view, true);
-        members_gender.setValue(md.getGender());
-        members_status.setValue(md.getStatus());
-        members_schedule.setValue(md.getSchedule());
+        loadPreviewImage(member.picture(), member_image_view, true);
+        members_gender.setValue(member.gender());
+        members_status.setValue(member.status());
+        members_schedule.setValue(member.schedule());
     }
 
     @FXML
@@ -683,18 +685,14 @@ public class AfterLoginController implements Initializable {
         }
     }
 
-    public ObservableList<memberData> paymentListData() {
-        return FXCollections.observableArrayList(memberService.findAll());
-    }
-
     public void showPaymentData() {
-        paymentDataList = paymentListData();
-        payment_col_email.setCellValueFactory(new PropertyValueFactory<>("email"));
-        payment_col_memberid.setCellValueFactory(new PropertyValueFactory<>("memberid"));
-        payment_col_name.setCellValueFactory(new PropertyValueFactory<>("name"));
-        payment_col_startDate.setCellValueFactory(new PropertyValueFactory<>("startDate"));
-        payment_col_endDate.setCellValueFactory(new PropertyValueFactory<>("endDate"));
-        payment_col_status.setCellValueFactory(new PropertyValueFactory<>("status"));
+        paymentDataList = loadMemberRows();
+        payment_col_email.setCellValueFactory(cell -> cell.getValue().cellValue(Member::email));
+        payment_col_memberid.setCellValueFactory(cell -> cell.getValue().cellValue(Member::memberId));
+        payment_col_name.setCellValueFactory(cell -> cell.getValue().cellValue(Member::name));
+        payment_col_startDate.setCellValueFactory(cell -> cell.getValue().cellValue(Member::startDate));
+        payment_col_endDate.setCellValueFactory(cell -> cell.getValue().cellValue(Member::endDate));
+        payment_col_status.setCellValueFactory(cell -> cell.getValue().cellValue(Member::status));
         payment_table.setItems(paymentDataList);
     }
 
@@ -833,67 +831,52 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     public void paymentSelect() {
-        memberData md = payment_table.getSelectionModel().getSelectedItem();
-        int num = payment_table.getSelectionModel().getSelectedIndex();
-        if (num < 0 || md == null) {
+        MemberRow row = payment_table.getSelectionModel().getSelectedItem();
+        if (row == null) {
             return;
         }
 
-        loadPreviewImage(md.getPicture(), payment_image_view, false);
-        payment_memberid.setValue(md.getMemberid());
-        payment_name.setValue(md.getName());
-        if (md.getPrice() != null && !md.getPrice().isBlank()) {
+        Member member = row.member();
+        loadPreviewImage(member.picture(), payment_image_view, false);
+        payment_memberid.setValue(member.memberId());
+        payment_name.setValue(member.name());
+        if (member.price() != null && !member.price().isBlank()) {
             try {
-                baseTotalPrice = Double.parseDouble(md.getPrice());
+                baseTotalPrice = Double.parseDouble(member.price());
                 paymentDisplayTotal();
             } catch (NumberFormatException e) {
-                LOGGER.debug("Invalid stored price for member {}: {}", md.getMemberid(), md.getPrice(), e);
+                LOGGER.debug("Invalid stored price for member {}: {}", member.memberId(), member.price(), e);
             }
         }
     }
 
     @FXML
     public void PaymentSearch() {
-        ObservableList<memberData> source = paymentDataList != null ? paymentDataList : memberListData;
-        TableSearchHelper.bindSearch(payment_Search, source, payment_table, (member, key) -> containsAny(
-                key,
-                member.getEmail(),
-                member.getId() != null ? String.valueOf(member.getId()) : null,
-                member.getName(),
-                member.getStartDate(),
-                member.getEndDate(),
-                member.getStatus()
-        ));
+        ObservableList<MemberRow> source = paymentDataList != null ? paymentDataList : memberListData;
+        TableSearchHelper.bindSearch(payment_Search, source, payment_table, (row, key) -> {
+            Member member = row.member();
+            return containsAny(key, member.email(), Objects.toString(member.id(), null), member.name(),
+                    member.startDate(), member.endDate(), member.status());
+        });
     }
 
     @FXML
     public void MemberSearch() {
-        TableSearchHelper.bindSearch(Gym_member_search, memberListData, members_table, (member, key) -> containsAny(
-                key,
-                member.getEmail(),
-                member.getId() != null ? String.valueOf(member.getId()) : null,
-                member.getName(),
-                member.getAddress(),
-                member.getPhone(),
-                member.getGender(),
-                member.getSchedule(),
-                member.getStartDate(),
-                member.getEndDate(),
-                member.getStatus()
-        ));
+        TableSearchHelper.bindSearch(Gym_member_search, memberListData, members_table, (row, key) -> {
+            Member member = row.member();
+            return containsAny(key, member.email(), Objects.toString(member.id(), null), member.name(),
+                    member.address(), member.phone(), member.gender(), member.schedule(), member.startDate(),
+                    member.endDate(), member.status());
+        });
     }
 
     @FXML
     public void CoachSearch() {
-        TableSearchHelper.bindSearch(Gym_Coaches_Search, coachListData, coaches_table, (coach, key) -> containsAny(
-                key,
-                coach.getCoachid(),
-                coach.getName(),
-                coach.getAddress(),
-                coach.getGender(),
-                coach.getPhone(),
-                coach.getStatus()
-        ));
+        TableSearchHelper.bindSearch(Gym_Coaches_Search, coachListData, coaches_table, (row, key) -> {
+            Coach coach = row.coach();
+            return containsAny(key, coach.coachId(), coach.name(), coach.address(), coach.gender(), coach.phone(),
+                    coach.status());
+        });
     }
 
     public void DC() {
