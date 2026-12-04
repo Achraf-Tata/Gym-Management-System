@@ -57,6 +57,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.function.Function;
 
 public class AfterLoginController implements Initializable {
 
@@ -499,11 +500,10 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     public void coachesSelect() {
-        CoachRow row = coaches_table.getSelectionModel().getSelectedItem();
-        if (row == null) {
+        Coach coach = selectedModel(coaches_table, CoachRow::coach);
+        if (coach == null) {
             return;
         }
-        Coach coach = row.coach();
         coaches_coachID.setText(coach.coachId());
         coaches_name.setText(coach.name());
         coaches_address.setText(coach.address());
@@ -559,12 +559,11 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     public void memberSelect() {
-        MemberRow row = members_table.getSelectionModel().getSelectedItem();
-        if (row == null) {
+        Member member = selectedModel(members_table, MemberRow::member);
+        if (member == null) {
             return;
         }
 
-        Member member = row.member();
         members_email.setText(member.email());
         members_memberid.setText(member.memberId());
         members_name.setText(member.name());
@@ -700,8 +699,8 @@ public class AfterLoginController implements Initializable {
     }
 
     public void displayTotal() {
-        String selectedName = payment_name.getSelectionModel().getSelectedItem();
-        String selectedId = payment_memberid.getSelectionModel().getSelectedItem();
+        String selectedName = selectedValue(payment_name);
+        String selectedId = selectedValue(payment_memberid);
 
         if (selectedName != null && selectedId != null) {
             Double price = memberService.findPriceByNameAndMemberId(selectedName, selectedId);
@@ -745,7 +744,7 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     public void payment_name() {
-        String selectedId = payment_memberid.getSelectionModel().getSelectedItem();
+        String selectedId = selectedValue(payment_memberid);
         ObservableList<String> listData = FXCollections.observableArrayList();
 
         if (selectedId != null && !selectedId.isEmpty()) {
@@ -800,15 +799,16 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private void payFull(ActionEvent event) {
-        if (payment_memberid.getSelectionModel().isEmpty()) {
+        var memberSelection = payment_memberid.getSelectionModel();
+        if (memberSelection.isEmpty()) {
             DialogHelper.showError("Please Select member");
             return;
         }
 
         paymentDisplayTotal();
 
-        String memberid = payment_memberid.getSelectionModel().getSelectedItem();
-        String memberName = payment_name.getSelectionModel().getSelectedItem();
+        String memberid = memberSelection.getSelectedItem();
+        String memberName = selectedValue(payment_name);
         PaymentMethod selectedMethod = getSelectedPaymentMethod();
         DiscountStrategy selectedDiscount = getSelectedDiscountStrategy();
 
@@ -834,22 +834,18 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     public void paymentSelect() {
-        MemberRow row = payment_table.getSelectionModel().getSelectedItem();
-        if (row == null) {
+        Member member = selectedModel(payment_table, MemberRow::member);
+        if (member == null) {
             return;
         }
 
-        Member member = row.member();
         loadPreviewImage(member.picture(), payment_image_view, false);
         payment_memberid.setValue(member.memberId());
         payment_name.setValue(member.name());
-        if (member.price() != null && !member.price().isBlank()) {
-            try {
-                baseTotalPrice = Double.parseDouble(member.price());
-                paymentDisplayTotal();
-            } catch (NumberFormatException e) {
-                LOGGER.debug("Invalid stored price for member {}: {}", member.memberId(), member.price(), e);
-            }
+        Double price = member.priceAmount();
+        if (price != null) {
+            baseTotalPrice = price;
+            paymentDisplayTotal();
         }
     }
 
@@ -979,8 +975,17 @@ public class AfterLoginController implements Initializable {
         return discountFactory.getStrategy(DiscountType.NONE);
     }
 
+    private static <Row, Model> Model selectedModel(TableView<Row> table, Function<Row, Model> model) {
+        Row row = table.getSelectionModel().getSelectedItem();
+        return row == null ? null : model.apply(row);
+    }
+
+    private static <T> T selectedValue(ComboBox<T> comboBox) {
+        return comboBox.getSelectionModel().getSelectedItem();
+    }
+
     private String selectedOrEmpty(ComboBox<String> comboBox) {
-        String selected = comboBox.getSelectionModel().getSelectedItem();
+        String selected = selectedValue(comboBox);
         return selected != null ? selected : "";
     }
 
