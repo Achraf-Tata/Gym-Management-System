@@ -215,7 +215,7 @@
                               </Button>
                               <AnchorPane layoutX="423.0" layoutY="14.0" prefHeight="613.0" prefWidth="456.0">
                                  <children>
-                                    <TableView fx:id="coaches_table" layoutY="98.0" onKeyTyped="#CoachSearch" onMouseClicked="#coachesSelect" prefHeight="514.0" prefWidth="456.0">
+                                    <TableView fx:id="coaches_table" layoutY="98.0" onMouseClicked="#coachesSelect" prefHeight="514.0" prefWidth="456.0">
                                       <columns>
                                         <TableColumn fx:id="coaches_col_coachID" prefWidth="75.0" text="Coach ID" />
                                         <TableColumn fx:id="coaches_col_name" prefWidth="75.0" text="Name" />
@@ -252,7 +252,7 @@
                                           <Cursor fx:constant="HAND" />
                                        </cursor>
                                     </TableView>
-                                    <TextField fx:id="Gym_member_search" layoutX="229.0" layoutY="14.0" onKeyTyped="#MemberSearch" prefHeight="31.0" prefWidth="344.0" promptText="Search" />
+                                    <TextField fx:id="Gym_member_search" layoutX="229.0" layoutY="14.0" prefHeight="31.0" prefWidth="344.0" promptText="Search" />
                                  </children>
                               </AnchorPane>
                               <AnchorPane fx:id="left_main2" layoutX="7.0" prefHeight="404.0" prefWidth="902.0" style="-fx-background-color: black;">
@@ -354,7 +354,7 @@
                                           <TableColumn fx:id="payment_col_status" prefWidth="60.0" text="Status" />
                                       </columns>
                                     </TableView>
-                                    <TextField fx:id="payment_Search" layoutX="24.0" layoutY="39.0" onKeyTyped="#PaymentSearch" prefHeight="31.0" prefWidth="251.0" promptText="Search" />
+                                    <TextField fx:id="payment_Search" layoutX="24.0" layoutY="39.0" prefHeight="31.0" prefWidth="251.0" promptText="Search" />
                                  </children>
                               </AnchorPane>
                               <AnchorPane layoutX="524.0" layoutY="-2.0" prefHeight="780.0" prefWidth="407.0" style="-fx-background-color: black;">

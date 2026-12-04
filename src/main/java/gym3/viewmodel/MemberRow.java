@@ -7,7 +7,8 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import java.util.function.Function;
 
 public record MemberRow(Member member) {
-    public ReadOnlyStringProperty cellValue(Function<Member, String> field) {
-        return new ReadOnlyStringWrapper(field.apply(member)).getReadOnlyProperty();
+    public ReadOnlyStringProperty cellValue(Function<Member, ?> field) {
+        Object value = field.apply(member);
+        return new ReadOnlyStringWrapper(value == null ? null : value.toString()).getReadOnlyProperty();
     }
 }

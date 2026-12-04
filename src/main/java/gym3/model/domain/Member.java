@@ -1,19 +1,20 @@
 package gym3.model.domain;
 
+import java.time.LocalDate;
 import java.util.Objects;
 
 public final class Member extends GymAccount {
     private final Integer id;
     private final String address;
     private final String schedule;
-    private final String startDate;
-    private final String endDate;
+    private final LocalDate startDate;
+    private final LocalDate endDate;
     private final String price;
     private final String status;
     private final String picture;
 
     public Member(String email, Integer id, String memberId, String name, String address,
-                  String phone, String gender, String schedule, String startDate, String endDate,
+                  String phone, String gender, String schedule, LocalDate startDate, LocalDate endDate,
                   String price, String status, String picture) {
         super(memberId, name, email, phone, gender);
         this.id = id;
@@ -42,11 +43,11 @@ public final class Member extends GymAccount {
         return schedule;
     }
 
-    public String startDate() {
+    public LocalDate startDate() {
         return startDate;
     }
 
-    public String endDate() {
+    public LocalDate endDate() {
         return endDate;
     }
 

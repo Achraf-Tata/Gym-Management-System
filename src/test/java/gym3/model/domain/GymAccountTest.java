@@ -2,6 +2,7 @@ package gym3.model.domain;
 
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -11,7 +12,7 @@ class GymAccountTest {
     @Test
     void readsIdentityFromEveryAccountTypeThroughTheSameContract() {
         Member member = new Member("member@example.com", 42, "M-42", "Member Name",
-                "North", "0612345678", "Female", "Morning", "2026-01-01", "2026-02-01",
+                "North", "0612345678", "Female", "Morning", LocalDate.of(2026, 1, 1), LocalDate.of(2026, 2, 1),
                 "100.0", "Active", "");
         Coach coach = new Coach("C-5", "Coach Name", "South", "Male", "0623456789",
                 "Active", "");
@@ -26,7 +27,7 @@ class GymAccountTest {
                         tuple("admin@example.com", "Admin Name", "admin@example.com", null, null));
         assertThat(member.id()).isEqualTo(42);
         assertThat(member.memberId()).isEqualTo("M-42");
-        assertThat(member.endDate()).isEqualTo("2026-02-01");
+        assertThat(member.endDate()).isEqualTo(LocalDate.of(2026, 2, 1));
         assertThat(coach.coachId()).isEqualTo("C-5");
     }
 }

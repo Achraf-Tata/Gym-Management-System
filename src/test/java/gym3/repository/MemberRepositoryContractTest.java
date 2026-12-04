@@ -7,6 +7,8 @@ import gym3.model.domain.Member;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -72,6 +74,8 @@ abstract class MemberRepositoryContractTest {
         assertThat(updated.id()).isEqualTo(saved.id());
         assertThat(updated.name()).isEqualTo("Jordan");
         assertThat(updated.status()).isEqualTo("Paid");
+        assertThat(updated.startDate()).isEqualTo(LocalDate.of(2026, 1, 2));
+        assertThat(updated.endDate()).isEqualTo(LocalDate.of(2026, 2, 1));
         assertThat(updated.price()).isEqualTo("20.0");
         assertThat(repository.findPriceByNameAndMemberId("Jordan", "M-1")).isEqualTo(20.0);
         assertThat(repository.findEmailByMemberId("M-1")).isEqualTo("member@example.com");
@@ -79,6 +83,16 @@ abstract class MemberRepositoryContractTest {
         assertThat(repository.deleteByMemberId("M-1")).isTrue();
         assertThat(repository.deleteByMemberId("M-1")).isFalse();
         assertThat(repository.findByMemberId("M-1")).isEmpty();
+    }
+
+    @Test
+    void keepsAbsentDatesOnExistingMemberRecords() {
+        Member undated = new Member(null, null, "M-1", "Taylor", null, null, null, null,
+                null, null, null, null, null);
+        assertThat(repository.save(undated)).isTrue();
+        Member saved = repository.findByMemberId("M-1").orElseThrow();
+        assertThat(saved.startDate()).isNull();
+        assertThat(saved.endDate()).isNull();
     }
 
     @Test
@@ -110,6 +124,6 @@ abstract class MemberRepositoryContractTest {
 
     private static Member member(String id, String name, String status, String startDate, String price) {
         return new Member("member@example.com", null, id, name, "North", null, null, null,
-                startDate, "2026-02-01", price, status, null);
+                LocalDate.parse(startDate), LocalDate.of(2026, 2, 1), price, status, null);
     }
 }

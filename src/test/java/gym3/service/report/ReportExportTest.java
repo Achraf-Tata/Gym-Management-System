@@ -18,6 +18,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipInputStream;
@@ -129,6 +130,6 @@ class ReportExportTest {
 
     private Member member(String id, String name) {
         return new Member("demo@example.com", null, id, name, "North", "0612345678", "Female",
-                "8am - 10am", "2026-12-01", "2026-12-31", "100", "Paid", "");
+                "8am - 10am", LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), "100", "Paid", "");
     }
 }

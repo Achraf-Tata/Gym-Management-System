@@ -29,6 +29,11 @@ public class CoachService {
         return coachRepository.findAll();
     }
 
+    public boolean matchesSearch(Coach coach, String query) {
+        return SearchText.contains(query, coach.coachId(), coach.name(), coach.address(),
+                coach.gender(), coach.phone(), coach.status());
+    }
+
     public boolean addCoach(String coachId, String name, String address, String gender,
                             String phone, String status, String picture) {
         ValidationResult validation = coachValidator.validate(coachId, name, address, gender, phone, status);
