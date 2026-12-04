@@ -3,7 +3,7 @@ package gym3.repository;
 import gym3.exception.DatabaseException;
 import gym3.exception.ValidationException;
 import gym3.model.User;
-import gym3.model.UserProfile;
+import gym3.model.domain.Admin;
 
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.Optional;
@@ -16,7 +16,7 @@ public class UserRepository {
             result.getString("password")
     );
 
-    private static final RowMapper<UserProfile> PROFILE_ROW_MAPPER = result -> new UserProfile(
+    private static final RowMapper<Admin> PROFILE_ROW_MAPPER = result -> new Admin(
             result.getString("username"),
             result.getString("email")
     );
@@ -46,7 +46,7 @@ public class UserRepository {
         return findByEmail(email).map(User::getUsername).orElse(null);
     }
 
-    public Optional<UserProfile> findProfileByEmail(String email) {
+    public Optional<Admin> findProfileByEmail(String email) {
         if (email == null || email.isBlank()) {
             return Optional.empty();
         }

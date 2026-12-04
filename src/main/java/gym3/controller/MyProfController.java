@@ -1,8 +1,9 @@
 package gym3.controller;
 
 import gym3.exception.DatabaseException;
-import gym3.service.UserProfileService;
 import gym3.model.data;
+import gym3.model.domain.GymAccount;
+import gym3.service.UserProfileService;
 import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -53,7 +54,8 @@ public class MyProfController implements Initializable {
         usery.setText(data.useremail);
         try {
             var profile = profiles.findProfile(data.useremail);
-            userx.setText(profile.map(user -> user.username().toUpperCase(Locale.ROOT))
+            userx.setText(profile.map(GymAccount::getDisplayName)
+                    .map(name -> name.toUpperCase(Locale.ROOT))
                     .orElse("Account not found"));
         } catch (DatabaseException e) {
             LOG.error("Could not load the account profile", e);

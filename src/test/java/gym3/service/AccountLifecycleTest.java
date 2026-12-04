@@ -3,8 +3,8 @@ package gym3.service;
 import gym3.config.DatabaseConnectionManager;
 import gym3.model.SignupDTO;
 import gym3.model.User;
-import gym3.model.UserProfile;
 import gym3.model.data;
+import gym3.model.domain.Admin;
 import gym3.repository.UserRepository;
 import org.h2.tools.RunScript;
 import org.junit.jupiter.api.AfterEach;
@@ -72,7 +72,7 @@ class AccountLifecycleTest {
     @Test
     void profileOnlyReturnsPublicFieldsAndDeletionRemovesTheAccount() throws Exception {
         createAccount();
-        assertThat(profiles.findProfile(EMAIL)).contains(new UserProfile("O'Connor", EMAIL));
+        assertThat(profiles.findProfile(EMAIL)).contains(new Admin("O'Connor", EMAIL));
         assertThat(profiles.deleteAccount(EMAIL)).isTrue();
         assertThat(profiles.findProfile(EMAIL)).isEmpty();
         assertThat(profiles.deleteAccount(EMAIL)).isFalse();

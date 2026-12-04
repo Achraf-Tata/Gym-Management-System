@@ -1,7 +1,7 @@
 package gym3.service;
 
 import gym3.exception.ValidationException;
-import gym3.model.UserProfile;
+import gym3.model.domain.Admin;
 import gym3.repository.UserRepository;
 
 import java.util.Optional;
@@ -20,7 +20,7 @@ public final class UserProfileService {
         this.users = users;
     }
 
-    public Optional<UserProfile> findProfile(String email) {
+    public Optional<Admin> findProfile(String email) {
         if (email == null || email.isBlank()) {
             return Optional.empty();
         }
