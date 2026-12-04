@@ -54,6 +54,19 @@ public final class Member extends GymAccount {
         return price;
     }
 
+    /** Returns the stored price as an amount, or null when it is missing or unreadable. */
+    public Double priceAmount() {
+        if (price == null || price.isBlank()) {
+            return null;
+        }
+        try {
+            double amount = Double.parseDouble(price);
+            return Double.isFinite(amount) ? amount : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     public String status() {
         return status;
     }
