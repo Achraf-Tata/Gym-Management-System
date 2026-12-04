@@ -4,6 +4,7 @@ import gym3.exception.ValidationException;
 import gym3.model.SignupDTO;
 import gym3.model.User;
 import gym3.model.data;
+import gym3.repository.JdbcUserRepository;
 import gym3.repository.UserRepository;
 import org.mindrot.jbcrypt.BCrypt;
 import org.slf4j.Logger;
@@ -19,7 +20,7 @@ public class AuthService {
     private final EmailNotificationService emailNotifications;
 
     public AuthService() {
-        this(new UserRepository());
+        this(new JdbcUserRepository());
     }
 
     public AuthService(UserRepository userRepository) {

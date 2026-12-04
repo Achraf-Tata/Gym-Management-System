@@ -2,6 +2,7 @@ package gym3.service;
 
 import gym3.exception.ValidationException;
 import gym3.model.domain.Admin;
+import gym3.repository.JdbcUserRepository;
 import gym3.repository.UserRepository;
 
 import java.util.Optional;
@@ -10,7 +11,7 @@ public final class UserProfileService {
     private final UserRepository users;
 
     public UserProfileService() {
-        this(new UserRepository());
+        this(new JdbcUserRepository());
     }
 
     public UserProfileService(UserRepository users) {

@@ -5,6 +5,7 @@ import gym3.model.IncomeSummary;
 import gym3.model.domain.Member;
 import gym3.model.plan.MembershipPlan;
 import gym3.model.plan.PlanRegistry;
+import gym3.repository.JdbcMemberRepository;
 import gym3.repository.MemberRepository;
 import gym3.validator.MemberValidator;
 import gym3.validator.ValidationResult;
@@ -20,7 +21,7 @@ public class MemberService {
     private final PlanRegistry planRegistry;
 
     public MemberService() {
-        this(new MemberRepository(), new MemberValidator(), new PlanRegistry());
+        this(new JdbcMemberRepository(), new MemberValidator(), new PlanRegistry());
     }
 
     public MemberService(MemberRepository memberRepository, MemberValidator memberValidator,

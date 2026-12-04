@@ -4,6 +4,7 @@ import gym3.exception.ValidationException;
 import gym3.model.payment.DiscountType;
 import gym3.model.payment.PaymentRequest;
 import gym3.model.payment.Receipt;
+import gym3.repository.JdbcMemberRepository;
 import gym3.repository.MemberRepository;
 import gym3.service.discount.DiscountStrategy;
 import gym3.service.discount.DiscountStrategyFactory;
@@ -24,7 +25,7 @@ public class BillingService {
     private final ReportService reportService;
 
     public BillingService() {
-        this(new PaymentProcessorFactory(), new DiscountStrategyFactory(), new MemberRepository(),
+        this(new PaymentProcessorFactory(), new DiscountStrategyFactory(), new JdbcMemberRepository(),
                 new EmailNotificationService(), new ReportService());
     }
 

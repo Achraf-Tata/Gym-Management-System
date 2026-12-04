@@ -6,7 +6,7 @@ import gym3.exception.ValidationException;
 import gym3.model.domain.Coach;
 import gym3.model.domain.Member;
 import gym3.repository.CoachRepository;
-import gym3.repository.MemberRepository;
+import gym3.repository.JdbcMemberRepository;
 import gym3.service.ReportService;
 import net.sf.jasperreports.engine.JasperPrint;
 import org.h2.tools.RunScript;
@@ -41,7 +41,7 @@ class ReportExportTest {
             RunScript.execute(database.getConnection(), schema);
         }
         var coaches = new CoachRepository();
-        var members = new MemberRepository();
+        var members = new JdbcMemberRepository();
         assertThat(coaches.save(new Coach("C01", "Émilie Coach", "North", "Female", "0612345678", "Active", "")))
                 .isTrue();
         assertThat(members.save(member(MEMBER_ID, MEMBER_NAME))).isTrue();

@@ -20,6 +20,11 @@ public class JdbcHelper {
     private static final Logger LOGGER = LoggerFactory.getLogger(JdbcHelper.class);
 
     @FunctionalInterface
+    interface ConnectionProvider {
+        Connection getConnection() throws SQLException;
+    }
+
+    @FunctionalInterface
     public interface StatementConfigurer {
         void configure(PreparedStatement statement) throws SQLException;
     }
@@ -27,6 +32,16 @@ public class JdbcHelper {
     @FunctionalInterface
     private interface ResultSetHandler<R> {
         R handle(ResultSet resultSet) throws SQLException;
+    }
+
+    private final ConnectionProvider connections;
+
+    public JdbcHelper() {
+        this(() -> DatabaseConnectionManager.getInstance().getConnection());
+    }
+
+    JdbcHelper(ConnectionProvider connections) {
+        this.connections = connections;
     }
 
     public <T> List<T> queryForList(String sql, RowMapper<T> mapper, Object... params) {
@@ -65,7 +80,7 @@ public class JdbcHelper {
     public int executeUpdate(String sql, StatementConfigurer configurer) {
         validateSql(sql);
 
-        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();
+        try (Connection connection = connections.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             if (configurer != null) {
                 configurer.configure(statement);
@@ -80,10 +95,19 @@ public class JdbcHelper {
         }
     }
 
+    static boolean isDuplicateKey(DatabaseException failure) {
+        if (!(failure.getCause() instanceof SQLException cause)) {
+            return false;
+        }
+        // H2 reports a dedicated SQL state. MySQL uses the integrity state with error 1062.
+        return "23505".equals(cause.getSQLState())
+                || ("23000".equals(cause.getSQLState()) && cause.getErrorCode() == 1062);
+    }
+
     private <R> R executeQuery(String sql, StatementConfigurer configurer, ResultSetHandler<R> handler) {
         validateSql(sql);
 
-        try (Connection connection = DatabaseConnectionManager.getInstance().getConnection();
+        try (Connection connection = connections.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             if (configurer != null) {
                 configurer.configure(statement);
