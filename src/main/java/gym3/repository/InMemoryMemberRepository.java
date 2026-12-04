@@ -1,0 +1,160 @@
+package gym3.repository;
+
+import gym3.exception.DatabaseException;
+import gym3.exception.ValidationException;
+import gym3.model.IncomeSummary;
+import gym3.model.domain.Member;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+
+public final class InMemoryMemberRepository implements MemberRepository {
+    private final Map<String, Member> members = new LinkedHashMap<>();
+    private int nextId = 1;
+
+    @Override
+    public synchronized List<Member> findAll() {
+        return new ArrayList<>(members.values());
+    }
+
+    @Override
+    public synchronized Optional<Member> findByMemberId(String memberId) {
+        if (memberId == null || memberId.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(members.get(memberId));
+    }
+
+    @Override
+    public synchronized boolean save(Member member) {
+        requireMember(member);
+        if (members.containsKey(member.memberId())) {
+            throw new DatabaseException("Database constraint violation");
+        }
+        members.put(member.memberId(), storedMember(member, nextId, member.status()));
+        nextId++;
+        return true;
+    }
+
+    @Override
+    public synchronized boolean update(Member member) {
+        requireMember(member);
+        Member stored = members.get(member.memberId());
+        if (stored == null) {
+            return false;
+        }
+        members.put(member.memberId(), storedMember(member, stored.id(), member.status()));
+        return true;
+    }
+
+    @Override
+    public synchronized boolean deleteByMemberId(String memberId) {
+        if (memberId == null || memberId.isBlank()) {
+            return false;
+        }
+        return members.remove(memberId) != null;
+    }
+
+    @Override
+    public synchronized int countPaidMembers() {
+        return (int) members.values().stream()
+                .filter(member -> "Paid".equals(member.status()))
+                .count();
+    }
+
+    @Override
+    public synchronized double sumPaidMemberPrices() {
+        return members.values().stream()
+                .filter(member -> "Paid".equals(member.status()))
+                .mapToDouble(InMemoryMemberRepository::priceOrZero)
+                .sum();
+    }
+
+    @Override
+    public synchronized List<IncomeSummary> findIncomeByStartDate(int limit) {
+        if (limit <= 0) {
+            throw new ValidationException("Limit must be positive");
+        }
+        Map<String, Double> incomeByDate = new TreeMap<>(Comparator.nullsFirst(Comparator.naturalOrder()));
+        for (Member member : members.values()) {
+            if ("Paid".equals(member.status())) {
+                incomeByDate.merge(member.startDate(), priceOrZero(member), Double::sum);
+            }
+        }
+        return incomeByDate.entrySet().stream()
+                .limit(limit)
+                .map(entry -> new IncomeSummary(entry.getKey(), entry.getValue()))
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    @Override
+    public synchronized List<String> findMemberIdsByStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return List.of();
+        }
+        return members.values().stream()
+                .filter(member -> status.equals(member.status()))
+                .map(Member::memberId)
+                .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    @Override
+    public String findNameByMemberId(String memberId) {
+        return findByMemberId(memberId).map(Member::name).orElse(null);
+    }
+
+    @Override
+    public Double findPriceByNameAndMemberId(String name, String memberId) {
+        return findByMemberId(memberId).filter(member -> member.name().equals(name))
+                .map(InMemoryMemberRepository::priceOrZero).orElse(null);
+    }
+
+    @Override
+    public synchronized boolean updateStatus(String memberId, String status) {
+        if (memberId == null || memberId.isBlank() || status == null || status.isBlank()) {
+            throw new ValidationException("Member ID and status cannot be null or blank");
+        }
+        Member member = members.get(memberId);
+        if (member == null) {
+            return false;
+        }
+        members.put(memberId, storedMember(member, member.id(), status));
+        return true;
+    }
+
+    @Override
+    public String findEmailByMemberId(String memberId) {
+        return findByMemberId(memberId).map(Member::email).orElse(null);
+    }
+
+    private static void requireMember(Member member) {
+        if (member == null) {
+            throw new ValidationException("Member data cannot be null");
+        }
+    }
+
+    private static Member storedMember(Member member, int id, String status) {
+        try {
+            String price = member.price() == null ? null : Double.toString(Double.parseDouble(member.price()));
+            String startDate = member.startDate() == null ? null : LocalDate.parse(member.startDate()).toString();
+            String endDate = member.endDate() == null ? null : LocalDate.parse(member.endDate()).toString();
+            return new Member(member.email(), id, member.memberId(), member.name(), member.address(),
+                    member.phone(), member.gender(), member.schedule(), startDate, endDate, price, status,
+                    member.picture() == null ? "" : member.picture());
+        } catch (NumberFormatException | DateTimeParseException e) {
+            throw new DatabaseException("Failed to execute database update", e);
+        }
+    }
+
+    private static double priceOrZero(Member member) {
+        return member.price() == null ? 0.0 : Double.parseDouble(member.price());
+    }
+}
