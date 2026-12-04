@@ -1,21 +1,22 @@
 package gym3.service.report;
 
 import gym3.exception.ValidationException;
-import gym3.service.JasperReportExporter;
+
+import java.util.Map;
 
 public class CoachListReport implements Report {
 
-    private final JasperReportExporter exporter;
+    private final JasperReportLoader loader;
 
-    public CoachListReport(JasperReportExporter exporter) {
-        if (exporter == null) {
-            throw new ValidationException("JasperReportExporter cannot be null");
+    public CoachListReport(JasperReportLoader loader) {
+        if (loader == null) {
+            throw new ValidationException("JasperReportLoader cannot be null");
         }
-        this.exporter = exporter;
+        this.loader = loader;
     }
 
     @Override
-    public void generate(String parameter) {
-        exporter.exportAndShow("/gym3/reports/coachList.jrxml", "SELECT * FROM coach");
+    public ReportData load(String parameter) {
+        return loader.load("/gym3/reports/coachList.jrxml", Map.of());
     }
 }
