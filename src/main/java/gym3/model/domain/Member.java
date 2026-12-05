@@ -13,6 +13,7 @@ public final class Member extends GymAccount {
     private final LocalDate endDate;
     private final String price;
     private final String status;
+    private final MembershipState membershipState;
     private final String picture;
 
     private Member(Builder builder) {
@@ -25,6 +26,7 @@ public final class Member extends GymAccount {
         this.endDate = builder.endDate;
         this.price = builder.price;
         this.status = builder.status;
+        this.membershipState = MembershipLifecycle.fromStatus(status);
         this.picture = builder.picture;
     }
 
@@ -75,6 +77,10 @@ public final class Member extends GymAccount {
 
     public String status() {
         return status;
+    }
+
+    public MembershipState membershipStateOn(LocalDate date) {
+        return membershipState.onDate(this, Objects.requireNonNull(date, "date"));
     }
 
     public String picture() {
