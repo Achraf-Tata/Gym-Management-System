@@ -5,3 +5,5 @@ Docs/
 Material/
 *.iml
 *.log
+.env
+.env.*
