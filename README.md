@@ -1,73 +1,55 @@
-## Gym-Management-System
+# Gym Management System
 
-## Features :
-### 1. Automated Email Notifications: 
-Our system allows for automated email notifications to be sent to new sign-ups, informing them of their successful registration.
+Manage gym members, coaches, memberships, and payments from a JavaFX desktop app. A Spring Boot REST API provides access to the same data and business rules.
 
+## Features
 
-### 2. Generate Invoice: 
-Streamline your billing process with the Gym Management System's easy-to-use invoice generation feature, allowing for quick and efficient creation of downloadable or printable invoices.
-
-### 3. Printable Coach and Member Lists: 
-The Gym Management System allows users to download or print out coach and member lists.
-
-
-### 4. Payment Notifications:
-Our system sends an email notification to members after successful payment, and automatically generates a payment receipt for their convenience.
+- Create accounts, sign in, and manage passwords.
+- Add, edit, and search member and coach records.
+- Manage membership dates, plans, and add-ons.
+- Record payments, apply discounts, and generate receipts.
+- View dashboard totals and export reports as PDF, CSV, Excel, or HTML.
 
 
-### 5. Forgot Password Email:
-Our system includes an option for users who have forgotten their password to receive an email with an OTP code to reset their password.
+## Requirements
 
+| To run | You need |
+| --- | --- |
+| Either setup | Git |
+| Desktop app | JDK 17, MySQL 8, and the `mysql` command-line client |
+| API with Docker | Docker Desktop with Docker Compose |
 
-### 6. Password Change Option: 
-Users can change their password at any time after logging in.
+The repository includes the Maven Wrapper. The commands below use Windows PowerShell.
 
+## How to run
 
-### 7. CRUD Operations: 
-Users can perform Create, Read, Update, and Delete operations on any coach or member information, making it easy to manage the gym's data.
+### Clone the repository
 
-## Screenshot's: 
-![Login Page](https://user-images.githubusercontent.com/110332302/235241118-8722485e-f7de-4288-b182-0e51b246cdee.png)
-![Signup Page](https://user-images.githubusercontent.com/110332302/235241184-cf8a0da2-8118-48d9-abe3-61edb1638f3b.png)
-![forget Password](https://user-images.githubusercontent.com/110332302/235241222-726ef6fa-150a-4706-a561-d516df9bde11.png)
+```powershell
+git clone https://github.com/Achraf-Tata/Gym-Management-System.git
+cd Gym-Management-System
+```
 
+### Desktop app
 
+Start MySQL on port `3306` and make sure `mysql` is on your PATH. Set `JAVA_HOME` to your JDK 17 folder, for example `$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'`. Run this command from the repository folder.
 
-![Coaches Info](https://user-images.githubusercontent.com/110332302/235239064-a3614eee-55a7-4fbc-a423-cc3290c89115.png)
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-desktop.ps1
+```
 
-![CoachesListDownload](https://user-images.githubusercontent.com/110332302/235239085-3d8f7fc3-8765-4792-8706-f283c5ac2ca9.png)
+Enter your MySQL `root` password when prompted. The script creates the database and any missing tables, then opens the app. Choose **Sign Up** to create a gym account, then sign in with that account.
 
-![Member Info](https://user-images.githubusercontent.com/110332302/235239110-fa8a767d-cd02-4615-801b-3e98d9a68d30.png)
+### API with Docker
 
+Open Docker Desktop. The first time, run `Copy-Item .env.example .env` and set different local passwords for `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` in `.env`. Keep that file private.
 
-![MemberListDownload](https://user-images.githubusercontent.com/110332302/235239140-659a6cfe-0a9d-40b4-95bc-08ee6547ae24.png)
+```powershell
+docker compose up --build --wait
+```
 
-![payment](https://user-images.githubusercontent.com/110332302/235239238-48fc36d6-925a-433e-9018-9b7855a5189d.png)
+The [dashboard API](http://localhost:8080/api/dashboard/summary) should return JSON. Compose initializes MySQL on the first start. Run `docker compose down` to stop the stack and keep its data.
 
-![invoice 2](https://user-images.githubusercontent.com/110332302/235242548-4ba4abe7-9182-4c42-80b8-6112ef88ab82.png)
-![Settings](https://user-images.githubusercontent.com/110332302/235239278-e081a0c7-8de3-436f-aacd-18e7d390c92c.png)
+### Tests
 
-
-![tables](https://user-images.githubusercontent.com/110332302/235239439-048556a7-fc46-4497-8502-af5dfe4cdc21.png)
-
-
-
-
-![user](https://user-images.githubusercontent.com/110332302/235239456-2b213c74-b364-4355-9308-f591f141a72b.png)
-
-![coach table](https://user-images.githubusercontent.com/110332302/235239473-d56296ab-1295-4f14-8d47-3fc95cbdb7cc.png)
-
-![member table](https://user-images.githubusercontent.com/110332302/235239592-4d082c1c-476f-4ded-a2be-16f7b8f3b3b2.png)
-
-
-
-
-
-
-
-
-
-
-
-
+Run `.\mvnw.cmd clean test` with Java 17. Database tests use H2. [GitHub Actions](https://github.com/Achraf-Tata/Gym-Management-System/actions) runs the tests and builds the Docker image.
