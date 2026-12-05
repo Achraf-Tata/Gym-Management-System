@@ -3,6 +3,9 @@ package gym3.service;
 import gym3.config.ServiceFactory;
 import gym3.exception.ValidationException;
 import gym3.repository.UserRepository;
+import gym3.service.notification.NotificationChannel;
+import gym3.service.notification.NotificationFactory;
+import gym3.service.notification.NotificationSender;
 
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -19,7 +22,7 @@ public final class PasswordResetService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UserRepository users;
-    private final EmailNotificationService emailNotifications;
+    private final NotificationSender notificationSender;
     private final AuthService authService;
     private final Clock clock;
 
@@ -30,16 +33,23 @@ public final class PasswordResetService {
     private boolean verified;
 
     public PasswordResetService() {
-        this(ServiceFactory.repositories().userRepository(), new EmailNotificationService(), Clock.systemUTC());
+        this(ServiceFactory.repositories().userRepository(),
+                new NotificationFactory().create(NotificationChannel.EMAIL),
+                Clock.systemUTC());
     }
 
-    PasswordResetService(UserRepository users, EmailNotificationService emailNotifications, Clock clock) {
-        if (users == null || emailNotifications == null || clock == null) {
+    PasswordResetService(UserRepository users, NotificationSender notificationSender, Clock clock) {
+        this(users, notificationSender, new AuthService(users, notificationSender), clock);
+    }
+
+    public PasswordResetService(UserRepository users, NotificationSender notificationSender,
+                                AuthService authService, Clock clock) {
+        if (users == null || notificationSender == null || authService == null || clock == null) {
             throw new ValidationException("PasswordResetService dependencies cannot be null");
         }
         this.users = users;
-        this.emailNotifications = emailNotifications;
-        this.authService = new AuthService(users, emailNotifications);
+        this.notificationSender = notificationSender;
+        this.authService = authService;
         this.clock = clock;
     }
 
@@ -54,7 +64,7 @@ public final class PasswordResetService {
         }
         String recipient = profile.get().email();
         String otp = Integer.toString(100000 + RANDOM.nextInt(900000));
-        if (!emailNotifications.sendOtp(recipient, otp)) {
+        if (!notificationSender.sendOtp(recipient, otp)) {
             return DeliveryResult.EMAIL_UNAVAILABLE;
         }
         email = recipient;

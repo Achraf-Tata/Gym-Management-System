@@ -5,6 +5,8 @@ import gym3.model.SignupDTO;
 import gym3.model.User;
 import gym3.model.data;
 import gym3.repository.UserRepository;
+import gym3.service.notification.NotificationSender;
+import gym3.service.security.PasswordEncoder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -107,5 +109,26 @@ class AuthServiceTest {
         assertThatThrownBy(() -> new AuthService(null, emailNotifications)).isInstanceOf(ValidationException.class);
         assertThatThrownBy(() -> new AuthService(userRepository, null)).isInstanceOf(ValidationException.class);
         assertThatThrownBy(() -> authService.register((SignupDTO) null)).isInstanceOf(ValidationException.class);
+    }
+
+    @Test
+    void usesInjectedNotificationSenderAndPasswordEncoderAbstractions() {
+        NotificationSender sender = org.mockito.Mockito.mock(NotificationSender.class);
+        PasswordEncoder encoder = org.mockito.Mockito.mock(PasswordEncoder.class);
+        AuthService customAuth = new AuthService(userRepository, sender, encoder);
+
+        when(encoder.encode("RawSecret")).thenReturn("ENCODED(RawSecret)");
+        when(userRepository.save(any(User.class))).thenReturn(true);
+        when(userRepository.findByEmail("zayd@gym.com"))
+                .thenReturn(Optional.of(new User("Zayd", "zayd@gym.com", "ENCODED(RawSecret)")));
+        when(encoder.matches("RawSecret", "ENCODED(RawSecret)")).thenReturn(true);
+
+        assertThat(customAuth.register(new SignupDTO("Zayd", "zayd@gym.com", "RawSecret"))).isTrue();
+        verify(encoder).encode("RawSecret");
+        verify(sender).sendWelcome("zayd@gym.com", "Zayd");
+
+        assertThat(customAuth.authenticate("zayd@gym.com", "RawSecret")).isTrue();
+        verify(encoder).matches("RawSecret", "ENCODED(RawSecret)");
+        assertThatThrownBy(() -> new AuthService(userRepository, sender, null)).isInstanceOf(ValidationException.class);
     }
 }

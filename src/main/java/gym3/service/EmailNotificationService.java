@@ -108,12 +108,14 @@ public class EmailNotificationService implements NotificationSender {
         }
     }
 
+    @Override
     public boolean sendOtp(String recipientEmail, String otpCode) {
         String subject = "Welcome";
         String body = "your varification code is " + otpCode;
         return sendEmail(recipientEmail, subject, body);
     }
 
+    @Override
     public boolean sendWelcome(String recipientEmail, String accountName) {
         String subject = "Welcome to Arnob's Project - TestBot2";
         String body = "Dear " + accountName + ",\n\n"
@@ -131,12 +133,14 @@ public class EmailNotificationService implements NotificationSender {
         return sendEmail(recipientEmail, subject, body);
     }
 
+    @Override
     public boolean sendPaymentConfirmation(String recipientEmail, String memberName) {
         String subject = "Payment received";
         String body = "Dear " + memberName + ",\n\nYour payment has been received. Thank you for your membership.\n\nRegards,\nThe Fitness Club";
         return sendEmail(recipientEmail, subject, body);
     }
 
+    @Override
     public boolean sendPasswordUpdated(String recipientEmail, String username) {
         String subject = "Password Successfully Updated";
         String body = "Dear " + username + ",\n\n"
