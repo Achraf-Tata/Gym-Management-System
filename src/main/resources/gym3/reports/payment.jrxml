@@ -202,8 +202,8 @@ WHERE memberid = $P{memberId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{memberid}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="198" y="0" width="47" height="20" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="198" y="0" width="80" height="20" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
 				</reportElement>
 				<textElement textAlignment="Center">
@@ -211,8 +211,8 @@ WHERE memberid = $P{memberId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="245" y="0" width="100" height="20" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="278" y="0" width="67" height="20" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
 				</reportElement>
 				<textElement textAlignment="Center">
@@ -312,14 +312,14 @@ WHERE memberid = $P{memberId}]]>
 				<textElement>
 					<font fontName="Calibri" size="14"/>
 				</textElement>
-				<text><![CDATA[Location : Dhaka, Bangladesh]]></text>
+				<text><![CDATA[The Fitness Club]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="0" y="90" width="221" height="20" uuid="a8a830a8-6230-4daa-86c2-ed2993a96713"/>
 				<textElement>
 					<font fontName="Calibri" size="14"/>
 				</textElement>
-				<text><![CDATA[Contact : javabot1@gmail.com]]></text>
+				<text><![CDATA[Contact : support@fitnessclub.local]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="684" y="71" width="100" height="20" uuid="f5aa1fcd-9851-42af-a037-d558c4f59857"/>
@@ -331,7 +331,7 @@ WHERE memberid = $P{memberId}]]>
 			<staticText>
 				<reportElement x="684" y="50" width="100" height="20" uuid="166854d1-724e-4a1f-8d11-d1a435a6039a"/>
 				<textElement textAlignment="Center"/>
-				<text><![CDATA[javabot1]]></text>
+				<text><![CDATA[Gym Admin]]></text>
 			</staticText>
 		</band>
 	</pageFooter>

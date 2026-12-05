@@ -92,12 +92,11 @@ public class PaymentController implements Initializable {
         initializeSelectors();
         TableSearchHelper.bindSearch(payment_Search, paymentDataList, payment_table,
                 (row, query) -> memberService.matchesPaymentSearch(row.member(), query));
-        refresh();
     }
 
     public void refresh() {
         paymentDataList.setAll(memberService.findAll().stream().map(MemberRow::new).toList());
-        payment_memberid.setItems(FXCollections.observableArrayList(memberService.findDueMemberIds()));
+        updateDueMemberIds();
         payment_name();
     }
 
@@ -122,19 +121,38 @@ public class PaymentController implements Initializable {
 
     @FXML
     public void payment_memberid() {
-        payment_memberid.setItems(FXCollections.observableArrayList(memberService.findDueMemberIds()));
+        updateDueMemberIds();
         payment_name();
+    }
+
+    private void updateDueMemberIds() {
+        List<String> dueIds = paymentDataList.stream()
+                .map(MemberRow::member)
+                .filter(member -> "Due".equalsIgnoreCase(member.status()))
+                .map(Member::memberId)
+                .toList();
+        payment_memberid.setItems(FXCollections.observableArrayList(dueIds));
     }
 
     @FXML
     public void payment_name() {
         String selectedId = ControllerUiSupport.selectedValue(payment_memberid);
         ObservableList<String> names = FXCollections.observableArrayList();
+        baseTotalPrice = 0.0;
         if (selectedId != null && !selectedId.isEmpty()) {
-            String memberName = memberService.findNameByMemberId(selectedId);
-            if (memberName != null) {
-                names.add(memberName);
-            }
+            paymentDataList.stream()
+                    .map(MemberRow::member)
+                    .filter(member -> selectedId.equals(member.memberId()))
+                    .findFirst()
+                    .ifPresent(member -> {
+                        if (member.name() != null) {
+                            names.add(member.name());
+                        }
+                        Double price = member.priceAmount();
+                        if (price != null) {
+                            baseTotalPrice = price;
+                        }
+                    });
         }
         payment_name.setItems(names);
         if (!names.isEmpty()) {
@@ -208,14 +226,6 @@ public class PaymentController implements Initializable {
     }
 
     private void updateTotals() {
-        String selectedName = ControllerUiSupport.selectedValue(payment_name);
-        String selectedId = ControllerUiSupport.selectedValue(payment_memberid);
-        if (selectedName != null && selectedId != null) {
-            Double price = memberService.findPriceByNameAndMemberId(selectedName, selectedId);
-            if (price != null) {
-                baseTotalPrice = price;
-            }
-        }
         totalPrice = billingService.calculateTotal(baseTotalPrice, selectedDiscount());
         payment_total.setText(String.format(Locale.US, "$%.2f", totalPrice));
         recalculateChange();

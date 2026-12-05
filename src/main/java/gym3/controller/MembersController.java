@@ -77,6 +77,14 @@ public class MembersController implements Initializable {
     private TableColumn<MemberRow, String> member_col_lifecycle;
     @FXML
     private Button revertMemberButton;
+    @FXML
+    private CheckBox addon_trainer;
+    @FXML
+    private CheckBox addon_locker;
+    @FXML
+    private CheckBox addon_nutrition;
+    @FXML
+    private CheckBox addon_bundle;
 
     private final MemberService memberService;
     private final ReportService reportService;
@@ -114,17 +122,17 @@ public class MembersController implements Initializable {
                 member -> member.membershipStateOn(LocalDate.now()).label()));
         ControllerUiSupport.applyStatusPillFactory(member_col_status);
 
-        TableSearchHelper.bindSearch(Gym_member_search, memberListData, members_table,
-                (row, query) -> memberService.matchesMemberSearch(row.member(), query));
-        refresh();
-    }
-
-    public void refresh() {
         members_gender.setItems(FXCollections.observableArrayList(ControllerUiSupport.GENDERS));
         members_schedule.setItems(FXCollections.observableArrayList(
                 Arrays.stream(Schedule.values()).map(Schedule::toDbValue).toList()));
         members_status.setItems(FXCollections.observableArrayList(
                 Arrays.stream(MemberStatus.values()).map(MemberStatus::toDbValue).toList()));
+
+        TableSearchHelper.bindSearch(Gym_member_search, memberListData, members_table,
+                (row, query) -> memberService.matchesMemberSearch(row.member(), query));
+    }
+
+    public void refresh() {
         memberListData.setAll(memberService.findAll().stream().map(MemberRow::new).toList());
     }
 
@@ -183,7 +191,8 @@ public class MembersController implements Initializable {
                     members_startDate.getValue(),
                     members_endDate.getValue(),
                     ControllerUiSupport.selectedOrEmpty(members_status),
-                    selectedPhotoPath
+                    selectedPhotoPath,
+                    selectedAddOns()
             );
             commandExecutor.accept(command);
             DialogHelper.showInfo("Successfully Added");
@@ -215,7 +224,8 @@ public class MembersController implements Initializable {
                     members_startDate.getValue(),
                     members_endDate.getValue(),
                     ControllerUiSupport.selectedOrEmpty(members_status),
-                    selectedPhotoPath
+                    selectedPhotoPath,
+                    selectedAddOns()
             );
             commandExecutor.accept(command);
             DialogHelper.showInfo("Successfully updated");
@@ -267,6 +277,31 @@ public class MembersController implements Initializable {
         members_schedule.getSelectionModel().clearSelection();
         selectedPhotoPath = "";
         member_image_view.setImage(null);
+        clearAddOns();
+    }
+
+    private MemberService.MembershipAddOns selectedAddOns() {
+        return new MemberService.MembershipAddOns(
+                addon_trainer != null && addon_trainer.isSelected(),
+                addon_locker != null && addon_locker.isSelected(),
+                addon_nutrition != null && addon_nutrition.isSelected(),
+                addon_bundle != null && addon_bundle.isSelected()
+        );
+    }
+
+    private void clearAddOns() {
+        if (addon_trainer != null) {
+            addon_trainer.setSelected(false);
+        }
+        if (addon_locker != null) {
+            addon_locker.setSelected(false);
+        }
+        if (addon_nutrition != null) {
+            addon_nutrition.setSelected(false);
+        }
+        if (addon_bundle != null) {
+            addon_bundle.setSelected(false);
+        }
     }
 
     @FXML

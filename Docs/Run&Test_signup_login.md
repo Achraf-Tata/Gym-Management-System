@@ -8,8 +8,8 @@
 2. Start local MySQL. From the repo root, run `mysql -u root -p` or connect with your MySQL admin account. Run these commands in the MySQL prompt once per local database:
 
    ```sql
-   CREATE DATABASE IF NOT EXISTS testBot2;
-   USE testBot2;
+   CREATE DATABASE IF NOT EXISTS gym_management;
+   USE gym_management;
    SOURCE src/main/resources/db/schema.sql;
    SHOW TABLES;
    ```

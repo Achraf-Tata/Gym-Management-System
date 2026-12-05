@@ -187,8 +187,8 @@ FROM
 				</textElement>
 				<textFieldExpression><![CDATA[$F{memberid}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="164" y="15" width="51" height="20" uuid="a9d90a98-3282-4449-abb4-3935c6a15181">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="164" y="15" width="76" height="20" uuid="a9d90a98-3282-4449-abb4-3935c6a15181">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
 				</reportElement>
 				<textElement textAlignment="Center">
@@ -196,8 +196,8 @@ FROM
 				</textElement>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="215" y="15" width="96" height="20" uuid="6357136c-a081-4621-8a66-3f89cf43aaab">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="240" y="15" width="71" height="20" uuid="6357136c-a081-4621-8a66-3f89cf43aaab">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
 				</reportElement>
 				<textElement textAlignment="Center">
@@ -294,14 +294,14 @@ FROM
 				<textElement>
 					<font fontName="Calibri" size="14"/>
 				</textElement>
-				<text><![CDATA[Address : Dhaka, Bangladesh]]></text>
+				<text><![CDATA[The Fitness Club]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="2" y="103" width="187" height="20" uuid="f02c5c17-5970-4e85-98a0-09671bc12a24"/>
 				<textElement>
 					<font fontName="Calibri" size="14"/>
 				</textElement>
-				<text><![CDATA[Contact : Javabot@gmail.com]]></text>
+				<text><![CDATA[Contact : support@fitnessclub.local]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="683" y="103" width="100" height="20" uuid="6f97d39f-ff4a-4bd9-9c5b-118a1ebf9ef4"/>
@@ -313,7 +313,7 @@ FROM
 			<staticText>
 				<reportElement x="683" y="82" width="100" height="20" uuid="f78f9530-13f3-4de1-aa55-7fc5e1f30c16"/>
 				<textElement textAlignment="Center"/>
-				<text><![CDATA[Javabot1]]></text>
+				<text><![CDATA[Gym Admin]]></text>
 			</staticText>
 		</band>
 	</columnFooter>
