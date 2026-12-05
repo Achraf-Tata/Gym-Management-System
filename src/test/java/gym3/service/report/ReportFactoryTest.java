@@ -32,9 +32,9 @@ class ReportFactoryTest {
         Report memberReport = factory.create(ReportType.MEMBER_LIST);
         Report paymentReport = factory.create(ReportType.PAYMENT_RECEIPT);
 
-        assertThat(coachReport).isInstanceOf(CoachListReport.class);
-        assertThat(memberReport).isInstanceOf(MemberListReport.class);
-        assertThat(paymentReport).isInstanceOf(PaymentReport.class);
+        assertThat(coachReport).isInstanceOf(CoachListReport.class).isInstanceOf(AbstractReport.class);
+        assertThat(memberReport).isInstanceOf(MemberListReport.class).isInstanceOf(AbstractReport.class);
+        assertThat(paymentReport).isInstanceOf(PaymentReport.class).isInstanceOf(AbstractReport.class);
 
         assertThat(coachReport.load(null)).isSameAs(expected);
         assertThat(memberReport.load(null)).isSameAs(expected);

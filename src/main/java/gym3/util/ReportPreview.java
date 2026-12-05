@@ -24,7 +24,7 @@ import java.util.Locale;
 public final class ReportPreview {
     @FunctionalInterface
     public interface SaveAction {
-        void save(String extension, OutputStream out) throws JRException;
+        void save(String extension, OutputStream out);
     }
 
     private ReportPreview() {
@@ -112,7 +112,7 @@ public final class ReportPreview {
                 } finally {
                     Files.deleteIfExists(temporary);
                 }
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
                 throw new JRException("Could not save the report.", e);
             }
         }

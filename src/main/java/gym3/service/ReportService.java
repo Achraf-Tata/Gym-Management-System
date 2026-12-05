@@ -6,7 +6,6 @@ import gym3.service.report.ReportExporterRegistry;
 import gym3.service.report.ReportFactory;
 import gym3.service.report.ReportType;
 import gym3.util.ReportPreview;
-import net.sf.jasperreports.engine.JRException;
 
 import java.io.OutputStream;
 
@@ -50,7 +49,7 @@ public class ReportService {
         return reportFactory.create(type).load(parameter);
     }
 
-    public void export(ReportData data, String extension, OutputStream out) throws JRException {
+    public void export(ReportData data, String extension, OutputStream out) {
         exporters.get(extension).export(data, out);
     }
 
