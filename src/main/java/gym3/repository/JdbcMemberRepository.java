@@ -73,13 +73,26 @@ public final class JdbcMemberRepository implements MemberRepository {
 
     @Override
     public boolean save(Member member) {
+        return insert(member, null);
+    }
+
+    @Override
+    public boolean restore(Member member) {
+        if (member == null || member.id() == null || member.id() <= 0) {
+            throw new ValidationException("A stored member ID is required for restoration.");
+        }
+        return insert(member, member.id());
+    }
+
+    private boolean insert(Member member, Integer id) {
         if (member == null) {
             throw new ValidationException("Member data cannot be null");
         }
-        String sql = "INSERT INTO member (email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO member (id, email, memberid, name, address, phone, gender, schedule, startDate, endDate, price, status, picture) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         return jdbcHelper.executeUpdate(
                 sql,
+                id,
                 member.email(),
                 member.memberId(),
                 member.name(),
