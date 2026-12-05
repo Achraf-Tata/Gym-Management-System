@@ -12,4 +12,6 @@ WORKDIR /app
 COPY --from=build /app/target/*-exec.jar app.jar
 
 EXPOSE 8080
+RUN groupadd --system gym && useradd --system --gid gym --create-home gym
+USER gym
 ENTRYPOINT ["java", "-Xmx256m", "-XX:+UseSerialGC", "-jar", "app.jar"]

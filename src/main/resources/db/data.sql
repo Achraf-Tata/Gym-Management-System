@@ -1,7 +1,3 @@
-INSERT INTO `user` (username, email, password) VALUES 
-('admin', 'admin@gym.com', 'admin123')
-ON DUPLICATE KEY UPDATE username=username;
-
 INSERT INTO coach (coachid, name, address, gender, phone, status, picture) VALUES
 ('CID-1', 'John Doe', '123 Fitness St', 'Male', '1234567890', 'Active', ''),
 ('CID-2', 'Jane Smith', '456 Muscle Ave', 'Female', '0987654321', 'Active', '')
