@@ -24,6 +24,7 @@ import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
 import gym3.util.TableSearchHelper;
 import gym3.viewmodel.CoachRow;
+import gym3.viewmodel.DraftCaretaker;
 import gym3.viewmodel.MemberRow;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -156,6 +157,8 @@ public class AfterLoginController implements Initializable {
     @FXML
     private Button members_clear;
     @FXML
+    private Button revertMemberButton;
+    @FXML
     private Button members_add;
     @FXML
     private TextField members_email;
@@ -262,6 +265,8 @@ public class AfterLoginController implements Initializable {
     private final ObservableList<CoachRow> coachListData = FXCollections.observableArrayList();
     private final ObservableList<MemberRow> memberListData = FXCollections.observableArrayList();
     private final ObservableList<MemberRow> paymentDataList = FXCollections.observableArrayList();
+    private final DraftCaretaker memberDraft = new DraftCaretaker();
+    private String memberPicture = "";
 
     private double baseTotalPrice;
     private double totalPrice;
@@ -556,6 +561,11 @@ public class AfterLoginController implements Initializable {
             return;
         }
 
+        rememberMemberDraft(member);
+        populateMemberForm(member);
+    }
+
+    private void populateMemberForm(Member member) {
         members_email.setText(member.email());
         members_memberid.setText(member.memberId());
         members_name.setText(member.name());
@@ -565,10 +575,26 @@ public class AfterLoginController implements Initializable {
         members_startDate.setValue(member.startDate());
         members_endDate.setValue(member.endDate());
 
-        loadPreviewImage(member.picture(), member_image_view, true);
+        memberPicture = member.picture() == null ? "" : member.picture();
+        member_image_view.setImage(null);
+        loadPreviewImage(memberPicture, member_image_view, false);
         members_gender.setValue(member.gender());
         members_status.setValue(member.status());
         members_schedule.setValue(member.schedule());
+    }
+
+    private void rememberMemberDraft(Member member) {
+        memberDraft.clear();
+        memberDraft.remember(member);
+        revertMemberButton.setDisable(false);
+    }
+
+    @FXML
+    private void revertMemberDraft() {
+        memberDraft.restore().ifPresent(member -> {
+            populateMemberForm(member);
+            rememberMemberDraft(member);
+        });
     }
 
     @FXML
@@ -586,7 +612,7 @@ public class AfterLoginController implements Initializable {
                     members_startDate.getValue(),
                     members_endDate.getValue(),
                     selectedOrEmpty(members_status),
-                    textOrEmpty(file_path)
+                    memberPicture
             );
             DialogHelper.showInfo("Successfully Added");
             showMemberData();
@@ -613,15 +639,19 @@ public class AfterLoginController implements Initializable {
                         members_startDate.getValue(),
                         members_endDate.getValue(),
                         selectedOrEmpty(members_status),
-                        textOrEmpty(file_path)
+                        memberPicture
                 );
                 DialogHelper.showInfo("Successfully updated");
                 showMemberData();
+                memberListData.stream().map(MemberRow::member)
+                        .filter(member -> member.memberId().equals(memberid))
+                        .findFirst().ifPresent(this::rememberMemberDraft);
             } catch (Exception e) {
                 LOGGER.error("Failed to update member {}", memberid, e);
                 DialogHelper.showError(e.getMessage());
             }
         } else {
+            revertMemberDraft();
             DialogHelper.showInfo("Update cancelled");
         }
     }
@@ -651,6 +681,9 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private void members_clear(ActionEvent event) {
+        memberDraft.clear();
+        revertMemberButton.setDisable(true);
+        memberPicture = "";
         members_email.setText("");
         members_memberid.setText("");
         members_name.setText("");
@@ -662,7 +695,6 @@ public class AfterLoginController implements Initializable {
         members_gender.getSelectionModel().clearSelection();
         members_schedule.getSelectionModel().clearSelection();
         member_image_view.setImage(null);
-        file_path.setText("");
     }
 
     @FXML
@@ -881,24 +913,30 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private void InsertImageCoach(ActionEvent event) {
-        chooseImageFor(left_main, coach_image_view);
+        String path = chooseImageFor(left_main, coach_image_view);
+        if (path != null) {
+            file_path.setText(path);
+        }
     }
 
     @FXML
     private void InsertImageMember(ActionEvent event) {
-        chooseImageFor(left_main2, member_image_view);
+        String path = chooseImageFor(left_main2, member_image_view);
+        if (path != null) {
+            memberPicture = path;
+        }
     }
 
-    private void chooseImageFor(AnchorPane ownerPane, ImageView targetImageView) {
+    private String chooseImageFor(AnchorPane ownerPane, ImageView targetImageView) {
         FileChooser fileChooser = new FileChooser();
         Stage stage = (Stage) ownerPane.getScene().getWindow();
         File file = fileChooser.showOpenDialog(stage);
 
-        if (file != null) {
-            String path = file.getAbsolutePath().replace("\\", "\\\\");
-            file_path.setText(path);
-            targetImageView.setImage(new Image(file.toURI().toString()));
+        if (file == null) {
+            return null;
         }
+        targetImageView.setImage(new Image(file.toURI().toString()));
+        return file.getAbsolutePath().replace("\\", "\\\\");
     }
 
     private void loadPreviewImage(String path, ImageView targetView, boolean updatePathLabel) {
