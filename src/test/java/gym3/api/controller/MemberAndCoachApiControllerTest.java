@@ -65,7 +65,7 @@ class MemberAndCoachApiControllerTest {
 
     @Test
     void createMemberReturnsCreated() throws Exception {
-        when(memberService.addMember(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(memberService.addMember(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(true);
 
         MemberRequest request = new MemberRequest(
@@ -82,7 +82,7 @@ class MemberAndCoachApiControllerTest {
 
     @Test
     void createMemberReturnsBadRequestOnValidationFailure() throws Exception {
-        when(memberService.addMember(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(memberService.addMember(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenThrow(new ValidationException("Email is required"));
 
         MemberRequest request = new MemberRequest(
@@ -95,6 +95,22 @@ class MemberAndCoachApiControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Email is required"));
+    }
+
+    @Test
+    void calculatePriceSupportsAddOns() throws Exception {
+        var expectedAddOns = new MemberService.MembershipAddOns(true, true, false, false);
+        when(memberService.calculateMembershipPrice(
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), expectedAddOns))
+                .thenReturn(1900.0);
+
+        mockMvc.perform(get("/api/members/price")
+                        .param("startDate", "2026-12-01")
+                        .param("endDate", "2026-12-31")
+                        .param("personalTrainer", "true")
+                        .param("locker", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.price").value(1900.0));
     }
 
     @Test

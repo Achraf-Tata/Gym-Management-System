@@ -44,8 +44,14 @@ public class MemberApiController {
     @GetMapping("/price")
     public Map<String, Object> calculatePrice(
             @RequestParam("startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam("endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        double price = memberService.calculateMembershipPrice(startDate, endDate);
+            @RequestParam("endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(name = "personalTrainer", defaultValue = "false") boolean personalTrainer,
+            @RequestParam(name = "locker", defaultValue = "false") boolean locker,
+            @RequestParam(name = "nutritionPlan", defaultValue = "false") boolean nutritionPlan,
+            @RequestParam(name = "promoBundle", defaultValue = "false") boolean promoBundle) {
+        MemberService.MembershipAddOns addOns = new MemberService.MembershipAddOns(
+                personalTrainer, locker, nutritionPlan, promoBundle);
+        double price = memberService.calculateMembershipPrice(startDate, endDate, addOns);
         return Map.of("startDate", startDate, "endDate", endDate, "price", price);
     }
 
@@ -62,7 +68,8 @@ public class MemberApiController {
                 request.startDate(),
                 request.endDate(),
                 request.status(),
-                request.picture()
+                request.picture(),
+                request.toAddOns()
         );
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ApiMessage("Member created successfully."));
@@ -82,7 +89,8 @@ public class MemberApiController {
                 request.startDate(),
                 request.endDate(),
                 request.status(),
-                request.picture()
+                request.picture(),
+                request.toAddOns()
         );
         if (!updated) {
             throw new EntityNotFoundException("Member not found: " + memberId);
