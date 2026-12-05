@@ -1,21 +1,14 @@
 package gym3.controller;
 
-import gym3.exception.DatabaseException;
-import gym3.exception.ValidationException;
+import gym3.exception.*;
 import gym3.model.SignupDTO;
 import gym3.service.AuthService;
-import gym3.util.DialogHelper;
-import gym3.util.SceneNavigator;
+import gym3.util.*;
 import gym3.validator.EmailValidator;
 import javafx.event.ActionEvent;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import javafx.fxml.*;
+import javafx.scene.control.*;
+import org.slf4j.*;
 
 import java.net.URL;
 import java.util.ResourceBundle;

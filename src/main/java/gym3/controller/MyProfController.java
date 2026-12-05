@@ -1,23 +1,18 @@
 package gym3.controller;
 
-import gym3.exception.DatabaseException;
-import gym3.exception.ValidationException;
+import gym3.exception.*;
 import gym3.model.data;
 import gym3.model.domain.GymAccount;
 import gym3.service.UserProfileService;
 import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.fxml.*;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import org.slf4j.*;
 
 import java.net.URL;
-import java.util.Locale;
-import java.util.ResourceBundle;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.*;
 
 public class MyProfController implements Initializable {
     private static final Logger LOG = LoggerFactory.getLogger(MyProfController.class);
