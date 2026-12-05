@@ -19,6 +19,9 @@ public interface MemberRepository {
     /** Updates an existing member and returns false when the member is missing. */
     boolean update(Member member);
 
+    /** Restores a deleted row with its original numeric ID. An existing row is never replaced. */
+    boolean restore(Member member);
+
     /** Returns true only when a member was deleted. */
     boolean deleteByMemberId(String memberId);
 
