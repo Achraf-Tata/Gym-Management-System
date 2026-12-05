@@ -55,4 +55,38 @@ class GymAccountContractTest {
             assertThat(copy).isEqualTo(account);
         }
     }
+
+    @Test
+    void segregatesDomainRolesByAccountType() {
+        Member member = Member.builder()
+                .memberId("M-10")
+                .name("Nora")
+                .email("nora@gym.com")
+                .phone("0611223344")
+                .price("450")
+                .status("Paid")
+                .build();
+        Coach coach = Coach.builder()
+                .coachId("C-5")
+                .name("Tariq")
+                .address("Center")
+                .phone("0699887766")
+                .status("Active")
+                .build();
+        Admin admin = new Admin("Manager", "admin@gym.com");
+
+        assertThat(member).isInstanceOf(Notifiable.class).isInstanceOf(Payable.class).isInstanceOf(Exportable.class);
+        assertThat(member).isNotInstanceOf(Authenticatable.class);
+
+        assertThat(coach).isInstanceOf(Notifiable.class).isInstanceOf(Exportable.class);
+        assertThat(coach).isNotInstanceOf(Payable.class).isNotInstanceOf(Authenticatable.class);
+
+        assertThat(admin).isInstanceOf(Authenticatable.class).isInstanceOf(Notifiable.class);
+        assertThat(admin).isNotInstanceOf(Payable.class).isNotInstanceOf(Exportable.class);
+
+        assertThat(((Payable) member).priceAmount()).isEqualTo(450.0);
+        assertThat(((Exportable) member).toExportRow()).containsEntry("Member ID", "M-10").containsEntry("Status", "Paid");
+        assertThat(((Exportable) coach).toExportRow()).containsEntry("Coach ID", "C-5").containsEntry("Name", "Tariq");
+        assertThat(((Authenticatable) admin).email()).isEqualTo("admin@gym.com");
+    }
 }
