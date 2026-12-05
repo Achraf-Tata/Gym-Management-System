@@ -41,7 +41,7 @@ public class EmailNotificationService implements NotificationSender {
 
         this.fromEmail = (envUser != null && !envUser.isBlank())
                 ? envUser
-                : props.getProperty("mail.username", props.getProperty("mail.from", "javatesbot1@gmail.com"));
+                : props.getProperty("mail.username", props.getProperty("mail.from", ""));
 
         this.emailPassword = (envPass != null && !envPass.isBlank())
                 ? envPass

@@ -2,7 +2,7 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_DATABASE: testBot2
+      MYSQL_DATABASE: gym_management
       MYSQL_ROOT_PASSWORD: rootpassword
     ports:
       - "3307:3306"
@@ -19,7 +19,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      GYM_DB_URL: jdbc:mysql://db:3306/testBot2?useSSL=false&allowPublicKeyRetrieval=true
+      GYM_DB_URL: jdbc:mysql://db:3306/gym_management?useSSL=false&allowPublicKeyRetrieval=true
       GYM_DB_USER: root
       GYM_DB_PASSWORD: rootpassword
     depends_on:

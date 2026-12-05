@@ -59,14 +59,14 @@
                               </VBox>
                               <VBox spacing="2.0">
                                  <children>
-                                    <Label styleClass="field-label" text="Original Author" />
-                                    <Label styleClass="profile-value" text="Sadmanul Hoque Arnob" />
+                                    <Label styleClass="field-label" text="Application" />
+                                    <Label styleClass="profile-value" text="Gym Management System" />
                                  </children>
                               </VBox>
                               <VBox spacing="2.0">
                                  <children>
                                     <Label styleClass="field-label" text="Architecture" />
-                                    <Label styleClass="muted-text" text="Layered JavaFX desktop application with Repository, Strategy, Factory, Template Method, and IoC patterns." wrapText="true" />
+                                    <Label styleClass="muted-text" text="Layered JavaFX and Spring Boot application with Repository, Strategy, Factory, Decorator, and Template Method patterns." wrapText="true" />
                                  </children>
                               </VBox>
                            </children>
