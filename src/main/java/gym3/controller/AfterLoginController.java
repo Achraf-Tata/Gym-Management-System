@@ -51,6 +51,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.net.URL;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
@@ -149,6 +150,8 @@ public class AfterLoginController implements Initializable {
     private TableColumn<MemberRow, String> member_col_price;
     @FXML
     private TableColumn<MemberRow, String> member_col_status;
+    @FXML
+    private TableColumn<MemberRow, String> member_col_lifecycle;
     @FXML
     private Button members_update;
     @FXML
@@ -547,6 +550,8 @@ public class AfterLoginController implements Initializable {
         member_col_endDate.setCellValueFactory(cell -> cell.getValue().cellValue(Member::endDate));
         member_col_price.setCellValueFactory(cell -> cell.getValue().cellValue(Member::price));
         member_col_status.setCellValueFactory(cell -> cell.getValue().cellValue(Member::status));
+        member_col_lifecycle.setCellValueFactory(cell -> cell.getValue().cellValue(
+                member -> member.membershipStateOn(LocalDate.now()).label()));
     }
 
     @FXML
