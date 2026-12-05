@@ -3,8 +3,9 @@ package gym3.controller;
 import gym3.exception.ValidationException;
 import gym3.model.domain.*;
 import gym3.service.*;
+import gym3.service.command.Command;
 import gym3.util.*;
-import gym3.viewmodel.MemberRow;
+import gym3.viewmodel.*;
 import javafx.collections.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.*;
@@ -14,7 +15,9 @@ import javafx.scene.layout.AnchorPane;
 import org.slf4j.*;
 
 import java.net.URL;
+import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Consumer;
 
 public class MembersController implements Initializable {
 
@@ -70,10 +73,16 @@ public class MembersController implements Initializable {
     private TableColumn<MemberRow, String> member_col_price;
     @FXML
     private TableColumn<MemberRow, String> member_col_status;
+    @FXML
+    private TableColumn<MemberRow, String> member_col_lifecycle;
+    @FXML
+    private Button revertMemberButton;
 
     private final MemberService memberService;
     private final ReportService reportService;
     private final ObservableList<MemberRow> memberListData = FXCollections.observableArrayList();
+    private final DraftCaretaker memberDraft = new DraftCaretaker();
+    private Consumer<Command> commandExecutor = Command::execute;
     private String selectedPhotoPath = "";
 
     public MembersController(MemberService memberService, ReportService reportService) {
@@ -82,6 +91,10 @@ public class MembersController implements Initializable {
         }
         this.memberService = memberService;
         this.reportService = reportService;
+    }
+
+    public void setCommandExecutor(Consumer<Command> commandExecutor) {
+        this.commandExecutor = commandExecutor != null ? commandExecutor : Command::execute;
     }
 
     @Override
@@ -97,6 +110,8 @@ public class MembersController implements Initializable {
         member_col_endDate.setCellValueFactory(cell -> cell.getValue().cellValue(Member::endDate));
         member_col_price.setCellValueFactory(cell -> cell.getValue().cellValue(Member::price));
         member_col_status.setCellValueFactory(cell -> cell.getValue().cellValue(Member::status));
+        member_col_lifecycle.setCellValueFactory(cell -> cell.getValue().cellValue(
+                member -> member.membershipStateOn(LocalDate.now()).label()));
         ControllerUiSupport.applyStatusPillFactory(member_col_status);
 
         TableSearchHelper.bindSearch(Gym_member_search, memberListData, members_table,
@@ -119,6 +134,11 @@ public class MembersController implements Initializable {
         if (member == null) {
             return;
         }
+        rememberMemberDraft(member);
+        populateMemberForm(member);
+    }
+
+    private void populateMemberForm(Member member) {
         members_email.setText(member.email());
         members_memberid.setText(member.memberId());
         members_name.setText(member.name());
@@ -130,14 +150,29 @@ public class MembersController implements Initializable {
         members_status.setValue(member.status());
         members_schedule.setValue(member.schedule());
         selectedPhotoPath = member.picture() != null ? member.picture() : "";
+        member_image_view.setImage(null);
         ControllerUiSupport.loadPreviewImage(selectedPhotoPath, member_image_view);
+    }
+
+    private void rememberMemberDraft(Member member) {
+        memberDraft.clear();
+        memberDraft.remember(member);
+        revertMemberButton.setDisable(false);
+    }
+
+    @FXML
+    private void revertMemberDraft() {
+        memberDraft.restore().ifPresent(member -> {
+            populateMemberForm(member);
+            rememberMemberDraft(member);
+        });
     }
 
     @FXML
     private void members_add(ActionEvent event) {
         String memberId = members_memberid.getText();
         try {
-            memberService.addMember(
+            Command command = memberService.addMemberCommand(
                     members_email.getText(),
                     memberId,
                     members_name.getText(),
@@ -150,6 +185,7 @@ public class MembersController implements Initializable {
                     ControllerUiSupport.selectedOrEmpty(members_status),
                     selectedPhotoPath
             );
+            commandExecutor.accept(command);
             DialogHelper.showInfo("Successfully Added");
             refresh();
             members_clear(event);
@@ -163,11 +199,12 @@ public class MembersController implements Initializable {
     private void members_update(ActionEvent event) {
         String memberId = members_memberid.getText();
         if (!DialogHelper.confirm("Are you sure you want to update member ID : '" + memberId + "'")) {
+            revertMemberDraft();
             DialogHelper.showInfo("Update cancelled");
             return;
         }
         try {
-            memberService.updateMember(
+            Command command = memberService.updateMemberCommand(
                     members_email.getText(),
                     memberId,
                     members_name.getText(),
@@ -180,8 +217,12 @@ public class MembersController implements Initializable {
                     ControllerUiSupport.selectedOrEmpty(members_status),
                     selectedPhotoPath
             );
+            commandExecutor.accept(command);
             DialogHelper.showInfo("Successfully updated");
             refresh();
+            memberListData.stream().map(MemberRow::member)
+                    .filter(member -> member.memberId().equals(memberId))
+                    .findFirst().ifPresent(this::rememberMemberDraft);
         } catch (Exception e) {
             LOGGER.error("Failed to update member {}", memberId, e);
             DialogHelper.showError(e.getMessage());
@@ -200,7 +241,7 @@ public class MembersController implements Initializable {
             return;
         }
         try {
-            memberService.deleteMember(memberId);
+            commandExecutor.accept(memberService.deleteMemberCommand(memberId));
             DialogHelper.showInfo("Successfully deleted");
             refresh();
             members_clear(event);
@@ -212,6 +253,8 @@ public class MembersController implements Initializable {
 
     @FXML
     private void members_clear(ActionEvent event) {
+        memberDraft.clear();
+        revertMemberButton.setDisable(true);
         members_email.setText("");
         members_memberid.setText("");
         members_name.setText("");

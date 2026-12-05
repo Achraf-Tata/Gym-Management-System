@@ -22,8 +22,8 @@ public class CoachValidator {
         this(List.of());
     }
 
-    public CoachValidator(List<ValidationRule<Form>> additionalRules) {
-        List<ValidationRule<Form>> rules = new ArrayList<>(DEFAULT_RULES);
+    public CoachValidator(List<? extends ValidationComponent<Form>> additionalRules) {
+        List<ValidationComponent<Form>> rules = new ArrayList<>(DEFAULT_RULES);
         rules.addAll(additionalRules);
         validator = new CompositeValidator<>(rules);
     }

@@ -5,7 +5,8 @@ import java.util.Optional;
 
 public enum MemberStatus {
     PAID("Paid"),
-    DUE("Due");
+    DUE("Due"),
+    SUSPENDED("Suspended");
 
     private final String dbValue;
 

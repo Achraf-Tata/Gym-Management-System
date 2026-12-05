@@ -8,6 +8,10 @@ import gym3.model.domain.MemberStatus;
 import gym3.model.plan.MembershipPlan;
 import gym3.model.plan.PlanRegistry;
 import gym3.repository.MemberRepository;
+import gym3.service.command.AddMemberCommand;
+import gym3.service.command.Command;
+import gym3.service.command.DeleteMemberCommand;
+import gym3.service.command.UpdateMemberCommand;
 import gym3.validator.MemberValidator;
 import gym3.validator.ValidationResult;
 
@@ -54,9 +58,11 @@ public class MemberService {
     public boolean addMember(String email, String memberId, String name, String address,
                              String phone, String gender, String schedule, LocalDate startDate,
                              LocalDate endDate, String status, String picture) {
-        Member member = buildValidatedMember(email, memberId, name, address, phone,
-                gender, schedule, startDate, endDate, status, picture);
-        return memberRepository.save(member);
+        var form = new MemberValidator.Form(email, memberId, name, address, phone,
+                gender, schedule, startDate, endDate, status);
+        double price = memberValidator.registrationPrice(form, memberRepository::existsByEmail,
+                () -> calculateMembershipPrice(startDate, endDate));
+        return memberRepository.save(buildMember(form, price, picture));
     }
 
     public boolean updateMember(String email, String memberId, String name, String address,
@@ -74,6 +80,24 @@ public class MemberService {
         return memberRepository.deleteByMemberId(memberId);
     }
 
+    public Command addMemberCommand(String email, String memberId, String name, String address,
+                                    String phone, String gender, String schedule, LocalDate startDate,
+                                    LocalDate endDate, String status, String picture) {
+        return new AddMemberCommand(memberRepository, memberId, () -> addMember(
+                email, memberId, name, address, phone, gender, schedule, startDate, endDate, status, picture));
+    }
+
+    public Command updateMemberCommand(String email, String memberId, String name, String address,
+                                       String phone, String gender, String schedule, LocalDate startDate,
+                                       LocalDate endDate, String status, String picture) {
+        return new UpdateMemberCommand(memberRepository, memberId, () -> updateMember(
+                email, memberId, name, address, phone, gender, schedule, startDate, endDate, status, picture));
+    }
+
+    public Command deleteMemberCommand(String memberId) {
+        return new DeleteMemberCommand(memberRepository, memberId);
+    }
+
     public double calculateMembershipPrice(LocalDate startDate, LocalDate endDate) {
         if (startDate == null || endDate == null) {
             throw new ValidationException("Start and end dates are required.");
@@ -81,7 +105,11 @@ public class MemberService {
         long days = ChronoUnit.DAYS.between(startDate, endDate);
         MembershipPlan plan = planRegistry.selectPlanForDuration(days);
         double dailyRate = plan.getPrice() / plan.getDurationDays();
-        return Math.round(days * dailyRate * 100.0) / 100.0;
+        double cents = days * dailyRate * 100.0;
+        if (!Double.isFinite(cents) || cents >= Long.MAX_VALUE) {
+            throw new ValidationException("Membership price is too large to calculate.");
+        }
+        return Math.round(cents) / 100.0;
     }
 
     public int countPaidMembers() {
@@ -117,20 +145,25 @@ public class MemberService {
         if (!validation.isValid()) {
             throw new ValidationException(validation.getErrorMessage());
         }
-        double calculatedPrice = calculateMembershipPrice(startDate, endDate);
+        var form = new MemberValidator.Form(email, memberId, name, address, phone,
+                gender, schedule, startDate, endDate, status);
+        return buildMember(form, calculateMembershipPrice(startDate, endDate), picture);
+    }
+
+    private Member buildMember(MemberValidator.Form form, double calculatedPrice, String picture) {
         return Member.builder()
-                .memberId(memberId)
-                .name(name)
+                .memberId(form.memberId())
+                .name(form.name())
                 .databaseId(0)
-                .email(email)
-                .address(address)
-                .phone(phone)
-                .gender(gender)
-                .schedule(schedule)
-                .startDate(startDate)
-                .endDate(endDate)
+                .email(form.email())
+                .address(form.address())
+                .phone(form.phone())
+                .gender(form.gender())
+                .schedule(form.schedule())
+                .startDate(form.startDate())
+                .endDate(form.endDate())
                 .price(String.valueOf(calculatedPrice))
-                .status(status)
+                .status(form.status())
                 .picture(picture != null ? picture : "")
                 .build();
     }

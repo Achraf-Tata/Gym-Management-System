@@ -36,6 +36,16 @@ public final class InMemoryMemberRepository implements MemberRepository {
     }
 
     @Override
+    public synchronized boolean existsByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String key = email.trim();
+        return members.values().stream().map(Member::email).filter(Objects::nonNull)
+                .anyMatch(stored -> stored.trim().equalsIgnoreCase(key));
+    }
+
+    @Override
     public synchronized boolean save(Member member) {
         requireMember(member);
         if (members.containsKey(member.memberId())) {
@@ -54,6 +64,21 @@ public final class InMemoryMemberRepository implements MemberRepository {
             return false;
         }
         members.put(member.memberId(), storedMember(member, stored.id(), member.status()));
+        return true;
+    }
+
+    @Override
+    public synchronized boolean restore(Member member) {
+        requireMember(member);
+        if (member.id() == null || member.id() <= 0) {
+            throw new ValidationException("A stored member ID is required for restoration.");
+        }
+        if (members.containsKey(member.memberId())
+                || members.values().stream().anyMatch(existing -> member.id().equals(existing.id()))) {
+            throw new DatabaseException("Database constraint violation");
+        }
+        members.put(member.memberId(), member);
+        nextId = Math.max(nextId, member.id() + 1);
         return true;
     }
 

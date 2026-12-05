@@ -47,17 +47,18 @@
                <children>
                   <TableView fx:id="members_table" minWidth="0.0" onMouseClicked="#memberSelect" prefHeight="250.0" VBox.vgrow="ALWAYS">
                      <columns>
-                        <TableColumn fx:id="member_col_memberid" prefWidth="60.0" text="ID" />
-                        <TableColumn fx:id="member_col_name" prefWidth="104.0" text="Name" />
-                        <TableColumn fx:id="member_col_email" prefWidth="126.0" text="Email" />
-                        <TableColumn fx:id="member_col_phone" prefWidth="90.0" text="Phone" />
-                        <TableColumn fx:id="member_col_gender" prefWidth="68.0" text="Gender" />
-                        <TableColumn fx:id="member_col_address" prefWidth="90.0" text="Address" />
-                        <TableColumn fx:id="member_col_schedule" prefWidth="96.0" text="Schedule" />
-                        <TableColumn fx:id="member_col_startDate" prefWidth="90.0" text="Start" />
-                        <TableColumn fx:id="member_col_endDate" prefWidth="90.0" text="End" />
-                        <TableColumn fx:id="member_col_price" prefWidth="62.0" text="Price" />
-                        <TableColumn fx:id="member_col_status" prefWidth="72.0" text="Status" />
+                        <TableColumn fx:id="member_col_memberid" prefWidth="54.0" text="ID" />
+                        <TableColumn fx:id="member_col_name" prefWidth="96.0" text="Name" />
+                        <TableColumn fx:id="member_col_email" prefWidth="116.0" text="Email" />
+                        <TableColumn fx:id="member_col_phone" prefWidth="84.0" text="Phone" />
+                        <TableColumn fx:id="member_col_gender" prefWidth="62.0" text="Gender" />
+                        <TableColumn fx:id="member_col_address" prefWidth="84.0" text="Address" />
+                        <TableColumn fx:id="member_col_schedule" prefWidth="90.0" text="Schedule" />
+                        <TableColumn fx:id="member_col_startDate" prefWidth="84.0" text="Start" />
+                        <TableColumn fx:id="member_col_endDate" prefWidth="84.0" text="End" />
+                        <TableColumn fx:id="member_col_price" prefWidth="56.0" text="Price" />
+                        <TableColumn fx:id="member_col_status" prefWidth="68.0" text="Status" />
+                        <TableColumn fx:id="member_col_lifecycle" prefWidth="90.0" text="Membership" />
                      </columns>
                   </TableView>
                </children>
@@ -130,6 +131,7 @@
 
                         <HBox alignment="CENTER_RIGHT" spacing="10.0">
                            <children>
+                              <Button fx:id="revertMemberButton" disable="true" mnemonicParsing="false" onAction="#revertMemberDraft" prefHeight="36.0" prefWidth="116.0" styleClass="btn-neutral" text="Revert Edits" />
                               <Button fx:id="members_clear" mnemonicParsing="false" onAction="#members_clear" prefHeight="36.0" prefWidth="104.0" styleClass="btn-neutral" text="Clear" />
                               <Button fx:id="members_delete" mnemonicParsing="false" onAction="#members_delete" prefHeight="36.0" prefWidth="104.0" styleClass="btn-danger" text="Delete" />
                               <Button fx:id="members_update" mnemonicParsing="false" onAction="#members_update" prefHeight="36.0" prefWidth="110.0" styleClass="btn-secondary" text="Update" />

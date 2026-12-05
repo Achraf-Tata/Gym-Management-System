@@ -70,6 +70,12 @@
                </children>
             </VBox>
 
+            <Button fx:id="undoButton" disable="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#undoLastOperation" styleClass="nav-btn" text="Undo Last Change">
+               <graphic>
+                  <FontAwesomeIconView glyphName="UNDO" size="15" />
+               </graphic>
+            </Button>
+
             <Button fx:id="doLogout" maxWidth="Infinity" mnemonicParsing="false" onAction="#doLogout" styleClass="nav-btn-logout" text="Log out">
                <graphic>
                   <FontAwesomeIconView glyphName="SIGN_OUT" size="15" />

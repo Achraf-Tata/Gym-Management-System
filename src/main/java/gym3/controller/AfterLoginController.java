@@ -4,11 +4,13 @@ import gym3.exception.ValidationException;
 import gym3.model.data;
 import gym3.model.domain.GymAccount;
 import gym3.service.UserProfileService;
+import gym3.service.command.*;
 import gym3.util.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import org.slf4j.*;
 
 import java.net.URL;
 import java.time.LocalTime;
@@ -16,8 +18,12 @@ import java.util.*;
 
 public class AfterLoginController implements Initializable {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AfterLoginController.class);
+
     @FXML
     private Button doLogout;
+    @FXML
+    private Button undoButton;
     @FXML
     private Button dashboard;
     @FXML
@@ -57,6 +63,7 @@ public class AfterLoginController implements Initializable {
 
     private final UserProfileService userProfileService;
     private final SceneNavigator sceneNavigator;
+    private final CommandHistory commandHistory = new CommandHistory();
 
     public AfterLoginController(UserProfileService userProfileService, SceneNavigator sceneNavigator) {
         if (userProfileService == null || sceneNavigator == null) {
@@ -68,6 +75,8 @@ public class AfterLoginController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        coachesTabController.setCommandExecutor(this::executeCommand);
+        membersTabController.setCommandExecutor(this::executeCommand);
         updateGreeting();
         displayUserName();
         setActiveNavButton(dashboard);
@@ -123,6 +132,30 @@ public class AfterLoginController implements Initializable {
             if (button == active) {
                 button.getStyleClass().add("nav-btn-active");
             }
+        }
+    }
+
+    private void executeCommand(Command command) {
+        commandHistory.execute(command);
+        undoButton.setDisable(false);
+    }
+
+    @FXML
+    private void undoLastOperation() {
+        if (!commandHistory.canUndo()) {
+            return;
+        }
+        try {
+            commandHistory.undo();
+            undoButton.setDisable(!commandHistory.canUndo());
+            membersTabController.refresh();
+            coachesTabController.refresh();
+            paymentTabController.refresh();
+            dashboardTabController.refresh();
+            DialogHelper.showInfo("Last operation undone.");
+        } catch (Exception e) {
+            LOGGER.error("Could not undo the last operation", e);
+            DialogHelper.showError(e.getMessage());
         }
     }
 

@@ -5,26 +5,31 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 public final class Member extends GymAccount implements Notifiable, Payable, Exportable {
     private final Integer id;
     private final String address;
-    private final String schedule;
+    private final ScheduleFlyweight scheduleSlot;
+    private final String legacySchedule;
     private final LocalDate startDate;
     private final LocalDate endDate;
     private final String price;
     private final String status;
+    private final MembershipState membershipState;
     private final String picture;
 
     private Member(Builder builder) {
         super(builder.memberId, builder.name, builder.email, builder.phone, builder.gender);
         this.id = builder.databaseId;
         this.address = builder.address;
-        this.schedule = builder.schedule;
+        this.scheduleSlot = ScheduleFlyweightFactory.find(builder.schedule).orElse(null);
+        this.legacySchedule = scheduleSlot == null ? builder.schedule : null;
         this.startDate = builder.startDate;
         this.endDate = builder.endDate;
         this.price = builder.price;
         this.status = builder.status;
+        this.membershipState = MembershipLifecycle.fromStatus(status);
         this.picture = builder.picture;
     }
 
@@ -41,7 +46,11 @@ public final class Member extends GymAccount implements Notifiable, Payable, Exp
     }
 
     public String schedule() {
-        return schedule;
+        return scheduleSlot == null ? legacySchedule : scheduleSlot.label();
+    }
+
+    public Optional<ScheduleFlyweight> scheduleSlot() {
+        return Optional.ofNullable(scheduleSlot);
     }
 
     public LocalDate startDate() {
@@ -73,8 +82,20 @@ public final class Member extends GymAccount implements Notifiable, Payable, Exp
         return status;
     }
 
+    public MembershipState membershipStateOn(LocalDate date) {
+        return membershipState.onDate(this, Objects.requireNonNull(date, "date"));
+    }
+
     public String picture() {
         return picture;
+    }
+
+    public MemberSnapshot createSnapshot() {
+        return new MemberSnapshot(this);
+    }
+
+    public static Member restore(MemberSnapshot snapshot) {
+        return snapshot.restore();
     }
 
     @Override
@@ -86,7 +107,7 @@ public final class Member extends GymAccount implements Notifiable, Payable, Exp
         row.put("Phone", Objects.toString(phone(), ""));
         row.put("Gender", Objects.toString(gender(), ""));
         row.put("Address", Objects.toString(address, ""));
-        row.put("Schedule", Objects.toString(schedule, ""));
+        row.put("Schedule", Objects.toString(schedule(), ""));
         row.put("Start Date", Objects.toString(startDate, ""));
         row.put("End Date", Objects.toString(endDate, ""));
         row.put("Price", Objects.toString(price, ""));
@@ -106,7 +127,7 @@ public final class Member extends GymAccount implements Notifiable, Payable, Exp
                 && Objects.equals(address, member.address)
                 && Objects.equals(phone(), member.phone())
                 && Objects.equals(gender(), member.gender())
-                && Objects.equals(schedule, member.schedule)
+                && Objects.equals(schedule(), member.schedule())
                 && Objects.equals(startDate, member.startDate)
                 && Objects.equals(endDate, member.endDate)
                 && Objects.equals(price, member.price)
@@ -117,7 +138,7 @@ public final class Member extends GymAccount implements Notifiable, Payable, Exp
     @Override
     public int hashCode() {
         return Objects.hash(email(), id, memberId(), name(), address, phone(), gender(),
-                schedule, startDate, endDate, price, status, picture);
+                schedule(), startDate, endDate, price, status, picture);
     }
 
     public static Builder builder() {

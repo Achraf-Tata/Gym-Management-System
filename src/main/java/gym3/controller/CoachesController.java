@@ -3,6 +3,7 @@ package gym3.controller;
 import gym3.exception.ValidationException;
 import gym3.model.domain.*;
 import gym3.service.*;
+import gym3.service.command.Command;
 import gym3.util.*;
 import gym3.viewmodel.CoachRow;
 import javafx.collections.*;
@@ -15,6 +16,7 @@ import org.slf4j.*;
 
 import java.net.URL;
 import java.util.*;
+import java.util.function.Consumer;
 
 public class CoachesController implements Initializable {
 
@@ -58,6 +60,7 @@ public class CoachesController implements Initializable {
     private final CoachService coachService;
     private final ReportService reportService;
     private final ObservableList<CoachRow> coachListData = FXCollections.observableArrayList();
+    private Consumer<Command> commandExecutor = Command::execute;
     private String selectedPhotoPath = "";
 
     public CoachesController(CoachService coachService, ReportService reportService) {
@@ -66,6 +69,10 @@ public class CoachesController implements Initializable {
         }
         this.coachService = coachService;
         this.reportService = reportService;
+    }
+
+    public void setCommandExecutor(Consumer<Command> commandExecutor) {
+        this.commandExecutor = commandExecutor != null ? commandExecutor : Command::execute;
     }
 
     @Override
@@ -149,7 +156,7 @@ public class CoachesController implements Initializable {
             return;
         }
         try {
-            coachService.deleteCoach(coachId);
+            commandExecutor.accept(coachService.deleteCoachCommand(coachId));
             DialogHelper.showInfo("Successfully Deleted");
             refresh();
             coaches_clear(event);
