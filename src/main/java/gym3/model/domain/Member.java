@@ -81,6 +81,14 @@ public final class Member extends GymAccount {
         return picture;
     }
 
+    public MemberSnapshot createSnapshot() {
+        return new MemberSnapshot(this);
+    }
+
+    public static Member restore(MemberSnapshot snapshot) {
+        return snapshot.restore();
+    }
+
     @Override
     public boolean equals(Object other) {
         if (!(other instanceof Member member)) {
