@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.AreaChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane styleClass="app-canvas" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gym3.controller.DashboardController">
+   <children>
+      <VBox spacing="18.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <padding>
+            <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+         </padding>
+         <children>
+            <VBox spacing="2.0">
+               <children>
+                  <Label styleClass="page-title" text="Dashboard" />
+                  <Label styleClass="muted-text" text="Overview of active coaches, paid members, and revenue" />
+               </children>
+            </VBox>
+
+            <HBox spacing="16.0">
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                     <padding>
+                        <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+                     </padding>
+                     <children>
+                        <StackPane styleClass="kpi-icon-blue">
+                           <children>
+                              <FontAwesomeIconView fill="#2563eb" glyphName="USERS" size="20" />
+                           </children>
+                        </StackPane>
+                        <VBox spacing="2.0">
+                           <children>
+                              <Label styleClass="kpi-label" text="Active Coaches" />
+                              <Label fx:id="DC" styleClass="kpi-value" text="0" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+
+                  <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                     <padding>
+                        <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+                     </padding>
+                     <children>
+                        <StackPane styleClass="kpi-icon-emerald">
+                           <children>
+                              <FontAwesomeIconView fill="#059669" glyphName="USER" size="20" />
+                           </children>
+                        </StackPane>
+                        <VBox spacing="2.0">
+                           <children>
+                              <Label styleClass="kpi-label" text="Paid Members" />
+                              <Label fx:id="DM" styleClass="kpi-value" text="0" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+
+                  <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                     <padding>
+                        <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+                     </padding>
+                     <children>
+                        <StackPane styleClass="kpi-icon-amber">
+                           <children>
+                              <FontAwesomeIconView fill="#d97706" glyphName="MONEY" size="20" />
+                           </children>
+                        </StackPane>
+                        <VBox spacing="2.0">
+                           <children>
+                              <Label styleClass="kpi-label" text="Total Income" />
+                              <Label fx:id="DT" styleClass="kpi-value" text="\$0.00" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
+
+            <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
+               <padding>
+                  <Insets bottom="14.0" left="18.0" right="18.0" top="16.0" />
+               </padding>
+               <children>
+                  <Label styleClass="section-title" text="Income Overview" />
+                  <AreaChart fx:id="dashboardChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                     <xAxis>
+                        <CategoryAxis label="Start Date" side="BOTTOM" />
+                     </xAxis>
+                     <yAxis>
+                        <NumberAxis label="Revenue ($)" minorTickVisible="false" side="LEFT" />
+                     </yAxis>
+                  </AreaChart>
+               </children>
+            </VBox>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

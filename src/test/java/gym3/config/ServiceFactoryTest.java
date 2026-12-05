@@ -1,33 +1,20 @@
 package gym3.config;
 
-import gym3.controller.AfterLoginController;
-import gym3.controller.ChangePasswordController;
-import gym3.controller.DeleteAccountController;
-import gym3.controller.ForgetPasswordController;
-import gym3.controller.LoginController;
-import gym3.controller.MyProfController;
-import gym3.controller.RecoveryAccountController;
-import gym3.controller.SignupController;
+import gym3.controller.*;
 import gym3.exception.ValidationException;
 import gym3.model.User;
-import gym3.model.domain.Coach;
-import gym3.model.domain.Member;
-import gym3.repository.DAOFactory;
-import gym3.repository.H2DAOFactory;
-import gym3.repository.MySQLDAOFactory;
+import gym3.model.domain.*;
+import gym3.repository.*;
 import gym3.service.notification.ConsoleNotificationSender;
 import gym3.service.security.BCryptPasswordEncoder;
 import org.h2.tools.RunScript;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 
 class ServiceFactoryTest {
     @BeforeEach
@@ -95,6 +82,11 @@ class ServiceFactoryTest {
         assertThat(container.createController(MyProfController.class)).isInstanceOf(MyProfController.class);
         assertThat(container.createController(RecoveryAccountController.class)).isInstanceOf(RecoveryAccountController.class);
         assertThat(container.createController(AfterLoginController.class)).isInstanceOf(AfterLoginController.class);
+        assertThat(container.createController(DashboardController.class)).isInstanceOf(DashboardController.class);
+        assertThat(container.createController(CoachesController.class)).isInstanceOf(CoachesController.class);
+        assertThat(container.createController(MembersController.class)).isInstanceOf(MembersController.class);
+        assertThat(container.createController(PaymentController.class)).isInstanceOf(PaymentController.class);
+        assertThat(container.createController(SettingsController.class)).isInstanceOf(SettingsController.class);
 
         assertThatThrownBy(() -> container.createController(null)).isInstanceOf(ValidationException.class);
         assertThatThrownBy(() -> container.createController(String.class)).isInstanceOf(ValidationException.class);
