@@ -75,6 +75,7 @@
                               <Font name="Calibri" size="28.0" />
                            </font>
                         </Label>
+                        <Button fx:id="undoButton" disable="true" layoutX="50.0" layoutY="540.0" mnemonicParsing="false" onAction="#undoLastOperation" prefHeight="44.0" prefWidth="171.0" style="-fx-background-color: #1c1c1c;" text="Undo last change" textFill="WHITE" />
                         <Button fx:id="Settings" layoutX="50.0" layoutY="595.0" mnemonicParsing="false" onAction="#switch_form" prefHeight="48.0" prefWidth="171.0" style="-fx-background-color: #1c1c1c;" text="Settings" textFill="WHITE">
                            <cursor>
                               <Cursor fx:constant="HAND" />

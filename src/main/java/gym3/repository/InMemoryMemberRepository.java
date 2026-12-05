@@ -58,6 +58,21 @@ public final class InMemoryMemberRepository implements MemberRepository {
     }
 
     @Override
+    public synchronized boolean restore(Member member) {
+        requireMember(member);
+        if (member.id() == null || member.id() <= 0) {
+            throw new ValidationException("A stored member ID is required for restoration.");
+        }
+        if (members.containsKey(member.memberId())
+                || members.values().stream().anyMatch(existing -> member.id().equals(existing.id()))) {
+            throw new DatabaseException("Database constraint violation");
+        }
+        members.put(member.memberId(), member);
+        nextId = Math.max(nextId, member.id() + 1);
+        return true;
+    }
+
+    @Override
     public synchronized boolean deleteByMemberId(String memberId) {
         if (memberId == null || memberId.isBlank()) {
             return false;

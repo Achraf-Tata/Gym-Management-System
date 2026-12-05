@@ -8,6 +8,10 @@ import gym3.model.domain.MemberStatus;
 import gym3.model.plan.MembershipPlan;
 import gym3.model.plan.PlanRegistry;
 import gym3.repository.MemberRepository;
+import gym3.service.command.AddMemberCommand;
+import gym3.service.command.Command;
+import gym3.service.command.DeleteMemberCommand;
+import gym3.service.command.UpdateMemberCommand;
 import gym3.validator.MemberValidator;
 import gym3.validator.ValidationResult;
 
@@ -72,6 +76,24 @@ public class MemberService {
             throw new ValidationException("Please select a member to delete.");
         }
         return memberRepository.deleteByMemberId(memberId);
+    }
+
+    public Command addMemberCommand(String email, String memberId, String name, String address,
+                                    String phone, String gender, String schedule, LocalDate startDate,
+                                    LocalDate endDate, String status, String picture) {
+        return new AddMemberCommand(memberRepository, memberId, () -> addMember(
+                email, memberId, name, address, phone, gender, schedule, startDate, endDate, status, picture));
+    }
+
+    public Command updateMemberCommand(String email, String memberId, String name, String address,
+                                       String phone, String gender, String schedule, LocalDate startDate,
+                                       LocalDate endDate, String status, String picture) {
+        return new UpdateMemberCommand(memberRepository, memberId, () -> updateMember(
+                email, memberId, name, address, phone, gender, schedule, startDate, endDate, status, picture));
+    }
+
+    public Command deleteMemberCommand(String memberId) {
+        return new DeleteMemberCommand(memberRepository, memberId);
     }
 
     public double calculateMembershipPrice(LocalDate startDate, LocalDate endDate) {

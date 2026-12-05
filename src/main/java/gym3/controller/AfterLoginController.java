@@ -17,6 +17,8 @@ import gym3.service.CoachService;
 import gym3.service.MemberService;
 import gym3.service.ReportService;
 import gym3.service.UserProfileService;
+import gym3.service.command.Command;
+import gym3.service.command.CommandHistory;
 import gym3.service.discount.DiscountStrategy;
 import gym3.service.discount.DiscountStrategyFactory;
 import gym3.service.payment.PaymentProcessorFactory;
@@ -64,6 +66,8 @@ public class AfterLoginController implements Initializable {
 
     @FXML
     private Button doLogout;
+    @FXML
+    private Button undoButton;
     @FXML
     private Button dashboard;
     @FXML
@@ -261,6 +265,7 @@ public class AfterLoginController implements Initializable {
     private final PaymentProcessorFactory processorFactory = new PaymentProcessorFactory();
     private final DiscountStrategyFactory discountFactory = new DiscountStrategyFactory();
     private final BillingService billingService = new BillingService();
+    private final CommandHistory commandHistory = new CommandHistory();
 
     private final ObservableList<CoachRow> coachListData = FXCollections.observableArrayList();
     private final ObservableList<MemberRow> memberListData = FXCollections.observableArrayList();
@@ -475,7 +480,7 @@ public class AfterLoginController implements Initializable {
 
         if (DialogHelper.confirm("Are you sure you want to delete Coach ID : '" + coachid + "'")) {
             try {
-                coachService.deleteCoach(coachid);
+                executeCommand(coachService.deleteCoachCommand(coachid));
                 DialogHelper.showInfo("Successfully Deleted");
                 showCoachData();
                 coaches_clear(event);
@@ -601,7 +606,7 @@ public class AfterLoginController implements Initializable {
     private void members_add(ActionEvent event) {
         String memberid = members_memberid.getText();
         try {
-            memberService.addMember(
+            Command command = memberService.addMemberCommand(
                     members_email.getText(),
                     memberid,
                     members_name.getText(),
@@ -614,6 +619,7 @@ public class AfterLoginController implements Initializable {
                     selectedOrEmpty(members_status),
                     memberPicture
             );
+            executeCommand(command);
             DialogHelper.showInfo("Successfully Added");
             showMemberData();
             members_clear(event);
@@ -628,7 +634,7 @@ public class AfterLoginController implements Initializable {
         String memberid = members_memberid.getText();
         if (DialogHelper.confirm("Are you sure you want to update member ID : '" + memberid + "'")) {
             try {
-                memberService.updateMember(
+                Command command = memberService.updateMemberCommand(
                         members_email.getText(),
                         memberid,
                         members_name.getText(),
@@ -641,6 +647,7 @@ public class AfterLoginController implements Initializable {
                         selectedOrEmpty(members_status),
                         memberPicture
                 );
+                executeCommand(command);
                 DialogHelper.showInfo("Successfully updated");
                 showMemberData();
                 memberListData.stream().map(MemberRow::member)
@@ -666,7 +673,7 @@ public class AfterLoginController implements Initializable {
 
         if (DialogHelper.confirm("Are you sure you want to delete member ID : '" + memberid + "'")) {
             try {
-                memberService.deleteMember(memberid);
+                executeCommand(memberService.deleteMemberCommand(memberid));
                 DialogHelper.showInfo("Successfully deleted");
                 showMemberData();
                 members_clear(event);
@@ -695,6 +702,31 @@ public class AfterLoginController implements Initializable {
         members_gender.getSelectionModel().clearSelection();
         members_schedule.getSelectionModel().clearSelection();
         member_image_view.setImage(null);
+    }
+
+    private void executeCommand(Command command) {
+        commandHistory.execute(command);
+        undoButton.setDisable(false);
+    }
+
+    @FXML
+    private void undoLastOperation() {
+        if (!commandHistory.canUndo()) {
+            return;
+        }
+        try {
+            commandHistory.undo();
+            undoButton.setDisable(!commandHistory.canUndo());
+            showMemberData();
+            showCoachData();
+            showPaymentData();
+            payment_memberid();
+            refreshDashboard();
+            DialogHelper.showInfo("Last operation undone.");
+        } catch (Exception e) {
+            LOGGER.error("Could not undo the last operation", e);
+            DialogHelper.showError(e.getMessage());
+        }
     }
 
     @FXML
