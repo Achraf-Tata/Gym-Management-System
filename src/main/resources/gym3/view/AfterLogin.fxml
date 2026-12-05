@@ -248,6 +248,7 @@
                                           <TableColumn fx:id="member_col_endDate" prefWidth="79.0" text="End Date" />
                                           <TableColumn fx:id="member_col_price" minWidth="0.0" prefWidth="70.0" text="Price" />
                                           <TableColumn fx:id="member_col_status" prefWidth="89.0" text="Status" />
+                                          <TableColumn fx:id="member_col_lifecycle" prefWidth="117.0" text="Membership" />
                                       </columns>
                                        <cursor>
                                           <Cursor fx:constant="HAND" />
