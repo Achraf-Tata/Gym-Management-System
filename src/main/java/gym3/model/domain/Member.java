@@ -2,11 +2,13 @@ package gym3.model.domain;
 
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.Optional;
 
 public final class Member extends GymAccount {
     private final Integer id;
     private final String address;
-    private final String schedule;
+    private final ScheduleFlyweight scheduleSlot;
+    private final String legacySchedule;
     private final LocalDate startDate;
     private final LocalDate endDate;
     private final String price;
@@ -17,7 +19,8 @@ public final class Member extends GymAccount {
         super(builder.memberId, builder.name, builder.email, builder.phone, builder.gender);
         this.id = builder.databaseId;
         this.address = builder.address;
-        this.schedule = builder.schedule;
+        this.scheduleSlot = ScheduleFlyweightFactory.find(builder.schedule).orElse(null);
+        this.legacySchedule = scheduleSlot == null ? builder.schedule : null;
         this.startDate = builder.startDate;
         this.endDate = builder.endDate;
         this.price = builder.price;
@@ -38,7 +41,11 @@ public final class Member extends GymAccount {
     }
 
     public String schedule() {
-        return schedule;
+        return scheduleSlot == null ? legacySchedule : scheduleSlot.label();
+    }
+
+    public Optional<ScheduleFlyweight> scheduleSlot() {
+        return Optional.ofNullable(scheduleSlot);
     }
 
     public LocalDate startDate() {
@@ -86,7 +93,7 @@ public final class Member extends GymAccount {
                 && Objects.equals(address, member.address)
                 && Objects.equals(phone(), member.phone())
                 && Objects.equals(gender(), member.gender())
-                && Objects.equals(schedule, member.schedule)
+                && Objects.equals(schedule(), member.schedule())
                 && Objects.equals(startDate, member.startDate)
                 && Objects.equals(endDate, member.endDate)
                 && Objects.equals(price, member.price)
@@ -97,7 +104,7 @@ public final class Member extends GymAccount {
     @Override
     public int hashCode() {
         return Objects.hash(email(), id, memberId(), name(), address, phone(), gender(),
-                schedule, startDate, endDate, price, status, picture);
+                schedule(), startDate, endDate, price, status, picture);
     }
 
     public static Builder builder() {
