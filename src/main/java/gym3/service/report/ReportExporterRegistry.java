@@ -14,6 +14,7 @@ public final class ReportExporterRegistry {
         register("pdf", new JasperPdfExporter());
         register("csv", new CsvReportExporter());
         register("xlsx", new ExcelReportExporter());
+        register("html", new HtmlReportExporter());
     }
 
     public void register(String extension, ReportExporter exporter) {
