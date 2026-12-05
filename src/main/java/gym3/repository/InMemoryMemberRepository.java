@@ -36,6 +36,16 @@ public final class InMemoryMemberRepository implements MemberRepository {
     }
 
     @Override
+    public synchronized boolean existsByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String key = email.trim();
+        return members.values().stream().map(Member::email).filter(Objects::nonNull)
+                .anyMatch(stored -> stored.trim().equalsIgnoreCase(key));
+    }
+
+    @Override
     public synchronized boolean save(Member member) {
         requireMember(member);
         if (members.containsKey(member.memberId())) {

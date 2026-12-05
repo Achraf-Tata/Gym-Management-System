@@ -13,6 +13,9 @@ public interface MemberRepository {
     /** Returns an empty result for a missing, null, or blank member ID. */
     Optional<Member> findByMemberId(String memberId);
 
+    /** Checks for an existing member email, ignoring case and surrounding spaces. */
+    boolean existsByEmail(String email);
+
     /** Adds a member. A duplicate member ID raises a DatabaseException. */
     boolean save(Member member);
 
