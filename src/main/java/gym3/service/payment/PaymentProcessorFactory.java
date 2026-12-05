@@ -1,5 +1,7 @@
 package gym3.service.payment;
 
+import gym3.adapter.ExternalPaymentGateway;
+import gym3.adapter.PaymentGatewayAdapter;
 import gym3.exception.ValidationException;
 import gym3.model.payment.PaymentMethod;
 
@@ -15,7 +17,7 @@ public class PaymentProcessorFactory {
     public PaymentProcessorFactory() {
         registerProcessor(new CashPaymentProcessor());
         registerProcessor(new CardPaymentProcessor());
-        registerProcessor(new OnlinePaymentProcessor());
+        registerProcessor(new PaymentGatewayAdapter(new ExternalPaymentGateway()));
     }
 
     public void registerProcessor(PaymentProcessor processor) {

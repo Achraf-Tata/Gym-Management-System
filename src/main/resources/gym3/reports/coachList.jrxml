@@ -1,175 +1,202 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c85da128-7129-45a5-adf2-a8937dc860b8">
-	<property name="ireport.zoom" value="1.771561000000001"/>
-	<property name="ireport.x" value="332"/>
-	<property name="ireport.y" value="0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="coachList" pageWidth="842" pageHeight="595" orientation="Landscape"
+              columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              uuid="c85da128-7129-45a5-adf2-a8937dc860b8">
 	<property name="net.sf.jasperreports.export.csv.column.names.table" value="Coach ID,Name,Address,Gender,Phone,Status"/>
 	<property name="net.sf.jasperreports.export.csv.write.header" value="true"/>
+	<style name="TableHeader" mode="Opaque" forecolor="#FFFFFF" backcolor="#1E293B" vTextAlign="Middle" fontName="SansSerif" fontSize="10" isBold="true">
+		<box leftPadding="8" rightPadding="8"/>
+	</style>
+	<style name="TableRow" mode="Opaque" forecolor="#1E293B" backcolor="#FFFFFF" vTextAlign="Middle" fontName="SansSerif" fontSize="10">
+		<box leftPadding="8" rightPadding="8">
+			<bottomPen lineWidth="0.5" lineColor="#E2E8F0"/>
+		</box>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+			<style mode="Opaque" backcolor="#F8FAFC"/>
+		</conditionalStyle>
+	</style>
+	<style name="StatusCell" style="TableRow" isBold="true" forecolor="#059669">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[!"Active".equalsIgnoreCase($F{status})]]></conditionExpression>
+			<style forecolor="#64748B"/>
+		</conditionalStyle>
+	</style>
 	<queryString language="SQL">
-		<![CDATA[SELECT
- *
-FROM
-     coach]]>
+		<![CDATA[SELECT * FROM coach]]>
 	</queryString>
-	<field name="coachid" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="name" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="address" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="gender" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="phone" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="status" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<background>
-		<band splitType="Stretch"/>
-	</background>
+	<field name="coachid" class="java.lang.String"/>
+	<field name="name" class="java.lang.String"/>
+	<field name="address" class="java.lang.String"/>
+	<field name="gender" class="java.lang.String"/>
+	<field name="phone" class="java.lang.String"/>
+	<field name="status" class="java.lang.String"/>
 	<title>
-		<band height="105" splitType="Stretch">
+		<band height="94" splitType="Stretch">
+			<rectangle>
+				<reportElement mode="Opaque" x="0" y="0" width="802" height="72" backcolor="#0F172A" uuid="6a93a0da-9def-48ec-a126-49505f660ede"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement mode="Opaque" x="0" y="72" width="802" height="4" backcolor="#10B981" uuid="11111111-2222-3333-4444-555555555501"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
 			<staticText>
-				<reportElement x="305" y="23" width="224" height="40" uuid="6a93a0da-9def-48ec-a126-49505f660ede"/>
-				<textElement textAlignment="Center">
-					<font size="24" isBold="true"/>
+				<reportElement x="18" y="12" width="420" height="28" forecolor="#FFFFFF" uuid="11111111-2222-3333-4444-555555555502"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="20" isBold="true"/>
 				</textElement>
-				<text><![CDATA[The Fitness Club]]></text>
+				<text><![CDATA[THE FITNESS CLUB]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="646" y="3" width="42" height="20" uuid="c917c79e-0042-415e-ba2c-2f2b9c1446d7"/>
-				<textElement>
-					<font size="14" isBold="true"/>
+				<reportElement x="18" y="42" width="420" height="18" forecolor="#94A3B8" uuid="11111111-2222-3333-4444-555555555503"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11"/>
 				</textElement>
-				<text><![CDATA[Date : ]]></text>
+				<text><![CDATA[COACH DIRECTORY REPORT  |  Gym Management System]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="580" y="18" width="90" height="18" forecolor="#94A3B8" uuid="c917c79e-0042-415e-ba2c-2f2b9c1446d7"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Generated:]]></text>
 			</staticText>
 			<textField pattern="dd/MM/yyyy">
-				<reportElement x="688" y="3" width="94" height="20" uuid="28a2b36b-b726-44a3-a2a4-16c0b310ebe0"/>
-				<textElement>
-					<font size="14" isBold="true"/>
+				<reportElement x="676" y="18" width="108" height="18" forecolor="#FFFFFF" uuid="28a2b36b-b726-44a3-a2a4-16c0b310ebe0"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>
 	<pageHeader>
-		<band height="57" splitType="Stretch">
+		<band height="32" splitType="Stretch">
 			<staticText>
-				<reportElement x="11" y="15" width="126" height="18" uuid="09911d37-3004-4c5d-92e5-d7835111a197"/>
-				<textElement>
-					<font size="14" isBold="true"/>
+				<reportElement x="0" y="4" width="260" height="22" forecolor="#0F172A" uuid="09911d37-3004-4c5d-92e5-d7835111a197"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="13" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Coach Data List : ]]></text>
+				<text><![CDATA[Coach List]]></text>
 			</staticText>
 		</band>
 	</pageHeader>
 	<columnHeader>
-		<band height="54" splitType="Stretch">
+		<band height="30" splitType="Stretch">
 			<staticText>
-				<reportElement x="0" y="23" width="100" height="20" uuid="e88ae1ef-23af-4d15-9040-40dd989623d9"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="0" y="0" width="100" height="30" uuid="e88ae1ef-23af-4d15-9040-40dd989623d9"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Coach ID]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="100" y="23" width="100" height="20" uuid="aadd990c-4195-4d32-a324-f82c09e0564c"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="100" y="0" width="160" height="30" uuid="aadd990c-4195-4d32-a324-f82c09e0564c"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="200" y="23" width="100" height="20" uuid="065d9731-92f6-4e6d-9583-8a98d2be03c4"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="260" y="0" width="222" height="30" uuid="065d9731-92f6-4e6d-9583-8a98d2be03c4"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Address]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="300" y="23" width="100" height="20" uuid="fca8c296-85ab-41ac-957f-65900914ebd3"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="482" y="0" width="90" height="30" uuid="fca8c296-85ab-41ac-957f-65900914ebd3"/>
+				<textElement textAlignment="Center"/>
 				<text><![CDATA[Gender]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="400" y="23" width="100" height="20" uuid="43cc949f-32d1-4e36-9013-d1bf6a4a7e12"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="572" y="0" width="130" height="30" uuid="43cc949f-32d1-4e36-9013-d1bf6a4a7e12"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Phone]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="500" y="23" width="100" height="20" uuid="2fc35b41-4c9b-4e5d-b311-af4068875084"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="702" y="0" width="100" height="30" uuid="2fc35b41-4c9b-4e5d-b311-af4068875084"/>
+				<textElement textAlignment="Center"/>
 				<text><![CDATA[Status]]></text>
 			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="62" splitType="Stretch">
-			<textField>
-				<reportElement x="0" y="24" width="100" height="20" uuid="ab2df02d-f724-4d44-a45b-88521a9b1955">
+		<band height="28" splitType="Stretch">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="0" y="0" width="100" height="28" uuid="ab2df02d-f724-4d44-a45b-88521a9b1955">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Coach ID"/>
 				</reportElement>
-				<textElement textAlignment="Center"/>
+				<textElement textAlignment="Left">
+					<font isBold="true"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{coachid}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="100" y="24" width="100" height="20" uuid="7ec17545-331d-4ce3-a0df-1a88b73653da">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="100" y="0" width="160" height="28" uuid="7ec17545-331d-4ce3-a0df-1a88b73653da">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
 				</reportElement>
-				<textElement textAlignment="Center"/>
+				<textElement textAlignment="Left"/>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="200" y="24" width="100" height="20" uuid="beee236f-eb71-43d9-bd9d-bddbc2ea3dd4">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="260" y="0" width="222" height="28" uuid="22c4cc40-1731-425f-b3e7-5a8b01ab42f5">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
 				</reportElement>
-				<textElement textAlignment="Center"/>
+				<textElement textAlignment="Left"/>
 				<textFieldExpression><![CDATA[$F{address}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="300" y="24" width="100" height="20" uuid="9237214d-0ff7-4ec4-a0b3-7522883263d9">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="482" y="0" width="90" height="28" uuid="0f8bc3fa-0c3d-436c-bd7e-0efea0524899">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Gender"/>
 				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{gender}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="400" y="24" width="100" height="20" uuid="1743afe8-6a0e-43ef-acbe-6ac2219785b1">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="572" y="0" width="130" height="28" uuid="4fd73e40-87e1-4c26-a163-373a13b919f7">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Phone"/>
 				</reportElement>
-				<textElement textAlignment="Center"/>
+				<textElement textAlignment="Left"/>
 				<textFieldExpression><![CDATA[$F{phone}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="500" y="24" width="100" height="20" uuid="436467c6-0ce3-4538-a9dc-cbe07d118395">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="StatusCell" stretchType="ContainerHeight" x="702" y="0" width="100" height="28" uuid="283118f0-b017-429a-a2a0-4a8e4fb91a39">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Status"/>
 				</reportElement>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
 			</textField>
-			<line>
-				<reportElement x="11" y="6" width="601" height="1" uuid="7cb01709-245c-4582-b3dc-67e4dfe90d1c"/>
-			</line>
 		</band>
 	</detail>
-	<columnFooter>
-		<band height="3" splitType="Stretch"/>
-	</columnFooter>
 	<pageFooter>
-		<band splitType="Stretch"/>
+		<band height="32" splitType="Stretch">
+			<line>
+				<reportElement x="0" y="4" width="802" height="1" forecolor="#E2E8F0" uuid="11111111-2222-3333-4444-555555555504"/>
+			</line>
+			<staticText>
+				<reportElement x="0" y="10" width="420" height="18" forecolor="#64748B" uuid="11111111-2222-3333-4444-555555555505"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<text><![CDATA[The Fitness Club  |  support@fitnessclub.local]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="650" y="10" width="110" height="18" forecolor="#64748B" uuid="11111111-2222-3333-4444-555555555506"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER} + " of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="762" y="10" width="40" height="18" forecolor="#64748B" uuid="11111111-2222-3333-4444-555555555507"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
 	</pageFooter>
-	<summary>
-		<band height="1" splitType="Stretch"/>
-	</summary>
 </jasperReport>
