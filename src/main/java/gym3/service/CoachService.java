@@ -4,6 +4,8 @@ import gym3.config.ServiceFactory;
 import gym3.exception.ValidationException;
 import gym3.model.domain.Coach;
 import gym3.repository.CoachRepository;
+import gym3.service.command.Command;
+import gym3.service.command.DeleteCoachCommand;
 import gym3.validator.CoachValidator;
 import gym3.validator.ValidationResult;
 
@@ -73,5 +75,9 @@ public class CoachService {
 
     public int countActiveCoaches() {
         return coachRepository.countActiveCoaches();
+    }
+
+    public Command deleteCoachCommand(String coachId) {
+        return new DeleteCoachCommand(coachRepository, coachId);
     }
 }
