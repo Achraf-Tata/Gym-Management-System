@@ -62,7 +62,7 @@ class ReportExportTest {
     }
 
     @Test
-    void allReportsCanBeExportedAsPdfCsvAndExcel() throws Exception {
+    void allReportsCanBeExportedAsPdfCsvExcelAndHtml() throws Exception {
         checkFormats(ReportType.COACH_LIST, null, "Émilie Coach");
         checkFormats(ReportType.MEMBER_LIST, null, MEMBER_NAME);
         checkFormats(ReportType.PAYMENT_RECEIPT, MEMBER_ID, MEMBER_NAME);
@@ -90,7 +90,7 @@ class ReportExportTest {
         assertThatThrownBy(() -> service.export(data, "txt", new ByteArrayOutputStream()))
                 .isInstanceOf(ValidationException.class);
         exporters.register("txt", (report, output) -> received.set(report));
-        assertThat(exporters.formats()).containsExactly("pdf", "csv", "xlsx", "txt");
+        assertThat(exporters.formats()).containsExactly("pdf", "csv", "xlsx", "html", "txt");
 
         service.export(data, "TXT", new ByteArrayOutputStream());
 
@@ -109,6 +109,8 @@ class ReportExportTest {
         String csv = new String(export(data, "csv"), StandardCharsets.UTF_8);
         assertThat(csv).contains(name);
         assertThat(workbookCells(export(data, "xlsx"))).contains(name);
+        assertThat(new String(export(data, "html"), StandardCharsets.UTF_8))
+                .contains("<html", "<table", name);
     }
 
     private byte[] export(ReportData data, String extension) throws Exception {
