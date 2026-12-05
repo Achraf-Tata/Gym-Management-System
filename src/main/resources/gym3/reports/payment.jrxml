@@ -1,341 +1,326 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="bd54aae2-8f84-41ef-9897-2ceaeab65261">
-	<property name="ireport.zoom" value="1.7715610000000013"/>
-	<property name="ireport.x" value="175"/>
-	<property name="ireport.y" value="0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="payment" pageWidth="842" pageHeight="595" orientation="Landscape"
+              columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20"
+              uuid="bd54aae2-8f84-41ef-9897-2ceaeab65261">
 	<property name="net.sf.jasperreports.export.csv.column.names.table" value="Email,Member ID,Name,Address,Phone,Gender,Schedule,Start Date,End Date,Price,Status"/>
 	<property name="net.sf.jasperreports.export.csv.write.header" value="true"/>
+	<style name="TableHeader" mode="Opaque" forecolor="#FFFFFF" backcolor="#1E293B" vTextAlign="Middle" fontName="SansSerif" fontSize="9" isBold="true">
+		<box leftPadding="6" rightPadding="6"/>
+	</style>
+	<style name="TableRow" mode="Opaque" forecolor="#1E293B" backcolor="#FFFFFF" vTextAlign="Middle" fontName="SansSerif" fontSize="9">
+		<box leftPadding="6" rightPadding="6">
+			<bottomPen lineWidth="0.75" lineColor="#E2E8F0"/>
+		</box>
+	</style>
 	<parameter name="memberId" class="java.lang.String"/>
 	<queryString language="SQL">
-		<![CDATA[SELECT
-    *
-FROM
-     member
-WHERE memberid = $P{memberId}]]>
+		<![CDATA[SELECT * FROM member WHERE memberid = $P{memberId}]]>
 	</queryString>
-	<field name="email" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="id" class="java.lang.Integer">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="memberid" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="name" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="address" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="phone" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="gender" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="schedule" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="startDate" class="java.sql.Date">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="endDate" class="java.sql.Date">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="price" class="java.lang.Double">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="status" class="java.lang.String">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<background>
-		<band splitType="Stretch"/>
-	</background>
+	<field name="email" class="java.lang.String"/>
+	<field name="id" class="java.lang.Integer"/>
+	<field name="memberid" class="java.lang.String"/>
+	<field name="name" class="java.lang.String"/>
+	<field name="address" class="java.lang.String"/>
+	<field name="phone" class="java.lang.String"/>
+	<field name="gender" class="java.lang.String"/>
+	<field name="schedule" class="java.lang.String"/>
+	<field name="startDate" class="java.sql.Date"/>
+	<field name="endDate" class="java.sql.Date"/>
+	<field name="price" class="java.lang.Double"/>
+	<field name="status" class="java.lang.String"/>
 	<title>
-		<band height="198" splitType="Stretch">
+		<band height="94" splitType="Stretch">
+			<rectangle>
+				<reportElement mode="Opaque" x="0" y="0" width="802" height="72" backcolor="#0F172A" uuid="8baa558e-6109-4809-bcf7-9170386d759d"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement mode="Opaque" x="0" y="72" width="802" height="4" backcolor="#10B981" uuid="33333333-2222-3333-4444-555555555501"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
 			<staticText>
-				<reportElement x="0" y="59" width="258" height="60" uuid="8baa558e-6109-4809-bcf7-9170386d759d"/>
-				<textElement>
-					<font fontName="Calibri" size="36" isBold="true"/>
+				<reportElement x="18" y="16" width="340" height="36" forecolor="#FFFFFF" uuid="33333333-2222-3333-4444-555555555502"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="24" isBold="true"/>
 				</textElement>
-				<text><![CDATA[INVOICE]]></text>
+				<text><![CDATA[PAYMENT RECEIPT]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="684" y="19" width="40" height="20" uuid="b75a7e0f-43aa-4bd1-b900-836ef0a479c5"/>
-				<textElement>
-					<font fontName="Calibri" size="14" isBold="true"/>
+				<reportElement x="540" y="10" width="244" height="18" forecolor="#FFFFFF" uuid="33333333-2222-3333-4444-555555555503"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Date : ]]></text>
+				<text><![CDATA[THE FITNESS CLUB]]></text>
 			</staticText>
-			<staticText>
-				<reportElement x="684" y="39" width="75" height="20" uuid="15535450-17ec-480b-807a-280c29d5e0a0"/>
-				<textElement>
-					<font fontName="Calibri" size="14" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Invoice No. : ]]></text>
-			</staticText>
-			<line>
-				<reportElement x="0" y="164" width="802" height="1" uuid="3ded30df-5eb6-45ae-8005-f6504e71e497"/>
-			</line>
-			<textField pattern="dd/MM/yyyy">
-				<reportElement x="724" y="19" width="100" height="20" uuid="04c4df4d-2a08-42f3-9651-70e323a3eacd"/>
-				<textElement>
-					<font fontName="Calibri" size="14" isBold="true"/>
+			<textField pattern="'Date: 'dd/MM/yyyy">
+				<reportElement x="540" y="30" width="244" height="16" forecolor="#CBD5E1" uuid="04c4df4d-2a08-42f3-9651-70e323a3eacd"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="540" y="48" width="244" height="16" forecolor="#10B981" uuid="15535450-17ec-480b-807a-280c29d5e0a0"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Receipt #: " + ($P{memberId} != null ? $P{memberId} : "")]]></textFieldExpression>
 			</textField>
 		</band>
 	</title>
 	<pageHeader>
-		<band height="61" splitType="Stretch">
+		<band height="106" splitType="Stretch">
+			<rectangle radius="6">
+				<reportElement mode="Opaque" x="0" y="4" width="802" height="90" backcolor="#F8FAFC" uuid="1d491f20-d861-40d6-9336-82b6af300cdf"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#E2E8F0"/>
+				</graphicElement>
+			</rectangle>
 			<staticText>
-				<reportElement x="0" y="15" width="221" height="35" uuid="1d491f20-d861-40d6-9336-82b6af300cdf"/>
-				<textElement>
-					<font fontName="Calibri" size="24" isBold="true"/>
+				<reportElement x="16" y="12" width="220" height="20" forecolor="#0F172A" uuid="33333333-2222-3333-4444-555555555510"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Billing Information : ]]></text>
+				<text><![CDATA[Billing Information]]></text>
 			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="16" y="34" width="370" height="16" forecolor="#1E293B" uuid="33333333-2222-3333-4444-555555555511"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Member Name: " + ($F{name} != null ? $F{name} : "")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="16" y="52" width="370" height="16" forecolor="#475569" uuid="33333333-2222-3333-4444-555555555512"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Email: " + ($F{email} != null ? $F{email} : "")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="16" y="70" width="370" height="16" forecolor="#475569" uuid="33333333-2222-3333-4444-555555555513"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Phone: " + ($F{phone} != null ? $F{phone} : "") + "   |   Address: " + ($F{address} != null ? $F{address} : "")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="420" y="34" width="366" height="16" forecolor="#1E293B" uuid="33333333-2222-3333-4444-555555555514"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Schedule: " + ($F{schedule} != null ? $F{schedule} : "")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="420" y="52" width="366" height="16" forecolor="#475569" uuid="33333333-2222-3333-4444-555555555515"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Gender: " + ($F{gender} != null ? $F{gender} : "")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="420" y="70" width="366" height="16" forecolor="#059669" uuid="33333333-2222-3333-4444-555555555516"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Status: " + ($F{status} != null ? $F{status}.toUpperCase() : "")]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageHeader>
 	<columnHeader>
-		<band height="86" splitType="Stretch">
+		<band height="30" splitType="Stretch">
 			<staticText>
-				<reportElement x="0" y="41" width="129" height="20" uuid="e6bc4c3b-754b-492f-a829-1bf98843cfde"/>
-				<textElement>
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="0" y="0" width="112" height="30" uuid="e6bc4c3b-754b-492f-a829-1bf98843cfde"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Email]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="129" y="41" width="69" height="20" uuid="af6d8646-d9a9-44eb-9a06-a1d2e4f0cae6"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="112" y="0" width="54" height="30" uuid="af6d8646-d9a9-44eb-9a06-a1d2e4f0cae6"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[ID]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="198" y="41" width="47" height="20" uuid="46942640-129b-40ca-947a-4cc558c42c01"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="166" y="0" width="88" height="30" uuid="46942640-129b-40ca-947a-4cc558c42c01"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="245" y="41" width="100" height="20" uuid="4664e9be-e00e-44e9-bf28-2d6e817c572b"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="254" y="0" width="84" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f01"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Address]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="345" y="41" width="100" height="20" uuid="f51f15f3-be86-41df-9a69-75e21e3ddd4f"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="338" y="0" width="76" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f02"/>
+				<textElement textAlignment="Left"/>
 				<text><![CDATA[Phone]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="445" y="41" width="56" height="20" uuid="7fcd9768-ad6a-40c0-8b69-61a3ecc7248e"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="414" y="0" width="52" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f03"/>
+				<textElement textAlignment="Center"/>
 				<text><![CDATA[Gender]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="501" y="41" width="72" height="20" uuid="7f93d249-a0df-45aa-9188-7604c276b56f"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="466" y="0" width="86" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f04"/>
+				<textElement textAlignment="Center"/>
 				<text><![CDATA[Schedule]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="573" y="41" width="62" height="20" uuid="04ed560e-8812-469b-b1e3-9069b5fe1965"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="552" y="0" width="68" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f05"/>
+				<textElement textAlignment="Center"/>
 				<text><![CDATA[Start Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="635" y="41" width="59" height="20" uuid="6ba67bf8-fd3c-4466-b6e3-527da416b909"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
+				<reportElement style="TableHeader" x="620" y="0" width="68" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f06"/>
+				<textElement textAlignment="Center"/>
 				<text><![CDATA[End Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="742" y="41" width="60" height="20" uuid="bce86f32-872a-4b19-a0af-2ae4b8642375"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Status]]></text>
+				<reportElement style="TableHeader" x="688" y="0" width="58" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f07"/>
+				<textElement textAlignment="Right"/>
+				<text><![CDATA[Amount]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="694" y="41" width="48" height="20" uuid="f4144e69-6c71-4170-8553-ead1df40a01a"/>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri" isBold="true"/>
-				</textElement>
-				<text><![CDATA[price]]></text>
+				<reportElement style="TableHeader" x="746" y="0" width="56" height="30" uuid="7436e9cc-567d-4e92-a384-621a9ef19f08"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[Status]]></text>
 			</staticText>
-			<line>
-				<reportElement x="0" y="68" width="802" height="1" uuid="49d35524-0cd3-4acb-be36-ca6722126af3"/>
-			</line>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="36" splitType="Stretch">
-			<textField>
-				<reportElement x="0" y="0" width="129" height="20" uuid="84bd1d5c-fd22-46c7-958c-0162465bc495">
+		<band height="32" splitType="Stretch">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="0" y="0" width="112" height="32" uuid="e6bc4c3b-754b-492f-a829-1bf98843cf01">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Email"/>
 				</reportElement>
-				<textElement>
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Left"/>
 				<textFieldExpression><![CDATA[$F{email}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="129" y="0" width="69" height="20" uuid="49d569a2-520c-4327-ba39-83d3a39c7c3c">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="112" y="0" width="54" height="32" uuid="af6d8646-d9a9-44eb-9a06-a1d2e4f0ca01">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Member ID"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
+				<textElement textAlignment="Left">
+					<font isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{memberid}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight">
-				<reportElement x="198" y="0" width="80" height="20" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="166" y="0" width="88" height="32" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Left"/>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight">
-				<reportElement x="278" y="0" width="67" height="20" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="254" y="0" width="84" height="32" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Left"/>
 				<textFieldExpression><![CDATA[$F{address}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="345" y="0" width="100" height="20" uuid="1c28a25a-1ebe-4c9b-879e-bbb98651f4e7">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="338" y="0" width="76" height="32" uuid="1c28a25a-1ebe-4c9b-879e-bbb98651f4e7">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Phone"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Left"/>
 				<textFieldExpression><![CDATA[$F{phone}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="445" y="0" width="56" height="20" uuid="3f5f5d04-a6bf-4c30-ac7c-c9ccb24dfb16">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="414" y="0" width="52" height="32" uuid="7436e9cc-567d-4e92-a384-621a9ef19f11">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Gender"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{gender}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="501" y="0" width="72" height="20" uuid="e2b50173-9173-478f-ad32-212e9ff09de5">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="466" y="0" width="86" height="32" uuid="7436e9cc-567d-4e92-a384-621a9ef19f12">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Schedule"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{schedule}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="573" y="0" width="62" height="20" uuid="cd147ed3-b5ad-44b3-8510-7dd1ec5df735">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="552" y="0" width="68" height="32" uuid="7436e9cc-567d-4e92-a384-621a9ef19f13">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Start Date"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{startDate}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="635" y="0" width="59" height="20" uuid="6d63c784-f98a-46fd-b039-fbb04c047b4c">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="620" y="0" width="68" height="32" uuid="7436e9cc-567d-4e92-a384-621a9ef19f14">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="End Date"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
-				</textElement>
+				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{endDate}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="694" y="0" width="48" height="20" uuid="a809569e-d33a-4e93-b5d1-c08780bfc478">
+			<textField pattern="$#,##0.00" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="688" y="0" width="58" height="32" uuid="7436e9cc-567d-4e92-a384-621a9ef19f15">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Price"/>
 				</reportElement>
-				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
+				<textElement textAlignment="Right">
+					<font isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{price}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="742" y="0" width="60" height="20" uuid="32658520-90e4-4914-9946-8b8e9c0e5322">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="TableRow" stretchType="ContainerHeight" x="746" y="0" width="56" height="32" forecolor="#059669" uuid="7436e9cc-567d-4e92-a384-621a9ef19f16">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Status"/>
 				</reportElement>
 				<textElement textAlignment="Center">
-					<font fontName="Calibri"/>
+					<font isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
 			</textField>
-			<line>
-				<reportElement x="0" y="30" width="802" height="1" uuid="4d7a8665-d5f1-499b-800d-df20b5b9aa89"/>
-			</line>
 		</band>
 	</detail>
-	<columnFooter>
-		<band splitType="Stretch"/>
-	</columnFooter>
 	<pageFooter>
-		<band height="130" splitType="Stretch">
-			<staticText>
-				<reportElement x="0" y="0" width="173" height="37" uuid="c591093a-e69f-439b-ba90-d6beae31d8ae"/>
-				<textElement>
-					<font fontName="Calibri" size="24" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Thank You]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="0" y="50" width="173" height="20" uuid="21c16d78-7543-4e5a-8178-2c743816b82f"/>
-				<textElement>
-					<font fontName="Calibri" size="14"/>
-				</textElement>
-				<text><![CDATA[The Fitness Club]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="0" y="70" width="221" height="20" uuid="31494c18-ca48-4b66-ab75-6fc9c0cb0f73"/>
-				<textElement>
-					<font fontName="Calibri" size="14"/>
-				</textElement>
-				<text><![CDATA[The Fitness Club]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="0" y="90" width="221" height="20" uuid="a8a830a8-6230-4daa-86c2-ed2993a96713"/>
-				<textElement>
-					<font fontName="Calibri" size="14"/>
-				</textElement>
-				<text><![CDATA[Contact : support@fitnessclub.local]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="684" y="71" width="100" height="20" uuid="f5aa1fcd-9851-42af-a037-d558c4f59857"/>
-				<text><![CDATA[Signature]]></text>
-			</staticText>
+		<band height="56" splitType="Stretch">
 			<line>
-				<reportElement x="684" y="70" width="100" height="1" uuid="4b88c83a-618f-4286-952d-290db3d83439"/>
+				<reportElement x="650" y="20" width="152" height="1" forecolor="#94A3B8" uuid="4b88c83a-618f-4286-952d-290db3d83439"/>
 			</line>
 			<staticText>
-				<reportElement x="684" y="50" width="100" height="20" uuid="166854d1-724e-4a1f-8d11-d1a435a6039a"/>
-				<textElement textAlignment="Center"/>
-				<text><![CDATA[Gym Admin]]></text>
+				<reportElement x="650" y="22" width="152" height="14" forecolor="#64748B" uuid="f5aa1fcd-9851-42af-a037-d558c4f59857"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[Authorized Signature]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="38" width="802" height="1" forecolor="#E2E8F0" uuid="33333333-2222-3333-4444-555555555530"/>
+			</line>
+			<staticText>
+				<reportElement x="0" y="40" width="460" height="16" forecolor="#64748B" uuid="a8a830a8-6230-4daa-86c2-ed2993a96713"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<text><![CDATA[Thank you for your membership  |  The Fitness Club  |  support@fitnessclub.local]]></text>
 			</staticText>
 		</band>
 	</pageFooter>
 	<summary>
-		<band splitType="Stretch"/>
+		<band height="56" splitType="Stretch">
+			<staticText>
+				<reportElement mode="Opaque" x="562" y="16" width="120" height="30" forecolor="#FFFFFF" backcolor="#10B981" uuid="33333333-2222-3333-4444-555555555520"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL PAID]]></text>
+			</staticText>
+			<textField pattern="$#,##0.00" isBlankWhenNull="true">
+				<reportElement mode="Opaque" x="682" y="16" width="120" height="30" forecolor="#FFFFFF" backcolor="#0F172A" uuid="33333333-2222-3333-4444-555555555521"/>
+				<box rightPadding="12"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{price}]]></textFieldExpression>
+			</textField>
+		</band>
 	</summary>
 </jasperReport>

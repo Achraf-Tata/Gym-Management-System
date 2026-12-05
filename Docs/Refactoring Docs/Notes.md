@@ -87,3 +87,8 @@ Completed AfterLoginController decomposition and implemented Prototype, Factory 
 
 
 
+- Implemented JavaMailNotificationAdapter and PaymentGatewayAdapter in gym3.adapter and wired them into EmailNotificationService and PaymentProcessorFactory (Adapter D.P)
+
+
+
+
