@@ -187,8 +187,8 @@ FROM
 				</textElement>
 				<textFieldExpression><![CDATA[$F{memberid}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="164" y="15" width="51" height="20" uuid="a9d90a98-3282-4449-abb4-3935c6a15181">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="164" y="15" width="76" height="20" uuid="a9d90a98-3282-4449-abb4-3935c6a15181">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
 				</reportElement>
 				<textElement textAlignment="Center">
@@ -196,8 +196,8 @@ FROM
 				</textElement>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="215" y="15" width="96" height="20" uuid="6357136c-a081-4621-8a66-3f89cf43aaab">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="240" y="15" width="71" height="20" uuid="6357136c-a081-4621-8a66-3f89cf43aaab">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
 				</reportElement>
 				<textElement textAlignment="Center">
