@@ -72,6 +72,15 @@ public final class JdbcMemberRepository implements MemberRepository {
     }
 
     @Override
+    public boolean existsByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return false;
+        }
+        String sql = "SELECT 1 FROM member WHERE LOWER(TRIM(email)) = LOWER(?) LIMIT 1";
+        return jdbcHelper.queryForObject(sql, row -> row.getInt(1), email.trim()).isPresent();
+    }
+
+    @Override
     public boolean save(Member member) {
         if (member == null) {
             throw new ValidationException("Member data cannot be null");
