@@ -1,57 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.text.*?>
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1120.0" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gym3.controller.LoginController">
+<StackPane prefHeight="620.0" prefWidth="960.0" styleClass="app-canvas" stylesheets="@styles/app.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gym3.controller.LoginController">
    <children>
-      <AnchorPane prefHeight="200.0" prefWidth="200.0">
+      <HBox prefHeight="620.0" prefWidth="960.0">
          <children>
-            <AnchorPane prefHeight="804.0" prefWidth="446.0" style="-fx-background-color: black;">
+            <VBox alignment="CENTER" minWidth="300.0" prefWidth="360.0" spacing="14.0" styleClass="brand-panel">
+               <padding>
+                  <Insets bottom="40.0" left="36.0" right="36.0" top="40.0" />
+               </padding>
                <children>
-                  <Label alignment="CENTER" layoutX="-1.0" layoutY="352.0" prefHeight="40.0" prefWidth="446.0" text="Gym Management System" textFill="WHITE">
-                     <font>
-                        <Font name="Calibri" size="34.0" />
-                     </font>
-                  </Label>
-               </children></AnchorPane>
-            <Label layoutX="649.0" layoutY="329.0" text="Email : ">
-               <font>
-                  <Font name="Calibri" size="19.0" />
-               </font></Label>
-            <Label layoutX="649.0" layoutY="392.0" text="Password : ">
-               <font>
-                  <Font name="Calibri" size="19.0" />
-               </font></Label>
-            <TextField fx:id="email" layoutX="750.0" layoutY="324.0" style="-fx-background-color: #ddd;" />
-            <PasswordField fx:id="password" layoutX="750.0" layoutY="387.0" style="-fx-background-color: #ddd;" />
-            <Button fx:id="doLogin" layoutX="688.0" layoutY="477.0" mnemonicParsing="false" onAction="#doLogin" prefHeight="47.0" prefWidth="254.0" style="-fx-background-color: black;" text="Login" textFill="WHITE">
-               <font>
-                  <Font size="21.0" />
-               </font>
-               <cursor>
-                  <Cursor fx:constant="HAND" />
-               </cursor></Button>
-            <Label layoutX="737.0" layoutY="544.0" text="Create account? ">
-               <font>
-                  <Font name="Arial" size="15.0" />
-               </font></Label>
-            <Hyperlink layoutX="852.0" layoutY="540.0" onAction="#gotosignup" text="Signup">
-               <font>
-                  <Font name="Arial" size="15.0" />
-               </font></Hyperlink>
-            <Label alignment="CENTER" layoutX="507.0" layoutY="116.0" prefHeight="59.0" prefWidth="617.0" text="Login">
-               <font>
-                  <Font size="55.0" />
-               </font>
-            </Label>
-            <Label fx:id="status" layoutX="942.0" layoutY="329.0" prefHeight="22.0" prefWidth="161.0" textFill="#ff4b4b" />
-            <Hyperlink layoutX="815.0" layoutY="418.0" onAction="#gotoforgetpassword" opacity="0.76" text="Forget password?" />
+                  <StackPane maxHeight="68.0" maxWidth="68.0" minHeight="68.0" minWidth="68.0" style="-fx-background-color: rgba(16, 185, 129, 0.16); -fx-background-radius: 18;">
+                     <children>
+                        <FontAwesomeIconView fill="#10b981" glyphName="HEARTBEAT" size="32" />
+                     </children>
+                  </StackPane>
+                  <Label alignment="CENTER" styleClass="brand-hero-title" text="GymSystem" wrapText="true" />
+                  <Label alignment="CENTER" styleClass="brand-subtitle" text="Manage members, coaches, billing, and reports from one clean workspace." textAlignment="CENTER" wrapText="true" />
+               </children>
+            </VBox>
+            <StackPane HBox.hgrow="ALWAYS" styleClass="app-canvas">
+               <padding>
+                  <Insets bottom="32.0" left="40.0" right="40.0" top="32.0" />
+               </padding>
+               <children>
+                  <VBox maxHeight="-Infinity" maxWidth="400.0" spacing="16.0" styleClass="card">
+                     <padding>
+                        <Insets bottom="32.0" left="34.0" right="34.0" top="32.0" />
+                     </padding>
+                     <children>
+                        <VBox spacing="4.0">
+                           <children>
+                              <Label styleClass="auth-title" text="Sign In" />
+                              <Label styleClass="muted-text" text="Enter your administrator credentials to continue." />
+                           </children>
+                        </VBox>
+                        <VBox spacing="6.0">
+                           <children>
+                              <Label styleClass="field-label" text="Email Address" />
+                              <TextField fx:id="email" prefHeight="38.0" promptText="admin@gym.com" />
+                           </children>
+                        </VBox>
+                        <VBox spacing="6.0">
+                           <children>
+                              <HBox alignment="CENTER_LEFT">
+                                 <children>
+                                    <Label styleClass="field-label" text="Password" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Hyperlink onAction="#gotoforgetpassword" text="Forgot password?" />
+                                 </children>
+                              </HBox>
+                              <PasswordField fx:id="password" prefHeight="38.0" promptText="Enter your password" />
+                           </children>
+                        </VBox>
+                        <Label fx:id="status" styleClass="status-error" wrapText="true" />
+                        <Button fx:id="doLogin" defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#doLogin" prefHeight="42.0" styleClass="btn-primary" text="Login" />
+                        <HBox alignment="CENTER" spacing="4.0">
+                           <children>
+                              <Label styleClass="muted-text" text="Don't have an account?" />
+                              <Hyperlink onAction="#gotosignup" text="Sign up" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+               </children>
+            </StackPane>
          </children>
-      </AnchorPane>
+      </HBox>
    </children>
 </StackPane>

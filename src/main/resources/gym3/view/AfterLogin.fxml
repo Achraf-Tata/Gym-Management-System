@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
-<?import javafx.scene.Cursor?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.chart.AreaChart?>
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.NumberAxis?>
@@ -16,497 +16,606 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.shape.Rectangle?>
-<?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.VBox?>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="800.0" prefWidth="1120.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gym3.controller.AfterLoginController">
-   <children>
-      <AnchorPane prefHeight="200.0" prefWidth="200.0">
-         <children>
-            <BorderPane layoutX="183.0" layoutY="180.0" prefHeight="800.0" prefWidth="1120.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-               <top>
-                  <AnchorPane prefHeight="23.0" prefWidth="1127.0" style="-fx-background-color: #1c1c1c;" BorderPane.alignment="CENTER" />
-               </top>
-               <left>
-                  <AnchorPane prefHeight="776.0" prefWidth="232.0" style="-fx-background-color: black;" BorderPane.alignment="CENTER">
+<BorderPane minHeight="640.0" minWidth="980.0" prefHeight="720.0" prefWidth="1240.0" styleClass="app-canvas" stylesheets="@styles/app.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gym3.controller.AfterLoginController">
+   <left>
+            <VBox maxWidth="220.0" minWidth="210.0" prefWidth="220.0" spacing="18.0" styleClass="sidebar" BorderPane.alignment="CENTER">
+               <padding>
+                  <Insets bottom="18.0" left="14.0" right="14.0" top="20.0" />
+               </padding>
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
                      <children>
-                        <Button fx:id="doLogout" layoutX="51.0" layoutY="698.0" mnemonicParsing="false" onAction="#doLogout" prefHeight="44.0" prefWidth="169.0" style="-fx-background-color: #1c1c1c;" text="Log out" textFill="WHITE">
-                           <font>
-                              <Font name="Calibri" size="18.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor></Button>
-                        <Button fx:id="dashboard" layoutX="50.0" layoutY="270.0" mnemonicParsing="false" onAction="#switch_form" prefHeight="44.0" prefWidth="170.0" style="-fx-background-color: #1c1c1c;" text="Dashboard" textFill="WHITE">
-                           <font>
-                              <Font name="Calibri" size="18.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
-                        <Button fx:id="coaches" layoutX="50.0" layoutY="343.0" mnemonicParsing="false" onAction="#switch_form" prefHeight="44.0" prefWidth="171.0" style="-fx-background-color: #1c1c1c;" text="Coache's" textFill="WHITE">
-                           <font>
-                              <Font name="Calibri" size="18.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
-                        <Button fx:id="members" layoutX="49.0" layoutY="413.0" mnemonicParsing="false" onAction="#switch_form" prefHeight="44.0" prefWidth="172.0" style="-fx-background-color: #1c1c1c;" text="Member's" textFill="WHITE">
-                           <font>
-                              <Font name="Calibri" size="18.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
-                        <Button fx:id="payment" layoutX="48.0" layoutY="486.0" mnemonicParsing="false" onAction="#switch_form" prefHeight="44.0" prefWidth="174.0" style="-fx-background-color: #1c1c1c;" text="Payment" textFill="WHITE">
-                           <font>
-                              <Font name="Calibri" size="18.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
-                        <Label fx:id="name" alignment="CENTER" layoutX="30.0" layoutY="156.0" prefHeight="32.0" prefWidth="204.0" text="Label" textFill="WHITE">
-                           <font>
-                              <Font name="Calibri" size="28.0" />
-                           </font>
-                        </Label>
-                        <Button fx:id="Settings" layoutX="50.0" layoutY="595.0" mnemonicParsing="false" onAction="#switch_form" prefHeight="48.0" prefWidth="171.0" style="-fx-background-color: #1c1c1c;" text="Settings" textFill="WHITE">
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <font>
-                              <Font name="Calibri" size="18.0" />
-                           </font>
-                        </Button>
-                        <Label fx:id="showTIme" alignment="CENTER" layoutX="31.0" layoutY="101.0" prefHeight="45.0" prefWidth="211.0" text="Good Morning " textFill="WHITE">
-                           <font>
-                              <Font size="25.0" />
-                           </font></Label>
-                     </children>
-                  </AnchorPane>
-               </left>
-               <center>
-                  <AnchorPane prefHeight="778.0" prefWidth="908.0" BorderPane.alignment="CENTER">
-                     <children>
-                        <AnchorPane fx:id="dashboard_form" layoutX="160.0" layoutY="188.0" prefHeight="776.0" prefWidth="888.0" style="-fx-background-color: #1c1c1c;" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                        <StackPane maxHeight="36.0" maxWidth="36.0" minHeight="36.0" minWidth="36.0" style="-fx-background-color: rgba(16, 185, 129, 0.18); -fx-background-radius: 10;">
                            <children>
-                              <AnchorPane layoutX="6.0" layoutY="7.0" prefHeight="260.0" prefWidth="905.0" style="-fx-background-color: black;">
+                              <FontAwesomeIconView fill="#10b981" glyphName="HEARTBEAT" size="18" />
+                           </children>
+                        </StackPane>
+                        <VBox spacing="1.0">
+                           <children>
+                              <Label styleClass="brand-title" text="GymSystem" />
+                              <Label styleClass="brand-subtitle" text="Admin Portal" />
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+
+                  <VBox spacing="2.0" styleClass="sidebar-badge">
+                     <children>
+                        <Label fx:id="showTIme" styleClass="sidebar-greeting" text="Good Morning" />
+                        <Label fx:id="name" styleClass="sidebar-user" text="Administrator" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="5.0" VBox.vgrow="ALWAYS">
+                     <children>
+                        <Button fx:id="dashboard" maxWidth="Infinity" mnemonicParsing="false" onAction="#switch_form" styleClass="nav-btn, nav-btn-active" text="Dashboard">
+                           <graphic>
+                              <FontAwesomeIconView glyphName="DASHBOARD" size="15" />
+                           </graphic>
+                        </Button>
+                        <Button fx:id="coaches" maxWidth="Infinity" mnemonicParsing="false" onAction="#switch_form" styleClass="nav-btn" text="Coaches">
+                           <graphic>
+                              <FontAwesomeIconView glyphName="USERS" size="15" />
+                           </graphic>
+                        </Button>
+                        <Button fx:id="members" maxWidth="Infinity" mnemonicParsing="false" onAction="#switch_form" styleClass="nav-btn" text="Members">
+                           <graphic>
+                              <FontAwesomeIconView glyphName="USER" size="15" />
+                           </graphic>
+                        </Button>
+                        <Button fx:id="payment" maxWidth="Infinity" mnemonicParsing="false" onAction="#switch_form" styleClass="nav-btn" text="Payment">
+                           <graphic>
+                              <FontAwesomeIconView glyphName="CREDIT_CARD" size="15" />
+                           </graphic>
+                        </Button>
+                        <Button fx:id="Settings" maxWidth="Infinity" mnemonicParsing="false" onAction="#switch_form" styleClass="nav-btn" text="Settings">
+                           <graphic>
+                              <FontAwesomeIconView glyphName="COG" size="15" />
+                           </graphic>
+                        </Button>
+                     </children>
+                  </VBox>
+
+                  <Button fx:id="doLogout" maxWidth="Infinity" mnemonicParsing="false" onAction="#doLogout" styleClass="nav-btn-logout" text="Log out">
+                     <graphic>
+                        <FontAwesomeIconView glyphName="SIGN_OUT" size="15" />
+                     </graphic>
+                  </Button>
+               </children>
+            </VBox>
+         </left>
+
+         <center>
+            <AnchorPane minWidth="0.0" styleClass="app-canvas" BorderPane.alignment="CENTER">
+               <children>
+                  <AnchorPane fx:id="dashboard_form" styleClass="app-canvas" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                     <children>
+                        <VBox spacing="18.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                           <padding>
+                              <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+                           </padding>
+                           <children>
+                              <VBox spacing="2.0">
                                  <children>
-                                    <AnchorPane layoutX="24.0" layoutY="30.0" prefHeight="200.0" prefWidth="273.0" style="-fx-background-color: #1c1c1c;">
-                                       <children>
-                                          <Label alignment="CENTER" layoutX="2.0" layoutY="165.0" prefHeight="21.0" prefWidth="268.0" text="Coache's" textFill="WHITE">
-                                             <font>
-                                                <Font name="Calibri" size="24.0" />
-                                             </font>
-                                          </Label>
-                                          <Label fx:id="DC" alignment="CENTER_RIGHT" layoutX="4.0" layoutY="14.0" prefHeight="22.0" prefWidth="267.0" text="0" textFill="WHITE">
-                                             <font>
-                                                <Font name="Calibri" size="27.0" />
-                                             </font>
-                                          </Label>
-                                          <FontAwesomeIconView fill="WHITE" glyphName="USERS" layoutX="14.0" layoutY="123.0" size="100" />
-                                       </children>
-                                    </AnchorPane>
-                                    <AnchorPane layoutX="604.0" layoutY="30.0" prefHeight="200.0" prefWidth="289.0" style="-fx-background-color: #1c1c1c;">
-                                       <children>
-                                          <Label alignment="CENTER" layoutY="165.0" prefHeight="21.0" prefWidth="268.0" text="Total Income" textFill="WHITE">
-                                             <font>
-                                                <Font name="Calibri" size="24.0" />
-                                             </font>
-                                          </Label>
-                                          <Label fx:id="DT" alignment="CENTER_RIGHT" layoutX="14.0" layoutY="14.0" prefHeight="22.0" prefWidth="250.0" text="\$0.0" textFill="WHITE">
-                                             <font>
-                                                <Font name="Calibri" size="27.0" />
-                                             </font>
-                                          </Label>
-                                          <FontAwesomeIconView fill="WHITE" glyphName="MONEY" layoutX="26.0" layoutY="123.0" size="100" />
-                                       </children>
-                                    </AnchorPane>
-                                    <AnchorPane layoutX="321.0" layoutY="30.0" prefHeight="200.0" prefWidth="264.0" style="-fx-background-color: #1c1c1c;">
-                                       <children>
-                                          <Label alignment="CENTER" layoutY="165.0" prefHeight="21.0" prefWidth="259.0" text="Member's" textFill="WHITE">
-                                             <font>
-                                                <Font name="Calibri" size="24.0" />
-                                             </font>
-                                          </Label>
-                                          <Label fx:id="DM" alignment="CENTER_RIGHT" layoutX="7.0" layoutY="14.0" prefHeight="22.0" prefWidth="250.0" text="0" textFill="WHITE">
-                                             <font>
-                                                <Font name="Calibri" size="27.0" />
-                                             </font>
-                                          </Label>
-                                          <FontAwesomeIconView fill="WHITE" glyphName="USER" layoutX="30.0" layoutY="123.0" size="100" />
-                                       </children>
-                                    </AnchorPane>
+                                    <Label styleClass="page-title" text="Dashboard" />
+                                    <Label styleClass="muted-text" text="Overview of active coaches, paid members, and revenue" />
                                  </children>
-                              </AnchorPane>
-                              <AnchorPane layoutX="4.0" layoutY="280.0" prefHeight="498.0" prefWidth="925.0">
+                              </VBox>
+
+                              <HBox spacing="16.0">
                                  <children>
-                                    <AreaChart fx:id="dashboardChart" layoutX="2.0" layoutY="-1.0" prefHeight="498.0" prefWidth="904.0" style="-fx-background-color: black;">
-                                      <xAxis>
-                                        <CategoryAxis side="BOTTOM" tickLabelFill="WHITE" />
-                                      </xAxis>
-                                      <yAxis>
-                                        <NumberAxis side="LEFT" tickLabelFill="WHITE" />
-                                      </yAxis>
+                                    <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                                       <padding>
+                                          <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+                                       </padding>
+                                       <children>
+                                          <StackPane styleClass="kpi-icon-blue">
+                                             <children>
+                                                <FontAwesomeIconView fill="#2563eb" glyphName="USERS" size="20" />
+                                             </children>
+                                          </StackPane>
+                                          <VBox spacing="2.0">
+                                             <children>
+                                                <Label styleClass="kpi-label" text="Active Coaches" />
+                                                <Label fx:id="DC" styleClass="kpi-value" text="0" />
+                                             </children>
+                                          </VBox>
+                                       </children>
+                                    </HBox>
+
+                                    <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                                       <padding>
+                                          <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+                                       </padding>
+                                       <children>
+                                          <StackPane styleClass="kpi-icon-emerald">
+                                             <children>
+                                                <FontAwesomeIconView fill="#059669" glyphName="USER" size="20" />
+                                             </children>
+                                          </StackPane>
+                                          <VBox spacing="2.0">
+                                             <children>
+                                                <Label styleClass="kpi-label" text="Paid Members" />
+                                                <Label fx:id="DM" styleClass="kpi-value" text="0" />
+                                             </children>
+                                          </VBox>
+                                       </children>
+                                    </HBox>
+
+                                    <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="kpi-card" HBox.hgrow="ALWAYS">
+                                       <padding>
+                                          <Insets bottom="18.0" left="20.0" right="20.0" top="18.0" />
+                                       </padding>
+                                       <children>
+                                          <StackPane styleClass="kpi-icon-amber">
+                                             <children>
+                                                <FontAwesomeIconView fill="#d97706" glyphName="MONEY" size="20" />
+                                             </children>
+                                          </StackPane>
+                                          <VBox spacing="2.0">
+                                             <children>
+                                                <Label styleClass="kpi-label" text="Total Income" />
+                                                <Label fx:id="DT" styleClass="kpi-value" text="\$0.0" />
+                                             </children>
+                                          </VBox>
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </HBox>
+
+                              <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
+                                 <padding>
+                                    <Insets bottom="14.0" left="18.0" right="18.0" top="16.0" />
+                                 </padding>
+                                 <children>
+                                    <Label styleClass="section-title" text="Income Overview" />
+                                    <AreaChart fx:id="dashboardChart" legendVisible="false" VBox.vgrow="ALWAYS">
+                                       <xAxis>
+                                          <CategoryAxis label="Start Date" side="BOTTOM" />
+                                       </xAxis>
+                                       <yAxis>
+                                          <NumberAxis label="Revenue ($)" minorTickVisible="false" side="LEFT" />
+                                       </yAxis>
                                     </AreaChart>
                                  </children>
-                              </AnchorPane>
+                              </VBox>
                            </children>
-                        </AnchorPane>
-                        <AnchorPane fx:id="coach_form" layoutX="220.0" layoutY="-1.0" prefHeight="779.0" prefWidth="911.0" style="-fx-background-color: #1C1C1C;" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="18.0" AnchorPane.topAnchor="-1.0">
-                           <children>
-                              <AnchorPane fx:id="left_main" layoutX="4.0" layoutY="-1.0" prefHeight="779.0" prefWidth="373.0" style="-fx-background-color: black;">
-                                 <children>
-                                    <Label alignment="CENTER" layoutX="-1.0" layoutY="-1.0" prefHeight="41.0" prefWidth="375.0" text="Coache's Information" textFill="WHITE">
-                                       <font>
-                                          <Font name="Calibri" size="28.0" />
-                                       </font>
-                                    </Label>
-                                    <Button fx:id="coaches_delete" layoutX="21.0" layoutY="684.0" mnemonicParsing="false" onAction="#coaches_delete" prefHeight="51.0" prefWidth="137.0" style="-fx-background-color: #1c1c1c;" text="Delete" textFill="WHITE">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Button fx:id="coaches_clear" layoutX="200.0" layoutY="684.0" mnemonicParsing="false" onAction="#coaches_clear" prefHeight="51.0" prefWidth="137.0" style="-fx-background-color: #1c1c1c;" text="Clear" textFill="WHITE">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Button fx:id="coaches_add" layoutX="21.0" layoutY="601.0" mnemonicParsing="false" onAction="#coaches_add" prefHeight="51.0" prefWidth="137.0" style="-fx-background-color: #1c1c1c;" text="Add" textFill="WHITE">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Button fx:id="coaches_update" layoutX="200.0" layoutY="601.0" mnemonicParsing="false" onAction="#coaches_update" prefHeight="51.0" prefWidth="137.0" style="-fx-background-color: #1c1c1c;" text="Update" textFill="WHITE">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Label layoutX="55.0" layoutY="430.0" text="Gender : " textFill="WHITE" />
-                                    <Label layoutX="55.0" layoutY="372.0" text="Address : " textFill="WHITE" />
-                                    <Label layoutX="55.0" layoutY="312.0" text="Name : " textFill="WHITE" />
-                                    <Label layoutX="55.0" layoutY="484.0" text="Phone : " textFill="WHITE" />
-                                    <Label layoutX="55.0" layoutY="253.0" text="Coach ID : " textFill="WHITE" />
-                                    <Label layoutX="58.0" layoutY="534.0" text="Status : " textFill="WHITE" />
-                                    <TextField fx:id="coaches_coachID" layoutX="141.0" layoutY="248.0" prefHeight="31.0" prefWidth="152.0" />
-                                    <TextField fx:id="coaches_name" layoutX="141.0" layoutY="307.0" prefHeight="31.0" prefWidth="156.0" />
-                                    <TextField fx:id="coaches_phone" layoutX="141.0" layoutY="479.0" prefHeight="31.0" prefWidth="158.0" />
-                                    <ComboBox fx:id="coaches_gender" layoutX="141.0" layoutY="425.0" prefHeight="31.0" prefWidth="157.0" />
-                                    <ComboBox fx:id="coaches_status" layoutX="141.0" layoutY="540.0" prefHeight="31.0" prefWidth="161.0" />
-                                    <TextArea fx:id="coaches_address" layoutX="139.0" layoutY="366.0" prefHeight="33.0" prefWidth="158.0" />
-                                    <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1c1c1c" height="119.0" layoutX="128.0" layoutY="57.0" stroke="BLACK" strokeType="INSIDE" width="138.0" />
-                                    <Button fx:id="InsertImageCoach" layoutX="129.0" layoutY="175.0" mnemonicParsing="false" onAction="#InsertImageCoach" prefHeight="28.0" prefWidth="138.0" text="Upload Photo" />
-                                    <ImageView fx:id="coach_image_view" fitHeight="121.0" fitWidth="137.0" layoutX="129.0" layoutY="54.0" pickOnBounds="true" preserveRatio="true" />
-                                    <Label fx:id="file_path" layoutX="124.0" layoutY="217.0" prefHeight="21.0" prefWidth="153.0" textFill="WHITE" />
-                                 </children>
-                              </AnchorPane>
-                              <Button fx:id="coachesListDownload" layoutX="580.0" layoutY="665.0" mnemonicParsing="false" onAction="#docoachesListDownload" prefHeight="51.0" prefWidth="214.0" style="-fx-background-color: black;" text="Download" textFill="WHITE">
-                                 <font>
-                                    <Font name="Calibri" size="20.0" />
-                                 </font>
-                                 <cursor>
-                                    <Cursor fx:constant="HAND" />
-                                 </cursor>
-                              </Button>
-                              <AnchorPane layoutX="423.0" layoutY="14.0" prefHeight="613.0" prefWidth="456.0">
-                                 <children>
-                                    <TableView fx:id="coaches_table" layoutY="98.0" onMouseClicked="#coachesSelect" prefHeight="514.0" prefWidth="456.0">
-                                      <columns>
-                                        <TableColumn fx:id="coaches_col_coachID" prefWidth="75.0" text="Coach ID" />
-                                        <TableColumn fx:id="coaches_col_name" prefWidth="75.0" text="Name" />
-                                          <TableColumn fx:id="coaches_col_address" prefWidth="75.0" text="Address" />
-                                          <TableColumn fx:id="coaches_col_gender" prefWidth="75.0" text="Gender" />
-                                          <TableColumn fx:id="coaches_col_phone" prefWidth="75.0" text="Phone" />
-                                          <TableColumn fx:id="coaches_col_status" prefWidth="75.0" text="Status" />
-                                      </columns>
-                                    </TableView>
-                                    <TextField fx:id="Gym_Coaches_Search" layoutX="70.0" layoutY="24.0" prefHeight="26.0" prefWidth="311.0" promptText="Search" />
-                                 </children>
-                              </AnchorPane>
-                           </children>
-                        </AnchorPane>
-                        <AnchorPane fx:id="member_form" layoutX="238.0" layoutY="180.0" prefHeight="776.0" prefWidth="888.0" style="-fx-background-color: #1C1C1C;" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                           <children>
-                              <AnchorPane layoutX="5.0" layoutY="434.0" prefHeight="272.0" prefWidth="883.0" style="-fx-background-color: #1c1c1c;">
-                                 <children>
-                                    <TableView fx:id="members_table" layoutY="62.0" onMouseClicked="#memberSelect" prefHeight="224.0" prefWidth="882.0">
-                                      <columns>
-                                        <TableColumn fx:id="member_col_email" prefWidth="75.0" text="Email" />
-                                        <TableColumn fx:id="member_col_memberid" prefWidth="75.0" text="ID" />
-                                          <TableColumn fx:id="member_col_name" prefWidth="75.0" text="Name" />
-                                          <TableColumn fx:id="member_col_address" prefWidth="75.0" text="Address" />
-                                          <TableColumn fx:id="member_col_phone" prefWidth="75.0" text="Phone" />
-                                          <TableColumn fx:id="member_col_gender" prefWidth="75.0" text="Gender" />
-                                          <TableColumn fx:id="member_col_schedule" prefWidth="102.0" text="Schedule" />
-                                          <TableColumn fx:id="member_col_startDate" prefWidth="97.0" text="Start Date" />
-                                          <TableColumn fx:id="member_col_endDate" prefWidth="79.0" text="End Date" />
-                                          <TableColumn fx:id="member_col_price" minWidth="0.0" prefWidth="70.0" text="Price" />
-                                          <TableColumn fx:id="member_col_status" prefWidth="89.0" text="Status" />
-                                      </columns>
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </TableView>
-                                    <TextField fx:id="Gym_member_search" layoutX="229.0" layoutY="14.0" prefHeight="31.0" prefWidth="344.0" promptText="Search" />
-                                 </children>
-                              </AnchorPane>
-                              <AnchorPane fx:id="left_main2" layoutX="7.0" prefHeight="404.0" prefWidth="902.0" style="-fx-background-color: black;">
-                                 <children>
-                                    <Button fx:id="members_update" layoutX="432.0" layoutY="330.0" mnemonicParsing="false" onAction="#members_update" prefHeight="49.0" prefWidth="129.0" style="-fx-background-color: #1c1c1c;" text="Update" textFill="WHITE">
-                                       <font>
-                                          <Font name="Calibri" size="20.0" />
-                                       </font>
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Button fx:id="members_delete" layoutX="584.0" layoutY="330.0" mnemonicParsing="false" onAction="#members_delete" prefHeight="49.0" prefWidth="129.0" style="-fx-background-color: #1c1c1c;" text="Delete" textFill="WHITE">
-                                       <font>
-                                          <Font name="Calibri" size="20.0" />
-                                       </font>
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Button fx:id="members_clear" layoutX="737.0" layoutY="330.0" mnemonicParsing="false" onAction="#members_clear" prefHeight="49.0" prefWidth="129.0" style="-fx-background-color: #1c1c1c;" text="Clear" textFill="WHITE">
-                                       <font>
-                                          <Font name="Calibri" size="20.0" />
-                                       </font>
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Button fx:id="members_add" layoutX="283.0" layoutY="330.0" mnemonicParsing="false" onAction="#members_add" prefHeight="49.0" prefWidth="129.0" style="-fx-background-color: #1c1c1c;" text="Add" textFill="WHITE">
-                                       <font>
-                                          <Font name="Calibri" size="20.0" />
-                                       </font>
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <Label layoutX="14.0" layoutY="206.0" text="Member Email : " textFill="WHITE" />
-                                    <Label layoutX="14.0" layoutY="278.0" text="Member ID : " textFill="WHITE" />
-                                    <Label layoutX="330.0" layoutY="52.0" text="Name : " textFill="WHITE" />
-                                    <Label layoutX="620.0" layoutY="51.0" text="Schedule : " textFill="WHITE" />
-                                    <Label layoutX="620.0" layoutY="115.0" text="Start Date " textFill="WHITE" />
-                                    <Label layoutX="613.0" layoutY="174.0" text="End Date : " textFill="WHITE" />
-                                    <Label layoutX="337.0" layoutY="174.0" text="Phone : " textFill="WHITE" />
-                                    <Label layoutX="333.0" layoutY="235.0" text="Gender : " textFill="WHITE" />
-                                    <Label layoutX="328.0" layoutY="107.0" text="Address : " textFill="WHITE" />
-                                    <Label layoutX="628.0" layoutY="237.0" text="Status : " textFill="WHITE" />
-                                    <TextField fx:id="members_email" layoutX="138.0" layoutY="202.0" prefHeight="31.0" prefWidth="124.0" />
-                                    <TextField fx:id="members_memberid" layoutX="138.0" layoutY="274.0" prefHeight="31.0" prefWidth="124.0" />
-                                    <TextField fx:id="members_name" layoutX="411.0" layoutY="47.0" prefHeight="31.0" prefWidth="124.0" style="-fx-background-color: white;" />
-                                    <TextField fx:id="members_phone" layoutX="412.0" layoutY="169.0" prefHeight="31.0" prefWidth="124.0" />
-                                    <TextArea fx:id="members_address" layoutX="409.0" layoutY="107.0" prefHeight="36.0" prefWidth="127.0" />
-                                    <ComboBox fx:id="members_gender" layoutX="411.0" layoutY="232.0" prefHeight="31.0" prefWidth="126.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ComboBox>
-                                    <ComboBox fx:id="members_status" layoutX="705.0" layoutY="234.0" prefHeight="31.0" prefWidth="140.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ComboBox>
-                                    <ComboBox fx:id="members_schedule" layoutX="704.0" layoutY="47.0" prefHeight="31.0" prefWidth="141.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ComboBox>
-                                    <DatePicker fx:id="members_startDate" layoutX="703.0" layoutY="110.0" prefHeight="31.0" prefWidth="143.0" />
-                                    <DatePicker fx:id="members_endDate" layoutX="705.0" layoutY="169.0" prefHeight="31.0" prefWidth="142.0" />
-                                    <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#1c1c1c" height="125.0" layoutX="79.0" layoutY="16.0" stroke="BLACK" strokeType="INSIDE" width="129.0" />
-                                    <Button fx:id="InsertImageMember" layoutX="78.0" layoutY="136.0" mnemonicParsing="false" onAction="#InsertImageMember" prefHeight="31.0" prefWidth="131.0" style="-fx-background-color: #1c1c1c;" text="Upload Photo" textFill="WHITE">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </Button>
-                                    <ImageView fx:id="member_image_view" fitHeight="125.0" fitWidth="135.0" layoutX="78.0" layoutY="14.0" pickOnBounds="true" preserveRatio="true" />
-                                 </children>
-                              </AnchorPane>
-                              <Button fx:id="memberListDownload" layoutX="366.0" layoutY="727.0" mnemonicParsing="false" onAction="#domemberListDownload" prefHeight="35.0" prefWidth="129.0" style="-fx-background-color: #1c1c1c;" text="Download" textFill="WHITE">
-                                 <font>
-                                    <Font name="Calibri" size="20.0" />
-                                 </font>
-                                 <cursor>
-                                    <Cursor fx:constant="HAND" />
-                                 </cursor>
-                              </Button>
-                           </children>
-                        </AnchorPane>
-                        <AnchorPane fx:id="payment_form" layoutX="95.0" layoutY="246.0" prefHeight="776.0" prefWidth="888.0" style="-fx-background-color: #1C1C1C;" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                           <children>
-                              <AnchorPane layoutX="6.0" layoutY="6.0" prefHeight="767.0" prefWidth="478.0" style="-fx-background-color: black;">
-                                 <children>
-                                    <TableView fx:id="payment_table" layoutY="112.0" onMouseClicked="#paymentSelect" prefHeight="655.0" prefWidth="482.0">
-                                      <columns>
-                                        <TableColumn fx:id="payment_col_email" prefWidth="150.0" text="Email " />
-                                        <TableColumn fx:id="payment_col_memberid" prefWidth="43.0" text="ID" />
-                                          <TableColumn fx:id="payment_col_name" prefWidth="62.0" text="Name" />
-                                          <TableColumn fx:id="payment_col_startDate" prefWidth="87.0" text="Start Date" />
-                                          <TableColumn fx:id="payment_col_endDate" prefWidth="79.0" text="End Date" />
-                                          <TableColumn fx:id="payment_col_status" prefWidth="60.0" text="Status" />
-                                      </columns>
-                                    </TableView>
-                                    <TextField fx:id="payment_Search" layoutX="24.0" layoutY="39.0" prefHeight="31.0" prefWidth="251.0" promptText="Search" />
-                                 </children>
-                              </AnchorPane>
-                              <AnchorPane layoutX="524.0" layoutY="-2.0" prefHeight="780.0" prefWidth="407.0" style="-fx-background-color: black;">
-                                 <children>
-                                    <Label alignment="CENTER" layoutY="14.0" prefHeight="38.0" prefWidth="369.0" text="PAYMENT" textFill="WHITE">
-                                       <font>
-                                          <Font name="Calibri" size="40.0" />
-                                       </font>
-                                    </Label>
-                                    <Button fx:id="payFull" layoutX="78.0" layoutY="653.0" mnemonicParsing="false" onAction="#payFull" prefHeight="62.0" prefWidth="239.0" style="-fx-background-color: #1c1c1c;" text="PAY" textFill="WHITE">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                       <font>
-                                          <Font name="Calibri" size="22.0" />
-                                       </font>
-                                    </Button>
-                                    <Label layoutX="55.0" layoutY="295.0" text="Member ID : " textFill="WHITE" />
-                                    <Label layoutX="56.0" layoutY="340.0" text="Name : " textFill="WHITE" />
-                                    <Label layoutX="56.0" layoutY="385.0" text="Method : " textFill="WHITE" />
-                                    <Label layoutX="56.0" layoutY="430.0" text="Discount : " textFill="WHITE" />
-                                    <Label layoutX="56.0" layoutY="478.0" text="Total : " textFill="WHITE" />
-                                    <Label layoutX="58.0" layoutY="530.0" text="Amount : " textFill="WHITE" />
-                                    <Label layoutX="67.0" layoutY="585.0" text="Change : " textFill="WHITE" />
-                                    <ComboBox fx:id="payment_memberid" layoutX="161.0" layoutY="290.0" onAction="#payment_memberid" prefWidth="157.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ComboBox>
-                                    <ComboBox fx:id="payment_name" layoutX="160.0" layoutY="335.0" onAction="#payment_name" prefHeight="31.0" prefWidth="157.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ComboBox>
-                                    <ComboBox fx:id="payment_method" layoutX="160.0" layoutY="380.0" onAction="#paymentMethodChanged" prefHeight="31.0" prefWidth="157.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ComboBox>
-                                    <ComboBox fx:id="payment_discount" layoutX="160.0" layoutY="425.0" onAction="#paymentDiscountChanged" prefHeight="31.0" prefWidth="157.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </ComboBox>
-                                    <TextField fx:id="payment_amount" layoutX="158.0" layoutY="525.0" onAction="#payment_amount" prefHeight="31.0" prefWidth="157.0" promptText="\$0.0">
-                                       <cursor>
-                                          <Cursor fx:constant="HAND" />
-                                       </cursor>
-                                    </TextField>
-                                    <Label fx:id="payment_total" layoutX="158.0" layoutY="470.0" prefHeight="9.0" prefWidth="148.0" text="\$0.0" textFill="WHITE">
-                                       <font>
-                                          <Font size="28.0" />
-                                       </font>
-                                    </Label>
-                                    <Label fx:id="payment_change" layoutX="158.0" layoutY="576.0" prefHeight="9.0" prefWidth="148.0" text="\$0.0" textFill="WHITE">
-                                       <font>
-                                          <Font size="28.0" />
-                                       </font>
-                                    </Label>
-                                    <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="192.0" layoutX="97.0" layoutY="79.0" stroke="BLACK" strokeType="INSIDE" width="176.0" />
-                                    <ImageView fx:id="payment_image_view" fitHeight="194.0" fitWidth="175.0" layoutX="98.0" layoutY="79.0" pickOnBounds="true" preserveRatio="true" />
-                                 </children>
-                              </AnchorPane>
-                           </children>
-                        </AnchorPane>
-                        <AnchorPane fx:id="settings_form" prefHeight="778.0" prefWidth="931.0" style="-fx-background-color: black;" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                           <children>
-                              <AnchorPane layoutX="157.0" layoutY="77.0" prefHeight="84.0" prefWidth="640.0" style="-fx-background-color: #1c1c1c;">
-                                 <children>
-                                    <AnchorPane layoutX="6.0" layoutY="9.0" prefHeight="66.0" prefWidth="69.0" style="-fx-background-color: #333;">
-                                       <children>
-                                          <Label layoutX="15.0" layoutY="23.0" text="Photo" textFill="WHITE" />
-                                       </children>
-                                    </AnchorPane>
-                                    <Label fx:id="accountName" layoutX="109.0" layoutY="32.0" prefHeight="6.0" prefWidth="243.0" text="User Name" textFill="WHITE" />
-                                 </children>
-                              </AnchorPane>
-                              <Label layoutX="157.0" layoutY="37.0" text="Account" textFill="WHITE">
-                                 <font>
-                                    <Font name="Calibri" size="24.0" />
-                                 </font>
-                              </Label>
-                              <Button fx:id="myProf" layoutX="158.0" layoutY="386.0" mnemonicParsing="false" onAction="#myProf" prefHeight="150.0" prefWidth="312.0" style="-fx-background-color: #1c1c1c;" textFill="WHITE">
-                                 <font>
-                                    <Font size="21.0" />
-                                 </font>
-                                 <cursor>
-                                    <Cursor fx:constant="HAND" />
-                                 </cursor>
-                              </Button>
-                              <Label layoutX="158.0" layoutY="181.0" prefHeight="74.0" prefWidth="366.0" text="How can we" textFill="WHITE">
-                                 <font>
-                                    <Font name="Arial Black" size="50.0" />
-                                 </font>
-                              </Label>
-                              <Label layoutX="160.0" layoutY="281.0" prefHeight="74.0" prefWidth="288.0" text="help you?" textFill="WHITE">
-                                 <font>
-                                    <Font name="Arial Black" size="50.0" />
-                                 </font>
-                              </Label>
-                              <Button fx:id="recoveryAccount" layoutX="158.0" layoutY="565.0" mnemonicParsing="false" onAction="#recoveryAccount" prefHeight="148.0" prefWidth="312.0" style="-fx-background-color: #1c1c1c;" textFill="WHITE">
-                                 <cursor>
-                                    <Cursor fx:constant="HAND" />
-                                 </cursor>
-                                 <font>
-                                    <Font size="21.0" />
-                                 </font>
-                              </Button>
-                              <Button fx:id="changePass" layoutX="534.0" layoutY="386.0" mnemonicParsing="false" onAction="#changePass" prefHeight="150.0" prefWidth="312.0" style="-fx-background-color: #1c1c1c;" textFill="WHITE">
-                                 <cursor>
-                                    <Cursor fx:constant="HAND" />
-                                 </cursor>
-                                 <font>
-                                    <Font size="21.0" />
-                                 </font>
-                              </Button>
-                              <Button fx:id="deleteAccount" layoutX="534.0" layoutY="565.0" mnemonicParsing="false" onAction="#deleteAccount" prefHeight="148.0" prefWidth="312.0" style="-fx-background-color: #1c1c1c;" textFill="WHITE">
-                                 <cursor>
-                                    <Cursor fx:constant="HAND" />
-                                 </cursor>
-                                 <font>
-                                    <Font size="21.0" />
-                                 </font>
-                              </Button>
-                              <AnchorPane layoutX="61.0" layoutY="1.0" prefHeight="777.0" prefWidth="13.0" style="-fx-background-color: #1c1c1c;" />
-                              <Label fx:id="m" layoutX="183.0" layoutY="415.0" prefHeight="37.0" prefWidth="129.0" text="My Profle" textFill="WHITE">
-                                 <font>
-                                    <Font name="Arial Black" size="24.0" />
-                                 </font>
-                              </Label>
-                              <Label fx:id="c" layoutX="559.0" layoutY="415.0" prefHeight="37.0" prefWidth="243.0" text="Change Password" textFill="WHITE">
-                                 <font>
-                                    <Font name="Arial Black" size="24.0" />
-                                 </font>
-                              </Label>
-                              <Label fx:id="a" layoutX="183.0" layoutY="588.0" prefHeight="37.0" prefWidth="79.0" text="About" textFill="WHITE">
-                                 <font>
-                                    <Font name="Arial Black" size="24.0" />
-                                 </font>
-                              </Label>
-                              <Label fx:id="d" layoutX="559.0" layoutY="578.0" prefHeight="37.0" prefWidth="208.0" text="Delete Account" textFill="WHITE">
-                                 <font>
-                                    <Font name="Arial Black" size="24.0" />
-                                 </font>
-                              </Label>
-                           </children>
-                        </AnchorPane>
+                        </VBox>
                      </children>
                   </AnchorPane>
-               </center>
-            </BorderPane>
-         </children>
-      </AnchorPane>
-   </children>
-</StackPane>
+
+                  <AnchorPane fx:id="coach_form" styleClass="app-canvas" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                     <children>
+                        <VBox spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                           <padding>
+                              <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+                           </padding>
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                 <children>
+                                    <VBox spacing="2.0">
+                                       <children>
+                                          <Label styleClass="page-title" text="Coaches" />
+                                          <Label styleClass="muted-text" text="Manage gym trainers and download coach reports" />
+                                       </children>
+                                    </VBox>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="Gym_Coaches_Search" prefHeight="36.0" prefWidth="230.0" promptText="Search coaches..." />
+                                    <Button fx:id="coachesListDownload" minWidth="-Infinity" mnemonicParsing="false" onAction="#docoachesListDownload" prefHeight="36.0" styleClass="btn-secondary" text="Download Report" />
+                                 </children>
+                              </HBox>
+
+                              <HBox spacing="18.0" VBox.vgrow="ALWAYS">
+                                 <children>
+                                    <AnchorPane fx:id="left_main" maxWidth="350.0" minWidth="300.0" prefWidth="332.0" styleClass="card">
+                                       <children>
+                                          <VBox spacing="12.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                                             <padding>
+                                                <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+                                             </padding>
+                                             <children>
+                                                <Label styleClass="section-title" text="Coach Information" />
+                                                <HBox alignment="CENTER_LEFT" spacing="14.0">
+                                                   <children>
+                                                      <StackPane maxHeight="88.0" maxWidth="88.0" minHeight="88.0" minWidth="88.0" styleClass="photo-frame">
+                                                         <children>
+                                                            <FontAwesomeIconView fill="#cbd5e1" glyphName="USER" size="34" />
+                                                            <ImageView fx:id="coach_image_view" fitHeight="82.0" fitWidth="82.0" pickOnBounds="true" preserveRatio="true" />
+                                                         </children>
+                                                      </StackPane>
+                                                      <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                                         <children>
+                                                            <Button fx:id="InsertImageCoach" maxWidth="Infinity" mnemonicParsing="false" onAction="#InsertImageCoach" styleClass="btn-neutral" text="Upload Photo" />
+                                                            <Label fx:id="file_path" styleClass="muted-text" text="No photo selected" wrapText="true" />
+                                                         </children>
+                                                      </VBox>
+                                                   </children>
+                                                </HBox>
+
+                                                <GridPane hgap="10.0" vgap="10.0">
+                                                   <columnConstraints>
+                                                      <ColumnConstraints minWidth="68.0" prefWidth="72.0" />
+                                                      <ColumnConstraints hgrow="ALWAYS" />
+                                                   </columnConstraints>
+                                                   <children>
+                                                      <Label styleClass="field-label" text="Coach ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                      <TextField fx:id="coaches_coachID" prefHeight="34.0" promptText="CID-1" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                      <Label styleClass="field-label" text="Name" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                      <TextField fx:id="coaches_name" prefHeight="34.0" promptText="Full name" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                      <Label styleClass="field-label" text="Address" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                      <TextArea fx:id="coaches_address" prefHeight="54.0" promptText="Street address" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                      <Label styleClass="field-label" text="Gender" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                      <ComboBox fx:id="coaches_gender" maxWidth="Infinity" prefHeight="34.0" promptText="Select gender" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                      <Label styleClass="field-label" text="Phone" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                                      <TextField fx:id="coaches_phone" prefHeight="34.0" promptText="Phone number" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                                      <Label styleClass="field-label" text="Status" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                                                      <ComboBox fx:id="coaches_status" maxWidth="Infinity" prefHeight="34.0" promptText="Select status" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                                                   </children>
+                                                </GridPane>
+
+                                                <Region VBox.vgrow="ALWAYS" />
+
+                                                <GridPane hgap="10.0" vgap="10.0">
+                                                   <columnConstraints>
+                                                      <ColumnConstraints percentWidth="50.0" />
+                                                      <ColumnConstraints percentWidth="50.0" />
+                                                   </columnConstraints>
+                                                   <children>
+                                                      <Button fx:id="coaches_add" maxWidth="Infinity" mnemonicParsing="false" onAction="#coaches_add" prefHeight="36.0" styleClass="btn-primary" text="Add" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                      <Button fx:id="coaches_update" maxWidth="Infinity" mnemonicParsing="false" onAction="#coaches_update" prefHeight="36.0" styleClass="btn-secondary" text="Update" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                                                      <Button fx:id="coaches_clear" maxWidth="Infinity" mnemonicParsing="false" onAction="#coaches_clear" prefHeight="36.0" styleClass="btn-neutral" text="Clear" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                      <Button fx:id="coaches_delete" maxWidth="Infinity" mnemonicParsing="false" onAction="#coaches_delete" prefHeight="36.0" styleClass="btn-danger" text="Delete" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                                                   </children>
+                                                </GridPane>
+                                             </children>
+                                          </VBox>
+                                       </children>
+                                    </AnchorPane>
+
+                                    <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                                       <padding>
+                                          <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                                       </padding>
+                                       <children>
+                                          <TableView fx:id="coaches_table" onMouseClicked="#coachesSelect" VBox.vgrow="ALWAYS">
+                                             <columnResizePolicy>
+                                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                             </columnResizePolicy>
+                                             <columns>
+                                                <TableColumn fx:id="coaches_col_coachID" prefWidth="76.0" text="Coach ID" />
+                                                <TableColumn fx:id="coaches_col_name" prefWidth="120.0" text="Name" />
+                                                <TableColumn fx:id="coaches_col_address" prefWidth="130.0" text="Address" />
+                                                <TableColumn fx:id="coaches_col_gender" prefWidth="72.0" text="Gender" />
+                                                <TableColumn fx:id="coaches_col_phone" prefWidth="104.0" text="Phone" />
+                                                <TableColumn fx:id="coaches_col_status" prefWidth="84.0" text="Status" />
+                                             </columns>
+                                          </TableView>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </AnchorPane>
+
+                  <AnchorPane fx:id="member_form" styleClass="app-canvas" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                     <children>
+                        <VBox spacing="14.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                           <padding>
+                              <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
+                           </padding>
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                 <children>
+                                    <VBox spacing="2.0">
+                                       <children>
+                                          <Label styleClass="page-title" text="Members" />
+                                          <Label styleClass="muted-text" text="Enroll members, update plans, and export membership lists" />
+                                       </children>
+                                    </VBox>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="Gym_member_search" prefHeight="36.0" prefWidth="230.0" promptText="Search members..." />
+                                    <Button fx:id="memberListDownload" minWidth="-Infinity" mnemonicParsing="false" onAction="#domemberListDownload" prefHeight="36.0" styleClass="btn-secondary" text="Download Report" />
+                                 </children>
+                              </HBox>
+
+                              <VBox styleClass="card" VBox.vgrow="ALWAYS">
+                                 <padding>
+                                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                 </padding>
+                                 <children>
+                                    <TableView fx:id="members_table" minWidth="0.0" onMouseClicked="#memberSelect" prefHeight="250.0" VBox.vgrow="ALWAYS">
+                                       <columns>
+                                          <TableColumn fx:id="member_col_memberid" prefWidth="60.0" text="ID" />
+                                          <TableColumn fx:id="member_col_name" prefWidth="104.0" text="Name" />
+                                          <TableColumn fx:id="member_col_email" prefWidth="126.0" text="Email" />
+                                          <TableColumn fx:id="member_col_phone" prefWidth="90.0" text="Phone" />
+                                          <TableColumn fx:id="member_col_gender" prefWidth="68.0" text="Gender" />
+                                          <TableColumn fx:id="member_col_address" prefWidth="90.0" text="Address" />
+                                          <TableColumn fx:id="member_col_schedule" prefWidth="96.0" text="Schedule" />
+                                          <TableColumn fx:id="member_col_startDate" prefWidth="90.0" text="Start" />
+                                          <TableColumn fx:id="member_col_endDate" prefWidth="90.0" text="End" />
+                                          <TableColumn fx:id="member_col_price" prefWidth="62.0" text="Price" />
+                                          <TableColumn fx:id="member_col_status" prefWidth="72.0" text="Status" />
+                                       </columns>
+                                    </TableView>
+                                 </children>
+                              </VBox>
+
+                              <AnchorPane fx:id="left_main2" styleClass="card">
+                                 <children>
+                                    <VBox spacing="12.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                                       <padding>
+                                          <Insets bottom="16.0" left="18.0" right="18.0" top="16.0" />
+                                       </padding>
+                                       <children>
+                                          <HBox spacing="18.0">
+                                             <children>
+                                                <VBox alignment="TOP_CENTER" minWidth="132.0" prefWidth="136.0" spacing="8.0">
+                                                   <children>
+                                                      <StackPane maxHeight="112.0" maxWidth="112.0" minHeight="112.0" minWidth="112.0" styleClass="photo-frame">
+                                                         <children>
+                                                            <FontAwesomeIconView fill="#cbd5e1" glyphName="USER" size="40" />
+                                                            <ImageView fx:id="member_image_view" fitHeight="104.0" fitWidth="104.0" pickOnBounds="true" preserveRatio="true" />
+                                                         </children>
+                                                      </StackPane>
+                                                      <Button fx:id="InsertImageMember" maxWidth="Infinity" minWidth="126.0" mnemonicParsing="false" onAction="#InsertImageMember" styleClass="btn-neutral" text="Upload Photo" />
+                                                   </children>
+                                                </VBox>
+
+                                                <GridPane hgap="10.0" minWidth="0.0" vgap="9.0" HBox.hgrow="ALWAYS">
+                                                   <columnConstraints>
+                                                      <ColumnConstraints minWidth="64.0" prefWidth="68.0" />
+                                                      <ColumnConstraints hgrow="ALWAYS" prefWidth="150.0" />
+                                                      <ColumnConstraints minWidth="56.0" prefWidth="60.0" />
+                                                      <ColumnConstraints hgrow="ALWAYS" prefWidth="150.0" />
+                                                      <ColumnConstraints minWidth="58.0" prefWidth="62.0" />
+                                                      <ColumnConstraints hgrow="ALWAYS" prefWidth="150.0" />
+                                                   </columnConstraints>
+                                                   <children>
+                                                      <Label styleClass="field-label" text="Member ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                      <TextField fx:id="members_memberid" prefHeight="34.0" promptText="MID-1" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                      <Label styleClass="field-label" text="Name" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                                                      <TextField fx:id="members_name" prefHeight="34.0" promptText="Full name" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+
+                                                      <Label styleClass="field-label" text="Email" GridPane.columnIndex="4" GridPane.rowIndex="0" />
+                                                      <TextField fx:id="members_email" prefHeight="34.0" promptText="member@gym.com" GridPane.columnIndex="5" GridPane.rowIndex="0" />
+
+                                                      <Label styleClass="field-label" text="Phone" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                      <TextField fx:id="members_phone" prefHeight="34.0" promptText="Phone number" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                      <Label styleClass="field-label" text="Gender" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                                                      <ComboBox fx:id="members_gender" maxWidth="Infinity" prefHeight="34.0" promptText="Gender" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+
+                                                      <Label styleClass="field-label" text="Schedule" GridPane.columnIndex="4" GridPane.rowIndex="1" />
+                                                      <ComboBox fx:id="members_schedule" maxWidth="Infinity" prefHeight="34.0" promptText="Schedule" GridPane.columnIndex="5" GridPane.rowIndex="1" />
+
+                                                      <Label styleClass="field-label" text="Start Date" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                      <DatePicker fx:id="members_startDate" maxWidth="Infinity" prefHeight="34.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                      <Label styleClass="field-label" text="End Date" GridPane.columnIndex="2" GridPane.rowIndex="2" />
+                                                      <DatePicker fx:id="members_endDate" maxWidth="Infinity" prefHeight="34.0" GridPane.columnIndex="3" GridPane.rowIndex="2" />
+
+                                                      <Label styleClass="field-label" text="Status" GridPane.columnIndex="4" GridPane.rowIndex="2" />
+                                                      <ComboBox fx:id="members_status" maxWidth="Infinity" prefHeight="34.0" promptText="Status" GridPane.columnIndex="5" GridPane.rowIndex="2" />
+
+                                                      <Label styleClass="field-label" text="Address" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                      <TextArea fx:id="members_address" maxHeight="42.0" minHeight="38.0" prefHeight="38.0" prefRowCount="1" promptText="Street address" wrapText="true" GridPane.columnIndex="1" GridPane.columnSpan="5" GridPane.rowIndex="3" />
+                                                   </children>
+                                                </GridPane>
+                                             </children>
+                                          </HBox>
+
+                                          <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                                             <children>
+                                                <Button fx:id="members_clear" mnemonicParsing="false" onAction="#members_clear" prefHeight="36.0" prefWidth="104.0" styleClass="btn-neutral" text="Clear" />
+                                                <Button fx:id="members_delete" mnemonicParsing="false" onAction="#members_delete" prefHeight="36.0" prefWidth="104.0" styleClass="btn-danger" text="Delete" />
+                                                <Button fx:id="members_update" mnemonicParsing="false" onAction="#members_update" prefHeight="36.0" prefWidth="110.0" styleClass="btn-secondary" text="Update" />
+                                                <Button fx:id="members_add" mnemonicParsing="false" onAction="#members_add" prefHeight="36.0" prefWidth="120.0" styleClass="btn-primary" text="Add Member" />
+                                             </children>
+                                          </HBox>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </AnchorPane>
+                           </children>
+                        </VBox>
+                     </children>
+                  </AnchorPane>
+
+                  <AnchorPane fx:id="payment_form" styleClass="app-canvas" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                     <children>
+                        <VBox spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                           <padding>
+                              <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+                           </padding>
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                 <children>
+                                    <VBox spacing="2.0">
+                                       <children>
+                                          <Label styleClass="page-title" text="Payment &amp; Billing" />
+                                          <Label styleClass="muted-text" text="Select a member, apply discounts, and settle membership payments" />
+                                       </children>
+                                    </VBox>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <TextField fx:id="payment_Search" prefHeight="36.0" prefWidth="250.0" promptText="Search member payments..." />
+                                 </children>
+                              </HBox>
+
+                              <HBox spacing="18.0" VBox.vgrow="ALWAYS">
+                                 <children>
+                                    <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                                       <padding>
+                                          <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                                       </padding>
+                                       <children>
+                                          <TableView fx:id="payment_table" onMouseClicked="#paymentSelect" VBox.vgrow="ALWAYS">
+                                             <columnResizePolicy>
+                                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                                             </columnResizePolicy>
+                                             <columns>
+                                                <TableColumn fx:id="payment_col_memberid" prefWidth="68.0" text="ID" />
+                                                <TableColumn fx:id="payment_col_name" prefWidth="112.0" text="Name" />
+                                                <TableColumn fx:id="payment_col_email" prefWidth="144.0" text="Email" />
+                                                <TableColumn fx:id="payment_col_startDate" prefWidth="88.0" text="Start Date" />
+                                                <TableColumn fx:id="payment_col_endDate" prefWidth="88.0" text="End Date" />
+                                                <TableColumn fx:id="payment_col_status" prefWidth="72.0" text="Status" />
+                                             </columns>
+                                          </TableView>
+                                       </children>
+                                    </VBox>
+
+                                    <VBox maxWidth="360.0" minWidth="310.0" prefWidth="340.0" spacing="12.0" styleClass="checkout-card">
+                                       <padding>
+                                          <Insets bottom="20.0" left="20.0" right="20.0" top="18.0" />
+                                       </padding>
+                                       <children>
+                                          <Label styleClass="section-title" text="Checkout Summary" />
+                                          <HBox alignment="CENTER">
+                                             <children>
+                                                <StackPane maxHeight="104.0" maxWidth="104.0" minHeight="104.0" minWidth="104.0" styleClass="photo-frame">
+                                                   <children>
+                                                      <FontAwesomeIconView fill="#cbd5e1" glyphName="USER" size="38" />
+                                                      <ImageView fx:id="payment_image_view" fitHeight="96.0" fitWidth="96.0" pickOnBounds="true" preserveRatio="true" />
+                                                   </children>
+                                                </StackPane>
+                                             </children>
+                                          </HBox>
+
+                                          <GridPane hgap="10.0" vgap="9.0">
+                                             <columnConstraints>
+                                                <ColumnConstraints minWidth="74.0" prefWidth="78.0" />
+                                                <ColumnConstraints hgrow="ALWAYS" />
+                                             </columnConstraints>
+                                             <children>
+                                                <Label styleClass="field-label" text="Member ID" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <ComboBox fx:id="payment_memberid" maxWidth="Infinity" onAction="#payment_memberid" prefHeight="34.0" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="field-label" text="Name" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <ComboBox fx:id="payment_name" maxWidth="Infinity" onAction="#payment_name" prefHeight="34.0" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="field-label" text="Method" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <ComboBox fx:id="payment_method" maxWidth="Infinity" onAction="#paymentMethodChanged" prefHeight="34.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <Label styleClass="field-label" text="Discount" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                <ComboBox fx:id="payment_discount" maxWidth="Infinity" onAction="#paymentDiscountChanged" prefHeight="34.0" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                <Label styleClass="field-label" text="Amount" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                                <TextField fx:id="payment_amount" onAction="#payment_amount" prefHeight="34.0" promptText="\$0.00" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                                             </children>
+                                          </GridPane>
+
+                                          <VBox spacing="6.0" styleClass="summary-box">
+                                             <children>
+                                                <HBox alignment="CENTER_LEFT">
+                                                   <children>
+                                                      <Label styleClass="field-label" text="Total Due" />
+                                                      <Region HBox.hgrow="ALWAYS" />
+                                                      <Label fx:id="payment_total" styleClass="summary-value" text="\$0.00" />
+                                                   </children>
+                                                </HBox>
+                                                <HBox alignment="CENTER_LEFT">
+                                                   <children>
+                                                      <Label styleClass="field-label" text="Change" />
+                                                      <Region HBox.hgrow="ALWAYS" />
+                                                      <Label fx:id="payment_change" styleClass="summary-value-accent" text="\$0.00" />
+                                                   </children>
+                                                </HBox>
+                                             </children>
+                                          </VBox>
+
+                                          <Region VBox.vgrow="ALWAYS" />
+                                          <Button fx:id="payFull" maxWidth="Infinity" mnemonicParsing="false" onAction="#payFull" prefHeight="42.0" styleClass="btn-primary" text="Complete Payment" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </AnchorPane>
+
+                  <AnchorPane fx:id="settings_form" styleClass="app-canvas" visible="false" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                     <children>
+                        <VBox spacing="20.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                           <padding>
+                              <Insets bottom="24.0" left="28.0" right="28.0" top="22.0" />
+                           </padding>
+                           <children>
+                              <VBox spacing="2.0">
+                                 <children>
+                                    <Label styleClass="page-title" text="Settings &amp; Account" />
+                                    <Label styleClass="muted-text" text="Manage your profile, security settings, and application info" />
+                                 </children>
+                              </VBox>
+
+                              <HBox alignment="CENTER_LEFT" maxWidth="920.0" spacing="16.0" styleClass="card">
+                                 <padding>
+                                    <Insets bottom="18.0" left="22.0" right="22.0" top="18.0" />
+                                 </padding>
+                                 <children>
+                                    <StackPane styleClass="avatar-circle">
+                                       <children>
+                                          <FontAwesomeIconView fill="#059669" glyphName="USER" size="22" />
+                                       </children>
+                                    </StackPane>
+                                    <VBox spacing="2.0">
+                                       <children>
+                                          <Label styleClass="muted-text" text="Signed in as" />
+                                          <Label fx:id="accountName" styleClass="section-title" text="Administrator" />
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+
+                              <GridPane hgap="18.0" maxWidth="920.0" vgap="18.0">
+                                 <columnConstraints>
+                                    <ColumnConstraints percentWidth="50.0" />
+                                    <ColumnConstraints percentWidth="50.0" />
+                                 </columnConstraints>
+                                 <children>
+                                    <Button fx:id="myProf" maxWidth="Infinity" mnemonicParsing="false" onAction="#myProf" prefHeight="104.0" styleClass="settings-card" text="My Profile" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                       <graphic>
+                                          <FontAwesomeIconView fill="#10b981" glyphName="ID_CARD" size="22" />
+                                       </graphic>
+                                    </Button>
+                                    <Button fx:id="changePass" maxWidth="Infinity" mnemonicParsing="false" onAction="#changePass" prefHeight="104.0" styleClass="settings-card" text="Change Password" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                       <graphic>
+                                          <FontAwesomeIconView fill="#3b82f6" glyphName="LOCK" size="22" />
+                                       </graphic>
+                                    </Button>
+                                    <Button fx:id="recoveryAccount" maxWidth="Infinity" mnemonicParsing="false" onAction="#recoveryAccount" prefHeight="104.0" styleClass="settings-card" text="About Application" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                       <graphic>
+                                          <FontAwesomeIconView fill="#64748b" glyphName="INFO_CIRCLE" size="22" />
+                                       </graphic>
+                                    </Button>
+                                    <Button fx:id="deleteAccount" maxWidth="Infinity" mnemonicParsing="false" onAction="#deleteAccount" prefHeight="104.0" styleClass="settings-card-danger" text="Delete Account" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                       <graphic>
+                                          <FontAwesomeIconView fill="#ef4444" glyphName="TRASH" size="22" />
+                                       </graphic>
+                                    </Button>
+                                 </children>
+                              </GridPane>
+                           </children>
+                        </VBox>
+                     </children>
+                  </AnchorPane>
+               </children>
+            </AnchorPane>
+         </center>
+</BorderPane>
