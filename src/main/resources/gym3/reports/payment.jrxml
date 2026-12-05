@@ -202,8 +202,8 @@ WHERE memberid = $P{memberId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{memberid}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="198" y="0" width="47" height="20" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="198" y="0" width="80" height="20" uuid="341f5ab8-c7e6-4138-b89b-0680e3cc7324">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Name"/>
 				</reportElement>
 				<textElement textAlignment="Center">
@@ -211,8 +211,8 @@ WHERE memberid = $P{memberId}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="245" y="0" width="100" height="20" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d">
+			<textField textAdjust="StretchHeight">
+				<reportElement x="278" y="0" width="67" height="20" uuid="d21d9e81-f742-4b36-ac4f-dc964763e18d">
 					<property name="net.sf.jasperreports.export.csv.column.name" value="Address"/>
 				</reportElement>
 				<textElement textAlignment="Center">

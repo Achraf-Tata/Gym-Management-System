@@ -109,8 +109,9 @@ class ReportExportTest {
         String csv = new String(export(data, "csv"), StandardCharsets.UTF_8);
         assertThat(csv).contains(name);
         assertThat(workbookCells(export(data, "xlsx"))).contains(name);
-        assertThat(new String(export(data, "html"), StandardCharsets.UTF_8))
-                .contains("<html", "<table", name);
+        String html = new String(export(data, "html"), StandardCharsets.UTF_8);
+        assertThat(html).contains("<html", "<table");
+        assertThat(html.replace("<br/>", " ").replaceAll("\\s+", " ")).contains(name);
     }
 
     private byte[] export(ReportData data, String extension) throws Exception {
