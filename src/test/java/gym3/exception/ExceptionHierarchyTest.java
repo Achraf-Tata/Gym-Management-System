@@ -14,6 +14,7 @@ class ExceptionHierarchyTest {
         assertThat(new ValidationException("invalid input")).isInstanceOf(RuntimeException.class);
         assertThat(new AuthenticationException("bad credentials")).isInstanceOf(RuntimeException.class);
         assertThat(new EntityNotFoundException("missing entity")).isInstanceOf(RuntimeException.class);
+        assertThat(new ReportException("report failed")).isInstanceOf(RuntimeException.class);
     }
 
     @Test
@@ -37,5 +38,10 @@ class ExceptionHierarchyTest {
         EntityNotFoundException notFoundException = new EntityNotFoundException("Plan missing", notFoundCause);
         assertThat(notFoundException.getMessage()).isEqualTo("Plan missing");
         assertThat(notFoundException.getCause()).isSameAs(notFoundCause);
+
+        RuntimeException reportCause = new RuntimeException("Jasper failure");
+        ReportException reportException = new ReportException("Export failed", reportCause);
+        assertThat(reportException.getMessage()).isEqualTo("Export failed");
+        assertThat(reportException.getCause()).isSameAs(reportCause);
     }
 }

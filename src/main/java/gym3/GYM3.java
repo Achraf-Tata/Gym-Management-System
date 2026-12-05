@@ -1,27 +1,25 @@
 package gym3;
 
+import gym3.config.ServiceFactory;
+import gym3.util.SceneNavigator;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class GYM3 extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        Parent root = FXMLLoader.load(getClass().getResource("/gym3/view/Login.fxml"));
+        ServiceFactory serviceFactory = new ServiceFactory();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/gym3/view/Login.fxml"));
+        loader.setControllerFactory(serviceFactory::createController);
+        Parent root = loader.load();
 
-        Scene scene = new Scene(root);
-
-        stage.setTitle("Gym Management System");
-        stage.setScene(scene);
+        SceneNavigator.initializeStage(stage, root, "Gym Management System");
         stage.show();
     }
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String[] args) {
         launch(args);
     }

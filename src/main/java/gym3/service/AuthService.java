@@ -6,36 +6,45 @@ import gym3.model.SignupDTO;
 import gym3.model.User;
 import gym3.model.data;
 import gym3.repository.UserRepository;
-import org.mindrot.jbcrypt.BCrypt;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import gym3.service.notification.NotificationChannel;
+import gym3.service.notification.NotificationFactory;
+import gym3.service.notification.NotificationSender;
+import gym3.service.security.BCryptPasswordEncoder;
+import gym3.service.security.PasswordEncoder;
 
 import java.util.Optional;
 
 public class AuthService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(AuthService.class);
-
     private final UserRepository userRepository;
-    private final EmailNotificationService emailNotifications;
+    private final NotificationSender notificationSender;
+    private final PasswordEncoder passwordEncoder;
 
     public AuthService() {
         this(ServiceFactory.repositories().userRepository());
     }
 
     public AuthService(UserRepository userRepository) {
-        this(userRepository, new EmailNotificationService());
+        this(userRepository, new NotificationFactory().create(NotificationChannel.EMAIL));
     }
 
-    AuthService(UserRepository userRepository, EmailNotificationService emailNotifications) {
+    public AuthService(UserRepository userRepository, NotificationSender notificationSender) {
+        this(userRepository, notificationSender, new BCryptPasswordEncoder());
+    }
+
+    public AuthService(UserRepository userRepository, NotificationSender notificationSender, PasswordEncoder passwordEncoder) {
         if (userRepository == null) {
             throw new ValidationException("UserRepository cannot be null");
         }
-        if (emailNotifications == null) {
-            throw new ValidationException("EmailNotificationService cannot be null");
+        if (notificationSender == null) {
+            throw new ValidationException("NotificationSender cannot be null");
+        }
+        if (passwordEncoder == null) {
+            throw new ValidationException("PasswordEncoder cannot be null");
         }
         this.userRepository = userRepository;
-        this.emailNotifications = emailNotifications;
+        this.notificationSender = notificationSender;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public boolean authenticate(String email, String plainPassword) {
@@ -64,7 +73,7 @@ public class AuthService {
         if (username.trim().isEmpty() || email.trim().isEmpty() || password.isEmpty()) {
             return false;
         }
-        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+        String hashedPassword = passwordEncoder.encode(password);
         return userRepository.save(new User(username.trim(), email.trim(), hashedPassword));
     }
 
@@ -75,7 +84,7 @@ public class AuthService {
         if (!register(signup.username(), signup.email(), signup.password())) {
             return false;
         }
-        emailNotifications.sendWelcome(signup.email().trim(), signup.username().trim());
+        notificationSender.sendWelcome(signup.email().trim(), signup.username().trim());
         return true;
     }
 
@@ -100,10 +109,10 @@ public class AuthService {
             return false;
         }
         User user = account.get();
-        if (!userRepository.replacePassword(user, BCrypt.hashpw(newPassword, BCrypt.gensalt()))) {
+        if (!userRepository.replacePassword(user, passwordEncoder.encode(newPassword))) {
             return false;
         }
-        emailNotifications.sendPasswordUpdated(user.getEmail(), user.getUsername());
+        notificationSender.sendPasswordUpdated(user.getEmail(), user.getUsername());
         return true;
     }
 
@@ -111,16 +120,12 @@ public class AuthService {
         if (candidate == null || storedPassword == null) {
             return false;
         }
-
-        if (storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$")) {
-            try {
-                return BCrypt.checkpw(candidate, storedPassword);
-            } catch (IllegalArgumentException e) {
-                LOGGER.warn("Malformed password hash encountered during verification", e);
-                return false;
-            }
+        if (BCryptPasswordEncoder.isBcryptHash(storedPassword)) {
+            return passwordEncoder.matches(candidate, storedPassword);
         }
-
+        if (passwordEncoder.matches(candidate, storedPassword)) {
+            return true;
+        }
         return storedPassword.equals(candidate);
     }
 }

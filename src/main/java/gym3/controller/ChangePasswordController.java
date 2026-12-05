@@ -1,22 +1,17 @@
 package gym3.controller;
 
-import gym3.exception.DatabaseException;
-import gym3.service.AuthService;
+import gym3.exception.*;
 import gym3.model.data;
-import gym3.util.DialogHelper;
-import gym3.util.SceneNavigator;
+import gym3.service.AuthService;
+import gym3.util.*;
 import javafx.event.ActionEvent;
-import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
+import javafx.fxml.*;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import org.slf4j.*;
 
 import java.net.URL;
 import java.util.ResourceBundle;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class ChangePasswordController implements Initializable {
     private static final Logger LOG = LoggerFactory.getLogger(ChangePasswordController.class);
@@ -34,18 +29,19 @@ public class ChangePasswordController implements Initializable {
     @FXML
     private Label status;
 
-    private final AuthService authService = new AuthService();
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
+    private final AuthService authService;
+    private final SceneNavigator sceneNavigator;
+
+    public ChangePasswordController(AuthService authService, SceneNavigator sceneNavigator) {
+        if (authService == null || sceneNavigator == null) {
+            throw new ValidationException("ChangePasswordController dependencies cannot be null");
+        }
+        this.authService = authService;
+        this.sceneNavigator = sceneNavigator;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        goToSettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        goToSettings.setOnMouseEntered(e -> goToSettings.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        goToSettings.setOnMouseExited(e -> goToSettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        PassChange.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        PassChange.setOnMouseEntered(e -> PassChange.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        PassChange.setOnMouseExited(e -> PassChange.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
     }
 
     @FXML

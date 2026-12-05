@@ -2,7 +2,7 @@ package gym3.model.domain;
 
 import java.util.Objects;
 
-public final class Admin extends GymAccount {
+public final class Admin extends GymAccount implements Authenticatable, Notifiable {
     public Admin(String username, String email) {
         super(email, username, email, null, null);
     }

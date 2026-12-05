@@ -1,10 +1,13 @@
 package gym3.model.domain;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-public final class Member extends GymAccount {
+public final class Member extends GymAccount implements Notifiable, Payable, Exportable {
     private final Integer id;
     private final String address;
     private final ScheduleFlyweight scheduleSlot;
@@ -93,6 +96,23 @@ public final class Member extends GymAccount {
 
     public static Member restore(MemberSnapshot snapshot) {
         return snapshot.restore();
+    }
+
+    @Override
+    public Map<String, String> toExportRow() {
+        Map<String, String> row = new LinkedHashMap<>();
+        row.put("Member ID", memberId());
+        row.put("Name", name());
+        row.put("Email", Objects.toString(email(), ""));
+        row.put("Phone", Objects.toString(phone(), ""));
+        row.put("Gender", Objects.toString(gender(), ""));
+        row.put("Address", Objects.toString(address, ""));
+        row.put("Schedule", Objects.toString(schedule(), ""));
+        row.put("Start Date", Objects.toString(startDate, ""));
+        row.put("End Date", Objects.toString(endDate, ""));
+        row.put("Price", Objects.toString(price, ""));
+        row.put("Status", Objects.toString(status, ""));
+        return Collections.unmodifiableMap(row);
     }
 
     @Override

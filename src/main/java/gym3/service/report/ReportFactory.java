@@ -8,16 +8,16 @@ import java.util.function.Function;
 
 public class ReportFactory {
 
-    private final Map<ReportType, Function<JasperReportLoader, Report>> creators = new EnumMap<>(ReportType.class);
-    private final JasperReportLoader defaultLoader;
+    private final Map<ReportType, Function<ReportLoader, Report>> creators = new EnumMap<>(ReportType.class);
+    private final ReportLoader defaultLoader;
 
     public ReportFactory() {
         this(new JasperReportLoader());
     }
 
-    public ReportFactory(JasperReportLoader defaultLoader) {
+    public ReportFactory(ReportLoader defaultLoader) {
         if (defaultLoader == null) {
-            throw new ValidationException("JasperReportLoader cannot be null");
+            throw new ValidationException("ReportLoader cannot be null");
         }
         this.defaultLoader = defaultLoader;
         creators.put(ReportType.COACH_LIST, CoachListReport::new);
@@ -29,14 +29,14 @@ public class ReportFactory {
         return create(type, defaultLoader);
     }
 
-    public Report create(ReportType type, JasperReportLoader loader) {
+    public Report create(ReportType type, ReportLoader loader) {
         if (type == null) {
             throw new ValidationException("Report type cannot be null");
         }
         if (loader == null) {
-            throw new ValidationException("JasperReportLoader cannot be null");
+            throw new ValidationException("ReportLoader cannot be null");
         }
-        Function<JasperReportLoader, Report> creator = creators.get(type);
+        Function<ReportLoader, Report> creator = creators.get(type);
         if (creator == null) {
             throw new ValidationException("Unsupported report type: " + type);
         }

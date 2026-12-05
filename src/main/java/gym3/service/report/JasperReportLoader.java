@@ -1,10 +1,11 @@
 package gym3.service.report;
 
 import gym3.config.DatabaseConnectionManager;
-import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperFillManager;
+import gym3.exception.ReportException;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JRTextElement;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.xml.JRXmlLoader;
 
 import java.io.IOException;
@@ -14,7 +15,8 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-public class JasperReportLoader {
+public class JasperReportLoader implements ReportLoader {
+    @Override
     public ReportData load(String resourcePath, Map<String, Object> parameters) {
         try (InputStream template = getClass().getResourceAsStream(resourcePath)) {
             if (template == null) {
@@ -28,7 +30,7 @@ public class JasperReportLoader {
                 return new ReportData(JasperFillManager.fillReport(report, new HashMap<>(parameters), connection));
             }
         } catch (IOException | SQLException | JRException e) {
-            throw new IllegalStateException("Could not prepare report " + resourcePath, e);
+            throw new ReportException("Could not prepare report " + resourcePath, e);
         }
     }
 }

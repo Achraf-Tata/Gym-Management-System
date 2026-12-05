@@ -10,6 +10,9 @@ import gym3.repository.MemberRepository;
 import gym3.service.discount.DiscountStrategy;
 import gym3.service.discount.DiscountStrategyFactory;
 import gym3.service.discount.NoDiscount;
+import gym3.service.notification.NotificationChannel;
+import gym3.service.notification.NotificationFactory;
+import gym3.service.notification.NotificationSender;
 import gym3.service.payment.PaymentProcessor;
 import gym3.service.payment.PaymentProcessorFactory;
 import org.slf4j.Logger;
@@ -22,31 +25,31 @@ public class BillingService {
     private final PaymentProcessorFactory processorFactory;
     private final DiscountStrategyFactory discountFactory;
     private final MemberRepository memberRepository;
-    private final EmailNotificationService emailNotificationService;
+    private final NotificationSender notificationSender;
     private final ReportService reportService;
 
     public BillingService() {
         this(new PaymentProcessorFactory(), new DiscountStrategyFactory(), ServiceFactory.repositories().memberRepository(),
-                new EmailNotificationService(), new ReportService());
+                new NotificationFactory().create(NotificationChannel.EMAIL), new ReportService());
     }
 
     public BillingService(PaymentProcessorFactory processorFactory, MemberRepository memberRepository,
-                          EmailNotificationService emailNotificationService, ReportService reportService) {
+                          NotificationSender notificationSender, ReportService reportService) {
         this(processorFactory, new DiscountStrategyFactory(), memberRepository,
-                emailNotificationService, reportService);
+                notificationSender, reportService);
     }
 
     public BillingService(PaymentProcessorFactory processorFactory, DiscountStrategyFactory discountFactory,
-                          MemberRepository memberRepository, EmailNotificationService emailNotificationService,
+                          MemberRepository memberRepository, NotificationSender notificationSender,
                           ReportService reportService) {
         if (processorFactory == null || discountFactory == null || memberRepository == null
-                || emailNotificationService == null || reportService == null) {
+                || notificationSender == null || reportService == null) {
             throw new ValidationException("BillingService dependencies cannot be null");
         }
         this.processorFactory = processorFactory;
         this.discountFactory = discountFactory;
         this.memberRepository = memberRepository;
-        this.emailNotificationService = emailNotificationService;
+        this.notificationSender = notificationSender;
         this.reportService = reportService;
     }
 
@@ -104,7 +107,7 @@ public class BillingService {
             String email = memberRepository.findEmailByMemberId(request.getMemberId());
             if (email != null && !email.trim().isEmpty()) {
                 String recipientName = request.getMemberName() != null ? request.getMemberName() : "";
-                emailNotificationService.sendPaymentConfirmation(email, recipientName);
+                notificationSender.sendPaymentConfirmation(email, recipientName);
             }
 
             try {

@@ -1,8 +1,11 @@
 package gym3.model.domain;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
-public final class Coach extends GymAccount {
+public final class Coach extends GymAccount implements Notifiable, Exportable {
     private final String address;
     private final String status;
     private final String picture;
@@ -28,6 +31,18 @@ public final class Coach extends GymAccount {
 
     public String picture() {
         return picture;
+    }
+
+    @Override
+    public Map<String, String> toExportRow() {
+        Map<String, String> row = new LinkedHashMap<>();
+        row.put("Coach ID", coachId());
+        row.put("Name", name());
+        row.put("Address", Objects.toString(address, ""));
+        row.put("Gender", Objects.toString(gender(), ""));
+        row.put("Phone", Objects.toString(phone(), ""));
+        row.put("Status", Objects.toString(status, ""));
+        return Collections.unmodifiableMap(row);
     }
 
     @Override
