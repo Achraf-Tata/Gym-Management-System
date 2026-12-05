@@ -33,6 +33,8 @@ public class DatabaseConnectionManager {
 
         Properties props = loadProperties(configFileName);
         if ("application.properties".equals(configFileName)) {
+            props.setProperty("db.url",
+                    System.getenv().getOrDefault("GYM_DB_URL", props.getProperty("db.url", "")));
             props.setProperty("db.username",
                     System.getenv().getOrDefault("GYM_DB_USER", props.getProperty("db.username", "")));
             props.setProperty("db.password",
