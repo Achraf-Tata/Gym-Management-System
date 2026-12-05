@@ -31,8 +31,8 @@ class PlanBundleTest {
         PlanRegistry registry = new PlanRegistry();
         registry.registerPlan("PAIR", new PlanBundle("Pair", List.of(new StandardPlan(), new StandardPlan())));
 
-        assertThat(registry.createPlan("PAIR", 2500).getPrice()).isEqualTo(2500);
-        assertThat(registry.createPlan("PAIR").getPrice()).isEqualTo(3000);
+        assertThat(registry.createPlan("PAIR", 85).getPrice()).isEqualTo(85);
+        assertThat(registry.createPlan("PAIR").getPrice()).isEqualTo(100);
         assertThatThrownBy(() -> new PlanBundle("Empty", List.of())).isInstanceOf(ValidationException.class);
     }
 }

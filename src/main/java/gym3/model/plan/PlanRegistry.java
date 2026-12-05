@@ -23,7 +23,7 @@ public class PlanRegistry {
         registerPlan(ANNUAL_PLAN, new AnnualPlan());
 
         MembershipPlan promo = standard.copy();
-        promo.setPrice(1200.0);
+        promo.setPrice(40.0);
         promo.setDescription("Promotional monthly gym membership offer");
         registerPlan(PROMO_MONTHLY_PLAN, promo);
     }
