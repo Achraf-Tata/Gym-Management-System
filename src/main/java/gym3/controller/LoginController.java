@@ -1,6 +1,7 @@
 package gym3.controller;
 
 import gym3.exception.DatabaseException;
+import gym3.exception.ValidationException;
 import gym3.service.AuthService;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
@@ -30,15 +31,21 @@ public class LoginController implements Initializable {
     @FXML
     private Label status;
 
-    private final EmailValidator emailValidator = new EmailValidator();
-    private final AuthService authService = new AuthService();
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
+    private final EmailValidator emailValidator;
+    private final AuthService authService;
+    private final SceneNavigator sceneNavigator;
+
+    public LoginController(AuthService authService, EmailValidator emailValidator, SceneNavigator sceneNavigator) {
+        if (authService == null || emailValidator == null || sceneNavigator == null) {
+            throw new ValidationException("LoginController dependencies cannot be null");
+        }
+        this.authService = authService;
+        this.emailValidator = emailValidator;
+        this.sceneNavigator = sceneNavigator;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        doLogin.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        doLogin.setOnMouseEntered(e -> doLogin.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-        doLogin.setOnMouseExited(e -> doLogin.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
     }
 
     @FXML

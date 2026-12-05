@@ -1,6 +1,7 @@
 package gym3.controller;
 
 import gym3.exception.DatabaseException;
+import gym3.exception.ValidationException;
 import gym3.service.PasswordResetService;
 import gym3.util.DialogHelper;
 import gym3.util.SceneNavigator;
@@ -52,31 +53,23 @@ public class ForgetPasswordController implements Initializable {
     private PasswordField pass2;
 
 
-    private final PasswordResetService passwordReset = new PasswordResetService();
-    private final EmailValidator emailValidator = new EmailValidator();
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
+    private final PasswordResetService passwordReset;
+    private final EmailValidator emailValidator;
+    private final SceneNavigator sceneNavigator;
+
+    public ForgetPasswordController(PasswordResetService passwordReset,
+                                    EmailValidator emailValidator,
+                                    SceneNavigator sceneNavigator) {
+        if (passwordReset == null || emailValidator == null || sceneNavigator == null) {
+            throw new ValidationException("ForgetPasswordController dependencies cannot be null");
+        }
+        this.passwordReset = passwordReset;
+        this.emailValidator = emailValidator;
+        this.sceneNavigator = sceneNavigator;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        doSendOtp.setStyle("-fx-background-color: black; -fx-text-fill: white;");
-        doSendOtp.setOnMouseEntered(e -> doSendOtp.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        doSendOtp.setOnMouseExited(e -> doSendOtp.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
-
-        backtoLogin.setStyle("-fx-background-color: black; -fx-text-fill: white;");
-        backtoLogin.setOnMouseEntered(e -> backtoLogin.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        backtoLogin.setOnMouseExited(e -> backtoLogin.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
-
-        conformOTP.setStyle("-fx-background-color: black; -fx-text-fill: white;");
-        conformOTP.setOnMouseEntered(e -> conformOTP.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        conformOTP.setOnMouseExited(e -> conformOTP.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
-
-        goBacktoLogin.setStyle("-fx-background-color: black; -fx-text-fill: white;");
-        goBacktoLogin.setOnMouseEntered(e -> goBacktoLogin.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        goBacktoLogin.setOnMouseExited(e -> goBacktoLogin.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
-
-        newPassSave.setStyle("-fx-background-color: black; -fx-text-fill: white;");
-        newPassSave.setOnMouseEntered(e -> newPassSave.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        newPassSave.setOnMouseExited(e -> newPassSave.setStyle("-fx-background-color: black; -fx-text-fill: white;"));
     }
 
     @FXML

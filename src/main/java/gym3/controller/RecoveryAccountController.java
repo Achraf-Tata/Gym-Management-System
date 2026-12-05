@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.ValidationException;
 import gym3.util.SceneNavigator;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -17,13 +18,17 @@ public class RecoveryAccountController implements Initializable {
     @FXML
     private Button gotosettings;
 
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
+    private final SceneNavigator sceneNavigator;
+
+    public RecoveryAccountController(SceneNavigator sceneNavigator) {
+        if (sceneNavigator == null) {
+            throw new ValidationException("SceneNavigator cannot be null");
+        }
+        this.sceneNavigator = sceneNavigator;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        gotosettings.setOnMouseEntered(e -> gotosettings.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        gotosettings.setOnMouseExited(e -> gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
     }
 
     @FXML

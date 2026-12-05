@@ -1,6 +1,7 @@
 package gym3.controller;
 
 import gym3.exception.DatabaseException;
+import gym3.exception.ValidationException;
 import gym3.model.SignupDTO;
 import gym3.service.AuthService;
 import gym3.util.DialogHelper;
@@ -23,9 +24,18 @@ public class SignupController implements Initializable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SignupController.class);
 
-    private final AuthService authService = new AuthService();
-    private final EmailValidator emailValidator = new EmailValidator();
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
+    private final AuthService authService;
+    private final EmailValidator emailValidator;
+    private final SceneNavigator sceneNavigator;
+
+    public SignupController(AuthService authService, EmailValidator emailValidator, SceneNavigator sceneNavigator) {
+        if (authService == null || emailValidator == null || sceneNavigator == null) {
+            throw new ValidationException("SignupController dependencies cannot be null");
+        }
+        this.authService = authService;
+        this.emailValidator = emailValidator;
+        this.sceneNavigator = sceneNavigator;
+    }
 
     @FXML
     private Button goBack;
@@ -42,13 +52,6 @@ public class SignupController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        goBack.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        goBack.setOnMouseEntered(e -> goBack.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        goBack.setOnMouseExited(e -> goBack.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        gotologin.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        gotologin.setOnMouseEntered(e -> gotologin.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        gotologin.setOnMouseExited(e -> gotologin.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
     }
 
     @FXML

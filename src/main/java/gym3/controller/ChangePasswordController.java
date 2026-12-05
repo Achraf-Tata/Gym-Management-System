@@ -1,6 +1,7 @@
 package gym3.controller;
 
 import gym3.exception.DatabaseException;
+import gym3.exception.ValidationException;
 import gym3.service.AuthService;
 import gym3.model.data;
 import gym3.util.DialogHelper;
@@ -34,18 +35,19 @@ public class ChangePasswordController implements Initializable {
     @FXML
     private Label status;
 
-    private final AuthService authService = new AuthService();
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
+    private final AuthService authService;
+    private final SceneNavigator sceneNavigator;
+
+    public ChangePasswordController(AuthService authService, SceneNavigator sceneNavigator) {
+        if (authService == null || sceneNavigator == null) {
+            throw new ValidationException("ChangePasswordController dependencies cannot be null");
+        }
+        this.authService = authService;
+        this.sceneNavigator = sceneNavigator;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        goToSettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        goToSettings.setOnMouseEntered(e -> goToSettings.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        goToSettings.setOnMouseExited(e -> goToSettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
-        PassChange.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        PassChange.setOnMouseEntered(e -> PassChange.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        PassChange.setOnMouseExited(e -> PassChange.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
     }
 
     @FXML

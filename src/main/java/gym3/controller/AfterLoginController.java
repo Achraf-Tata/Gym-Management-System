@@ -1,5 +1,6 @@
 package gym3.controller;
 
+import gym3.exception.ValidationException;
 import gym3.model.IncomeSummary;
 import gym3.model.data;
 import gym3.model.domain.Coach;
@@ -36,6 +37,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
@@ -54,6 +56,7 @@ import java.net.URL;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.function.Function;
 
@@ -250,14 +253,37 @@ public class AfterLoginController implements Initializable {
 
     private static final List<String> GENDERS = List.of("Male", "Female", "Others");
 
-    private final CoachService coachService = new CoachService();
-    private final MemberService memberService = new MemberService();
-    private final UserProfileService userProfileService = new UserProfileService();
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
-    private final ReportService reportService = new ReportService();
-    private final PaymentProcessorFactory processorFactory = new PaymentProcessorFactory();
-    private final DiscountStrategyFactory discountFactory = new DiscountStrategyFactory();
-    private final BillingService billingService = new BillingService();
+    private final CoachService coachService;
+    private final MemberService memberService;
+    private final UserProfileService userProfileService;
+    private final SceneNavigator sceneNavigator;
+    private final ReportService reportService;
+    private final PaymentProcessorFactory processorFactory;
+    private final DiscountStrategyFactory discountFactory;
+    private final BillingService billingService;
+
+    public AfterLoginController(CoachService coachService,
+                                MemberService memberService,
+                                UserProfileService userProfileService,
+                                SceneNavigator sceneNavigator,
+                                ReportService reportService,
+                                PaymentProcessorFactory processorFactory,
+                                DiscountStrategyFactory discountFactory,
+                                BillingService billingService) {
+        if (coachService == null || memberService == null || userProfileService == null
+                || sceneNavigator == null || reportService == null || processorFactory == null
+                || discountFactory == null || billingService == null) {
+            throw new ValidationException("AfterLoginController dependencies cannot be null");
+        }
+        this.coachService = coachService;
+        this.memberService = memberService;
+        this.userProfileService = userProfileService;
+        this.sceneNavigator = sceneNavigator;
+        this.reportService = reportService;
+        this.processorFactory = processorFactory;
+        this.discountFactory = discountFactory;
+        this.billingService = billingService;
+    }
 
     private final ObservableList<CoachRow> coachListData = FXCollections.observableArrayList();
     private final ObservableList<MemberRow> memberListData = FXCollections.observableArrayList();
@@ -295,7 +321,10 @@ public class AfterLoginController implements Initializable {
         TableSearchHelper.bindSearch(payment_Search, paymentDataList, payment_table,
                 (row, query) -> memberService.matchesPaymentSearch(row.member(), query));
 
-        applyNavHoverStyle(dashboard, coaches, members, payment, Settings);
+        applyStatusPillFactory(coaches_col_status);
+        applyStatusPillFactory(member_col_status);
+        applyStatusPillFactory(payment_col_status);
+        setActiveNavButton(dashboard);
     }
 
     private void updateGreeting() {
@@ -309,12 +338,41 @@ public class AfterLoginController implements Initializable {
         }
     }
 
-    private void applyNavHoverStyle(Button... buttons) {
-        for (Button button : buttons) {
-            button.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-            button.setOnMouseEntered(e -> button.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-            button.setOnMouseExited(e -> button.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
+    private void setActiveNavButton(Button active) {
+        for (Button button : List.of(dashboard, coaches, members, payment, Settings)) {
+            button.getStyleClass().remove("nav-btn-active");
+            if (button == active) {
+                button.getStyleClass().add("nav-btn-active");
+            }
         }
+    }
+
+    private <T> void applyStatusPillFactory(TableColumn<T, String> column) {
+        if (column == null) {
+            return;
+        }
+        column.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null || item.isBlank()) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                Label badge = new Label(item);
+                String normalized = item.trim().toLowerCase();
+                if ("active".equals(normalized) || "paid".equals(normalized)) {
+                    badge.getStyleClass().add("status-pill-positive");
+                } else if ("due".equals(normalized)) {
+                    badge.getStyleClass().add("status-pill-warning");
+                } else {
+                    badge.getStyleClass().add("status-pill-muted");
+                }
+                setText(null);
+                setGraphic(badge);
+            }
+        });
     }
 
     private void initializePaymentSelectors() {
@@ -356,6 +414,9 @@ public class AfterLoginController implements Initializable {
         member_form.setVisible(source == members);
         payment_form.setVisible(source == payment);
         settings_form.setVisible(source == Settings);
+        if (source instanceof Button button) {
+            setActiveNavButton(button);
+        }
 
         if (source == dashboard) {
             refreshDashboard();
@@ -700,7 +761,7 @@ public class AfterLoginController implements Initializable {
     public void paymentDisplayTotal() {
         displayTotal();
         totalPrice = billingService.calculateTotal(baseTotalPrice, getSelectedDiscountStrategy());
-        payment_total.setText(String.valueOf(totalPrice));
+        payment_total.setText(String.format(Locale.US, "$%.2f", totalPrice));
         recalculateChange();
     }
 
@@ -713,9 +774,9 @@ public class AfterLoginController implements Initializable {
         if (payment_discount != null) {
             payment_discount.setValue(discountFactory.getStrategy(DiscountType.NONE));
         }
-        payment_total.setText("$0.0");
+        payment_total.setText("$0.00");
         payment_amount.setText("");
-        payment_change.setText("$0.0");
+        payment_change.setText("$0.00");
         baseTotalPrice = 0.0;
         totalPrice = 0.0;
         amount = 0.0;
@@ -767,17 +828,17 @@ public class AfterLoginController implements Initializable {
         if (entered == null || entered.trim().isEmpty()) {
             amount = 0.0;
             change = 0.0;
-            payment_change.setText("$0.0");
+            payment_change.setText("$0.00");
             return;
         }
         try {
             amount = Double.parseDouble(entered.trim());
             if (amount >= totalPrice) {
                 change = Math.round((amount - totalPrice) * 100.0) / 100.0;
-                payment_change.setText(String.valueOf(change));
+                payment_change.setText(String.format(Locale.US, "$%.2f", change));
             } else {
                 change = 0.0;
-                payment_change.setText("$0.0");
+                payment_change.setText("$0.00");
             }
         } catch (NumberFormatException e) {
             LOGGER.debug("Invalid payment amount entered: {}", entered, e);

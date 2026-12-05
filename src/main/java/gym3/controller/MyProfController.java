@@ -1,6 +1,7 @@
 package gym3.controller;
 
 import gym3.exception.DatabaseException;
+import gym3.exception.ValidationException;
 import gym3.model.data;
 import gym3.model.domain.GymAccount;
 import gym3.service.UserProfileService;
@@ -32,15 +33,19 @@ public class MyProfController implements Initializable {
     @FXML
     private Label userz;
 
-    private final UserProfileService profiles = new UserProfileService();
-    private final SceneNavigator sceneNavigator = new SceneNavigator();
+    private final UserProfileService profiles;
+    private final SceneNavigator sceneNavigator;
+
+    public MyProfController(UserProfileService profiles, SceneNavigator sceneNavigator) {
+        if (profiles == null || sceneNavigator == null) {
+            throw new ValidationException("MyProfController dependencies cannot be null");
+        }
+        this.profiles = profiles;
+        this.sceneNavigator = sceneNavigator;
+    }
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;");
-        gotosettings.setOnMouseEntered(e -> gotosettings.setStyle("-fx-background-color: white; -fx-text-fill: black;"));
-        gotosettings.setOnMouseExited(e -> gotosettings.setStyle("-fx-background-color: #1c1c1c; -fx-text-fill: white;"));
-
         displayUserProfile();
     }
 
