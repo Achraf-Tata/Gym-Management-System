@@ -30,8 +30,8 @@ public class MemberValidator {
         this(List.of());
     }
 
-    public MemberValidator(List<ValidationRule<Form>> additionalRules) {
-        List<ValidationRule<Form>> rules = new ArrayList<>(DEFAULT_RULES);
+    public MemberValidator(List<? extends ValidationComponent<Form>> additionalRules) {
+        List<ValidationComponent<Form>> rules = new ArrayList<>(DEFAULT_RULES);
         rules.addAll(additionalRules);
         validator = new CompositeValidator<>(rules);
     }
