@@ -14,6 +14,7 @@ final class ControllerUiSupport {
 
     static final List<String> GENDERS = List.of("Male", "Female", "Others");
 
+    private static final double PREVIEW_IMAGE_SIZE = 220.0;
     private static final Logger LOGGER = LoggerFactory.getLogger(ControllerUiSupport.class);
 
     private ControllerUiSupport() {
@@ -24,6 +25,8 @@ final class ControllerUiSupport {
             return;
         }
         column.setCellFactory(col -> new TableCell<>() {
+            private final Label badge = new Label();
+
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -32,15 +35,17 @@ final class ControllerUiSupport {
                     setText(null);
                     return;
                 }
-                Label badge = new Label(item);
+                badge.setText(item);
                 String normalized = item.trim().toLowerCase();
+                String styleClass;
                 if ("active".equals(normalized) || "paid".equals(normalized)) {
-                    badge.getStyleClass().add("status-pill-positive");
+                    styleClass = "status-pill-positive";
                 } else if ("due".equals(normalized)) {
-                    badge.getStyleClass().add("status-pill-warning");
+                    styleClass = "status-pill-warning";
                 } else {
-                    badge.getStyleClass().add("status-pill-muted");
+                    styleClass = "status-pill-muted";
                 }
+                badge.getStyleClass().setAll("label", styleClass);
                 setText(null);
                 setGraphic(badge);
             }
@@ -49,22 +54,29 @@ final class ControllerUiSupport {
 
     static String chooseImage(Node owner, ImageView targetImageView) {
         FileChooser fileChooser = new FileChooser();
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"));
         Stage stage = (Stage) owner.getScene().getWindow();
         File file = fileChooser.showOpenDialog(stage);
         if (file == null) {
             return null;
         }
-        targetImageView.setImage(new Image(file.toURI().toString()));
+        targetImageView.setImage(new Image(file.toURI().toString(),
+                PREVIEW_IMAGE_SIZE, PREVIEW_IMAGE_SIZE, true, true, true));
         return file.getAbsolutePath().replace("\\", "\\\\");
     }
 
     static void loadPreviewImage(String path, ImageView targetView) {
-        if (path != null && !path.isEmpty()) {
-            try {
-                targetView.setImage(new Image("file:" + path));
-                return;
-            } catch (Exception e) {
-                LOGGER.warn("Failed to load preview image: {}", path, e);
+        if (path != null && !path.isBlank()) {
+            File file = new File(path.replace("\\\\", "\\"));
+            if (file.exists() && file.isFile()) {
+                try {
+                    targetView.setImage(new Image(file.toURI().toString(),
+                            PREVIEW_IMAGE_SIZE, PREVIEW_IMAGE_SIZE, true, true, true));
+                    return;
+                } catch (Exception e) {
+                    LOGGER.warn("Failed to load preview image: {}", path, e);
+                }
             }
         }
         targetView.setImage(null);

@@ -121,7 +121,6 @@
     -fx-border-color: #E2E8F0;
     -fx-border-radius: 12;
     -fx-border-width: 1;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 12, 0, 0, 3);
 }
 
 .danger-card {
@@ -130,7 +129,6 @@
     -fx-border-color: #FCA5A5;
     -fx-border-radius: 12;
     -fx-border-width: 1.5;
-    -fx-effect: dropshadow(gaussian, rgba(239, 68, 68, 0.08), 12, 0, 0, 3);
 }
 
 .kpi-icon-emerald {
@@ -298,7 +296,6 @@
 .date-picker:focused {
     -fx-border-color: #10B981;
     -fx-border-width: 1.5;
-    -fx-effect: dropshadow(gaussian, rgba(16, 185, 129, 0.18), 6, 0, 0, 0);
 }
 
 .combo-box,
@@ -405,7 +402,6 @@
     -fx-border-radius: 12;
     -fx-border-width: 1;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 2);
 }
 
 .settings-card:hover {
@@ -426,7 +422,6 @@
     -fx-border-radius: 12;
     -fx-border-width: 1;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(239, 68, 68, 0.05), 10, 0, 0, 2);
 }
 
 .settings-card-danger:hover {

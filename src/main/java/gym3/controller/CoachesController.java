@@ -85,15 +85,15 @@ public class CoachesController implements Initializable {
         coaches_col_status.setCellValueFactory(cell -> cell.getValue().cellValue(Coach::status));
         ControllerUiSupport.applyStatusPillFactory(coaches_col_status);
 
-        TableSearchHelper.bindSearch(Gym_Coaches_Search, coachListData, coaches_table,
-                (row, query) -> coachService.matchesSearch(row.coach(), query));
-        refresh();
-    }
-
-    public void refresh() {
         coaches_gender.setItems(FXCollections.observableArrayList(ControllerUiSupport.GENDERS));
         coaches_status.setItems(FXCollections.observableArrayList(
                 Arrays.stream(CoachStatus.values()).map(CoachStatus::toDbValue).toList()));
+
+        TableSearchHelper.bindSearch(Gym_Coaches_Search, coachListData, coaches_table,
+                (row, query) -> coachService.matchesSearch(row.coach(), query));
+    }
+
+    public void refresh() {
         coachListData.setAll(coachService.findAll().stream().map(CoachRow::new).toList());
     }
 

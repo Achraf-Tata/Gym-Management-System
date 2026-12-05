@@ -148,10 +148,15 @@ public class AfterLoginController implements Initializable {
         try {
             commandHistory.undo();
             undoButton.setDisable(!commandHistory.canUndo());
-            membersTabController.refresh();
-            coachesTabController.refresh();
-            paymentTabController.refresh();
-            dashboardTabController.refresh();
+            if (dashboardTab.isVisible()) {
+                dashboardTabController.refresh();
+            } else if (coachesTab.isVisible()) {
+                coachesTabController.refresh();
+            } else if (membersTab.isVisible()) {
+                membersTabController.refresh();
+            } else if (paymentTab.isVisible()) {
+                paymentTabController.refresh();
+            }
             DialogHelper.showInfo("Last operation undone.");
         } catch (Exception e) {
             LOGGER.error("Could not undo the last operation", e);
