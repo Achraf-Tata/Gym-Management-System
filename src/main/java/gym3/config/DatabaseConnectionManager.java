@@ -53,6 +53,7 @@ public class DatabaseConnectionManager {
             if (driver != null && !driver.isEmpty()) {
                 Class.forName(driver);
             }
+            DriverManager.setLoginTimeout(5);
         } catch (ClassNotFoundException e) {
             LOGGER.error("Database driver not found: {}", driver, e);
             throw new DatabaseException("Database driver not found: " + driver, e);

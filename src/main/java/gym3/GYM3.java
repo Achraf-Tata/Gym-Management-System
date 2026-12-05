@@ -1,5 +1,6 @@
 package gym3;
 
+import gym3.config.DatabaseConnectionManager;
 import gym3.config.ServiceFactory;
 import gym3.util.SceneNavigator;
 import javafx.application.Application;
@@ -18,6 +19,11 @@ public class GYM3 extends Application {
 
         SceneNavigator.initializeStage(stage, root, "Gym Management System");
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        DatabaseConnectionManager.getInstance().closeConnection();
     }
 
     public static void main(String[] args) {

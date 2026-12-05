@@ -77,6 +77,9 @@ public class AuthApiController {
         PasswordResetService.DeliveryResult result = resetService.sendCode(request.email());
 
         if (result == PasswordResetService.DeliveryResult.SENT) {
+            if (resetSessions.size() >= 1000) {
+                resetSessions.clear();
+            }
             resetSessions.put(key, resetService);
             return ResponseEntity.ok(new ApiMessage("Verification code sent."));
         }

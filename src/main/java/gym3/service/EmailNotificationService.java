@@ -62,12 +62,17 @@ public class EmailNotificationService implements NotificationSender {
         this.startTls = "true";
     }
 
+    private static final String SMTP_TIMEOUT_MS = "5000";
+
     private Session createSession() {
         Properties props = new Properties();
         props.put("mail.smtp.auth", smtpAuth);
         props.put("mail.smtp.starttls.enable", startTls);
         props.put("mail.smtp.host", smtpHost);
         props.put("mail.smtp.port", smtpPort);
+        props.put("mail.smtp.connectiontimeout", SMTP_TIMEOUT_MS);
+        props.put("mail.smtp.timeout", SMTP_TIMEOUT_MS);
+        props.put("mail.smtp.writetimeout", SMTP_TIMEOUT_MS);
 
         return Session.getInstance(props, new Authenticator() {
             @Override
@@ -110,18 +115,17 @@ public class EmailNotificationService implements NotificationSender {
 
     @Override
     public boolean sendOtp(String recipientEmail, String otpCode) {
-        String subject = "Welcome";
-        String body = "your varification code is " + otpCode;
+        String subject = "Verification Code";
+        String body = "Your verification code is: " + otpCode;
         return sendEmail(recipientEmail, subject, body);
     }
 
     @Override
     public boolean sendWelcome(String recipientEmail, String accountName) {
-        String subject = "Welcome to Arnob's Project - TestBot2";
-        String body = "Dear " + accountName + ",\n\n"
-                + "I would like to extend a warm welcome to Arnob's project on behalf of Testbot2. "
-                + "My name is TestBot2, and I am here to assist you in any way I can.\n\n"
-                + "Thank you\n\nBest regards,\nTestBot2";
+        String subject = "Welcome to Gym Management System";
+        String body = "Hello " + accountName + ",\n\n"
+                + "Your Gym Management System account has been created successfully.\n\n"
+                + "Best regards,\nThe Fitness Club";
         return sendEmail(recipientEmail, subject, body);
     }
 
@@ -143,11 +147,10 @@ public class EmailNotificationService implements NotificationSender {
     @Override
     public boolean sendPasswordUpdated(String recipientEmail, String username) {
         String subject = "Password Successfully Updated";
-        String body = "Dear " + username + ",\n\n"
-                + "I am writing to confirm that your password has been successfully updated for your account.\n\n"
-                + "If you did not make this change, please contact our customer support team immediately at javabot1@gmail.com to report any suspicious activity.\n\n"
-                + "If you have any further questions or concerns, please do not hesitate to reach out to us. Thank you\n\n"
-                + "Best regards,\njavabot1";
+        String body = "Hello " + username + ",\n\n"
+                + "Your account password has been updated.\n"
+                + "If you did not make this change, please contact an administrator immediately.\n\n"
+                + "Best regards,\nThe Fitness Club";
         return sendEmail(recipientEmail, subject, body);
     }
 }

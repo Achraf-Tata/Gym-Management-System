@@ -4,11 +4,15 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 public final class CommandHistory {
+    private static final int MAX_HISTORY = 50;
     private final Deque<Command> commands = new ArrayDeque<>();
 
     public void execute(Command command) {
         command.execute();
         commands.push(command);
+        while (commands.size() > MAX_HISTORY) {
+            commands.removeLast();
+        }
     }
 
     public boolean canUndo() {
