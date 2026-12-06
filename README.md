@@ -46,229 +46,34 @@ A layered **Gym Management System** built with **Java 17**, **JavaFX 17**, **Spr
 
 ## Architecture & Design Patterns
 
-The application separates presentation (JavaFX controllers and Spring Boot REST controllers) from business logic (`gym3.service`), domain models (`gym3.model`), validation (`gym3.validator`), external integrations (`gym3.adapter`), and persistence (`gym3.repository`).
+JavaFX and Spring Boot controllers share the same business services. The services use the Repository pattern to access member, coach, and user records, with SQL handled in `gym3.repository`.
 
-| Category | Pattern / Principle | Implementation in Codebase |
+| Category | Pattern | How it is used |
 | --- | --- | --- |
-| **Creational** | Singleton | `DatabaseConnectionManager` |
-| **Creational** | Factory Method | `NotificationFactory`, `ReportFactory`, `PaymentProcessorFactory`, `DiscountStrategyFactory` |
-| **Creational** | Abstract Factory | `DAOFactory`, `MySQLDAOFactory`, `H2DAOFactory` |
-| **Creational** | Builder | `Member.Builder`, `Coach.Builder`, `Receipt.Builder` |
-| **Creational** | Prototype | `MembershipPlan.copy()`, `StandardPlan`, `AnnualPlan`, `PlanRegistry` |
-| **Structural** | Adapter | `JavaMailNotificationAdapter`, `PaymentGatewayAdapter` (`ExternalPaymentGateway`) |
-| **Structural** | Decorator | `MembershipPlanDecorator`, `TrainerSessionDecorator`, `LockerDecorator`, `NutritionPlanDecorator` |
-| **Structural** | Composite | `PlanBundle`, `CompositeValidator` |
-| **Structural** | Flyweight | `ScheduleFlyweight`, `ScheduleFlyweightFactory` |
-| **Behavioral** | Strategy | `PaymentProcessor` (`Cash`, `Card`, `PaymentGatewayAdapter`), `DiscountStrategy` (`NoDiscount`, `Student`, `AnnualPrepay`, `VIP`) |
-| **Behavioral** | Template Method | `AbstractReport` (`CoachListReport`, `MemberListReport`, `PaymentReport`) |
-| **Behavioral** | Command | `Command`, `CommandHistory`, `AddMemberCommand`, `UpdateMemberCommand`, `DeleteMemberCommand`, `DeleteCoachCommand` |
-| **Behavioral** | Memento | `MemberSnapshot`, `DraftCaretaker` |
-| **Behavioral** | State | `MembershipState`, `MembershipLifecycle` |
-| **Behavioral** | Chain of Responsibility | `ValidationHandler` |
-| **SOLID** | SRP, OCP, LSP, ISP, DIP | Split tab controllers, `ReportExporterRegistry`, `GymAccount` contracts, role interfaces (`Authenticatable`, `Notifiable`, `Payable`, `Exportable`), `ServiceFactory` & `ControllerFactory` |
+| Creational | Singleton | `DatabaseConnectionManager.getInstance()` provides one shared manager per application process. |
+| Creational | Factory Method | Each `MembershipPlanDecorator` subclass overrides `copyWith()` to create a copy of its own decorator type. |
+| Creational | Abstract Factory | `DAOFactory` provides a set of user, member, and coach repositories. `MySQLDAOFactory` and `H2DAOFactory` configure the same JDBC implementations for their databases. |
+| Creational | Builder | `Member.Builder`, `Coach.Builder`, and `Receipt.Builder` assemble domain objects field by field. |
+| Creational | Prototype | `PlanRegistry` creates membership plans by copying stored prototypes. |
+| Structural | Adapter | `JavaMailNotificationAdapter` connects JavaMail to the notification interface. `PaymentGatewayAdapter` connects the simulated gateway to `PaymentProcessor`. |
+| Structural | Bridge | `AbstractReport` delegates template loading to `ReportLoader`. `ReportService` can export each report type as PDF, CSV, Excel, or HTML through `ReportExporter`. |
+| Structural | Decorator | Trainer sessions, lockers, and nutrition plans wrap a membership plan and add to its price and description. |
+| Structural | Composite | `PlanBundle` groups membership plans. `CompositeValidator` groups validation rules and can contain other composites. |
+| Structural | Flyweight | Members assigned to the same schedule share an immutable `ScheduleFlyweight` instance. |
+| Behavioral | Strategy | Billing selects a `PaymentProcessor` and `DiscountStrategy`. Reports use a `ReportExporter` selected by file format. |
+| Behavioral | Template Method | `AbstractReport.load()` fixes the preparation steps. The coach list, member list, and receipt supply their own templates and parameters. |
+| Behavioral | Command | `CommandHistory` powers **Undo Last Change** for member additions, updates, and deletions, and for coach deletions. |
+| Behavioral | Memento | `MemberSnapshot` and `DraftCaretaker` restore the member form when the user selects **Revert Edits**. |
+| Behavioral | State | `Member` delegates lifecycle behavior to `MembershipState`. The desktop and API display the status for the current date. |
+| Behavioral | Chain of Responsibility | `ValidationHandler` runs the new-member checks in order and stops at the first error. |
 
----
+### SOLID principles
 
-## UML Diagrams
-
-### Use Case Diagram
-
-```mermaid
-flowchart LR
-    Admin["Gym Administrator"]
-    ApiClient["External REST Client"]
-
-    subgraph System["Gym Management System"]
-        UC1(["Sign Up / Log In"])
-        UC2(["Recover Password via OTP"])
-        UC3(["Manage Profile & Password"])
-        UC4(["View Dashboard Analytics"])
-        UC5(["Manage Members & Add-ons"])
-        UC6(["Manage Coaches"])
-        UC7(["Undo Changes / Revert Edits"])
-        UC8(["Process Payments & Discounts"])
-        UC9(["Export Reports: PDF, CSV, XLSX, HTML"])
-    end
-
-    Admin --> UC1
-    Admin --> UC2
-    Admin --> UC3
-    Admin --> UC4
-    Admin --> UC5
-    Admin --> UC6
-    Admin --> UC7
-    Admin --> UC8
-    Admin --> UC9
-
-    ApiClient --> UC1
-    ApiClient --> UC2
-    ApiClient --> UC4
-    ApiClient --> UC5
-    ApiClient --> UC6
-    ApiClient --> UC8
-    ApiClient --> UC9
-```
-
-### Class Diagram
-
-```mermaid
-classDiagram
-    class GymAccount {
-        <<abstract>>
-        +getDisplayName() String
-        +email() String
-    }
-    class Authenticatable {
-        <<interface>>
-    }
-    class Notifiable {
-        <<interface>>
-    }
-    class Payable {
-        <<interface>>
-    }
-    class Exportable {
-        <<interface>>
-        +toExportRow() Map
-    }
-
-    class Admin
-    class Coach
-    class Member {
-        +membershipStateOn(LocalDate) MembershipState
-        +createSnapshot() MemberSnapshot
-    }
-
-    GymAccount <|-- Admin
-    GymAccount <|-- Coach
-    GymAccount <|-- Member
-    Authenticatable <|.. Admin
-    Notifiable <|.. Admin
-    Notifiable <|.. Member
-    Payable <|.. Member
-    Exportable <|.. Coach
-    Exportable <|.. Member
-
-    class MembershipPlan {
-        <<interface>>
-        +getPrice() double
-        +getDurationDays() int
-        +copy() MembershipPlan
-    }
-    class MembershipPlanDecorator {
-        <<abstract>>
-    }
-    class TrainerSessionDecorator
-    class LockerDecorator
-    class NutritionPlanDecorator
-    class PlanBundle
-
-    MembershipPlan <|.. MembershipPlanDecorator
-    MembershipPlan <|.. PlanBundle
-    MembershipPlanDecorator <|-- TrainerSessionDecorator
-    MembershipPlanDecorator <|-- LockerDecorator
-    MembershipPlanDecorator <|-- NutritionPlanDecorator
-
-    class PaymentProcessor {
-        <<interface>>
-        +process(PaymentRequest) Receipt
-    }
-    class CashPaymentProcessor
-    class CardPaymentProcessor
-    class PaymentGatewayAdapter
-    class ExternalPaymentGateway
-
-    PaymentProcessor <|.. CashPaymentProcessor
-    PaymentProcessor <|.. CardPaymentProcessor
-    PaymentProcessor <|.. PaymentGatewayAdapter
-    PaymentGatewayAdapter --> ExternalPaymentGateway
-
-    class NotificationSender {
-        <<interface>>
-        +send(String, String, String) boolean
-    }
-    class JavaMailNotificationAdapter
-    class EmailNotificationService
-
-    NotificationSender <|.. JavaMailNotificationAdapter
-    NotificationSender <|.. EmailNotificationService
-    EmailNotificationService --> JavaMailNotificationAdapter
-
-    class BillingService {
-        +calculateTotal(double, DiscountType) double
-        +processPayment(PaymentRequest, DiscountType) Receipt
-    }
-    class MemberService {
-        +buildPlan(long, MembershipAddOns) MembershipPlan
-        +calculateMembershipPrice(LocalDate, LocalDate, MembershipAddOns) double
-    }
-    class DAOFactory {
-        <<interface>>
-        +memberRepository() MemberRepository
-        +coachRepository() CoachRepository
-        +userRepository() UserRepository
-    }
-
-    BillingService --> PaymentProcessor
-    BillingService --> NotificationSender
-    MemberService --> MembershipPlan
-    MemberService --> DAOFactory
-```
-
-### Sequence Diagram: Member Registration with Plan Add-ons
-
-```mermaid
-sequenceDiagram
-    actor Admin
-    participant UI as MembersController / MemberApiController
-    participant Service as MemberService
-    participant Validator as MemberValidator
-    participant Registry as PlanRegistry & Decorators
-    participant Repo as MemberRepository
-
-    Admin->>UI: Submit member details and selected add-ons
-    UI->>Service: addMember(..., MembershipAddOns)
-    Service->>Validator: registrationPrice(form, emailCheck, priceSupplier)
-    Validator->>Repo: existsByEmail(email)
-    Repo-->>Validator: false
-    Validator->>Service: calculateMembershipPrice(startDate, endDate, addOns)
-    Service->>Registry: selectPlanForDuration(days) + wrap with PlanBundle / Decorators
-    Registry-->>Service: MembershipPlan with final price
-    Validator-->>Service: validated price
-    Service->>Repo: save(Member)
-    Repo-->>Service: true
-    Service-->>UI: success
-    UI-->>Admin: Confirm member added and refresh list
-```
-
-### Sequence Diagram: Payment Processing & Receipt Generation
-
-```mermaid
-sequenceDiagram
-    actor Admin
-    participant UI as PaymentController / PaymentApiController
-    participant Billing as BillingService
-    participant Discount as DiscountStrategy
-    participant Processor as PaymentGatewayAdapter
-    participant Gateway as ExternalPaymentGateway
-    participant Repo as MemberRepository
-    participant Mail as JavaMailNotificationAdapter
-    participant Reports as ReportService
-
-    Admin->>UI: Submit payment (method, discount, amount)
-    UI->>Billing: processPayment(request, discountType)
-    Billing->>Discount: apply(baseAmount)
-    Discount-->>Billing: finalPrice
-    Billing->>Processor: process(adjustedRequest)
-    Processor->>Gateway: chargeInCents(memberId, amountCents)
-    Gateway-->>Processor: ChargeResult(approved, refId)
-    Processor-->>Billing: Receipt
-    Billing->>Repo: updateStatus(memberId, "Paid")
-    Billing->>Mail: sendPaymentConfirmation(email, name)
-    Billing->>Reports: generatePaymentReceipt(memberId)
-    Billing-->>UI: Receipt
-    UI-->>Admin: Display confirmation and receipt
-```
+- **Single Responsibility** keeps each dashboard tab's controller focused on its view, with business logic in services.
+- **Open/Closed** allows new formats to be registered through `ReportExporterRegistry`.
+- **Liskov Substitution** is reflected in the shared `GymAccount` contract for members, coaches, and admins.
+- **Interface Segregation** lets account types implement the roles they need, such as `Authenticatable`, `Payable`, or `Exportable`.
+- **Dependency Inversion** lets services depend on interfaces such as `UserRepository`, `NotificationSender`, and `PasswordEncoder`.
 
 ---
 
@@ -314,6 +119,7 @@ Gym Management System/
 ├── Dockerfile                       # Multi-stage Java 17 Spring Boot container
 ├── docker-compose.yml               # Spring Boot API + MySQL 8 stack
 ├── pom.xml                          # Maven build (Java 17, JavaFX 17, Spring Boot 3.2.5)
+├── run-api.ps1                      # Windows PowerShell launcher for the Spring Boot API
 ├── run-desktop.ps1                  # Windows PowerShell launcher for the JavaFX desktop app
 ├── Docs/
 │   ├── screenshots/                 # Application & report screenshots
@@ -344,68 +150,63 @@ Gym Management System/
 
 ---
 
-## Getting Started
+## How to Run
 
-### Prerequisites
+Clone the repository with Git and open it in PowerShell.
 
-- **JDK 17**
-- **MySQL 8.0** (for local runs) or **Docker Desktop** (for containerized runs)
-
-### 1. Database Setup (Local MySQL)
-
-Create the database and load the schema:
-
-```sql
-CREATE DATABASE IF NOT EXISTS gym_management;
-USE gym_management;
+```powershell
+git clone https://github.com/Achraf-Tata/Gym-Management-System.git
+cd Gym-Management-System
 ```
 
-Run `src/main/resources/db/schema.sql` (and optionally `src/main/resources/db/data.sql`).
+### Method 1. Run locally
 
-Configure credentials via environment variables (recommended) or `src/main/resources/application.properties`:
+Install JDK 17 and set `JAVA_HOME` to its folder. Start MySQL 8 on port `3306` and make sure the `mysql` command is on your PATH.
 
-- `GYM_DB_URL` (default: `jdbc:mysql://localhost:3306/gym_management?useSSL=false&allowPublicKeyRetrieval=true`)
-- `GYM_DB_USER` (default: `root`)
-- `GYM_DB_PASSWORD` (default: empty)
-- `GYM_SMTP_USER` / `GYM_SMTP_PASSWORD` (optional, for sending emails)
+Both launchers ask for your local MySQL `root` password and create the database and tables if needed. Enter the password at the prompt so it stays out of project files.
 
-### 2. Run the JavaFX Desktop Application
-
-With the PowerShell launcher (creates the database and any missing tables, then launches the app):
+**Desktop app.** Open the JavaFX window and use **Sign Up** to create a gym account.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-desktop.ps1
 ```
 
-Or directly via Maven:
+**Spring Boot API.** Start the API on port `8080`, then try the [example request](#example-on-rest-api).
 
 ```powershell
-.\mvnw.cmd javafx:run
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-api.ps1
 ```
 
-### 3. Run the Spring Boot REST API
+**Run both.** Start either launcher and wait for it to finish starting. Open a second PowerShell window in the repository folder and run the other launcher. Both use the same `gym_management` database.
 
-```powershell
-.\mvnw.cmd spring-boot:run
-```
+### Method 2. Run with Docker
 
-The API starts on `http://localhost:8080`.
-
-### 4. Run with Docker Compose (API + MySQL)
-
-First time, copy the sample environment file and set local values for `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` in `.env` (keep `.env` private):
+Open Docker Desktop. The first time, copy `.env.example` to `.env`.
 
 ```powershell
 Copy-Item .env.example .env
+```
+
+Open `.env` and fill in `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` with two different passwords. Keep that file private. From the repository folder, start the API and MySQL.
+
+```powershell
 docker compose up --build --wait
 ```
 
-This starts MySQL 8 (automatically initialized with `schema.sql`) and the Spring Boot API container on port `8080` (check `http://localhost:8080/api/dashboard/summary`). Run `docker compose down` to stop the stack while keeping its data.
+Compose loads the schema and sample data on the first start with a fresh volume. Run `docker compose down` to stop the containers and keep their data.
 
-### 5. Run the Test Suite
+### Example on REST API
+
+With Spring Boot running locally or in Docker, open the [membership price example](http://localhost:8080/api/members/price?startDate=2026-12-01&endDate=2027-01-01) in your browser. The response includes both dates and the calculated price. Both dates are required in `YYYY-MM-DD` format.
+
+### Run the test suite
 
 ```powershell
 .\mvnw.cmd clean test
 ```
 
 All unit, repository (H2 in-memory), and Spring Boot MockMvc API tests run without requiring a local MySQL instance.
+
+## Original Project
+
+This semester project refactors the original Gym Management System. [Original repository by sadmanulhoque](https://github.com/sadmanulhoque/Gym-Management-System)
