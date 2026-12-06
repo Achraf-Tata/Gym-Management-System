@@ -21,9 +21,9 @@ import java.util.Objects;
 
 public class MemberService {
 
-    public static final double TRAINER_SESSION_FEE = 300.0;
-    public static final double LOCKER_FEE = 100.0;
-    public static final double NUTRITION_PLAN_FEE = 200.0;
+    public static final double TRAINER_SESSION_FEE = 25.0;
+    public static final double LOCKER_FEE = 10.0;
+    public static final double NUTRITION_PLAN_FEE = 15.0;
 
     public record MembershipAddOns(
             boolean personalTrainer,

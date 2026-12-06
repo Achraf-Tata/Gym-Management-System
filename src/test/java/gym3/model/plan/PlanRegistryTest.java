@@ -24,12 +24,12 @@ class PlanRegistryTest {
 
         MembershipPlan standard = registry.createPlan("standard");
         assertThat(standard).isInstanceOf(StandardPlan.class);
-        assertThat(standard.getPrice()).isEqualTo(1500.0);
+        assertThat(standard.getPrice()).isEqualTo(50.0);
         assertThat(standard.getDurationDays()).isEqualTo(30);
 
         MembershipPlan annual = registry.createPlan("  annual  ");
         assertThat(annual).isInstanceOf(AnnualPlan.class);
-        assertThat(annual.getPrice()).isEqualTo(15000.0);
+        assertThat(annual.getPrice()).isEqualTo(500.0);
         assertThat(annual.getDurationDays()).isEqualTo(365);
         assertThat(((AnnualPlan) annual).isIncludesPersonalTrainer()).isTrue();
     }
@@ -44,7 +44,7 @@ class PlanRegistryTest {
 
         AnnualPlan secondClone = (AnnualPlan) registry.createPlan(PlanRegistry.ANNUAL_PLAN);
         assertThat(secondClone).isNotSameAs(firstClone);
-        assertThat(secondClone.getPrice()).isEqualTo(15000.0);
+        assertThat(secondClone.getPrice()).isEqualTo(500.0);
         assertThat(secondClone.getDescription()).isEqualTo("Full-year gym access with annual savings");
         assertThat(secondClone.getDurationDays()).isEqualTo(365);
         assertThat(secondClone.isIncludesPersonalTrainer()).isTrue();
@@ -52,9 +52,9 @@ class PlanRegistryTest {
 
     @Test
     void customPriceAndCustomRegisteredTemplatesWorkWithoutMutatingOriginals() {
-        MembershipPlan discounted = registry.createPlan(PlanRegistry.STANDARD_PLAN, 1100.0);
-        assertThat(discounted.getPrice()).isEqualTo(1100.0);
-        assertThat(registry.createPlan(PlanRegistry.STANDARD_PLAN).getPrice()).isEqualTo(1500.0);
+        MembershipPlan discounted = registry.createPlan(PlanRegistry.STANDARD_PLAN, 40.0);
+        assertThat(discounted.getPrice()).isEqualTo(40.0);
+        assertThat(registry.createPlan(PlanRegistry.STANDARD_PLAN).getPrice()).isEqualTo(50.0);
 
         StandardPlan source = new StandardPlan("Student Monthly", 950.0, "Discounted student plan", 30);
         registry.registerPlan("student", source);

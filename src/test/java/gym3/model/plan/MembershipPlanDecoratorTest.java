@@ -31,7 +31,7 @@ class MembershipPlanDecoratorTest {
         assertThat(customized.getPrice()).isEqualTo(100);
         assertThat(customized.getDurationDays()).isEqualTo(45);
         assertThat(customized.getDescription()).isEqualTo("Monthly package");
-        assertThat(registry.createPlan("PACKAGE").getPrice()).isEqualTo(1525);
+        assertThat(registry.createPlan("PACKAGE").getPrice()).isEqualTo(75);
         assertThat(registry.createPlan("PACKAGE").getDurationDays()).isEqualTo(30);
     }
 }

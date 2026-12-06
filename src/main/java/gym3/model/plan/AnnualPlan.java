@@ -5,7 +5,7 @@ public class AnnualPlan extends AbstractMembershipPlan {
     private boolean includesPersonalTrainer;
 
     public AnnualPlan() {
-        super("Annual Membership", 15000.0, "Full-year gym access with annual savings", 365);
+        super("Annual Membership", 500.0, "Full-year gym access with annual savings", 365);
         this.includesPersonalTrainer = true;
     }
 

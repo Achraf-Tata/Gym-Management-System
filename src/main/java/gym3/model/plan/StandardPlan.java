@@ -3,7 +3,7 @@ package gym3.model.plan;
 public class StandardPlan extends AbstractMembershipPlan {
 
     public StandardPlan() {
-        super("Standard Monthly", 1500.0, "Standard monthly gym membership access", 30);
+        super("Standard Monthly", 50.0, "Standard monthly gym membership access", 30);
     }
 
     public StandardPlan(String name, double price, String description, int durationDays) {
