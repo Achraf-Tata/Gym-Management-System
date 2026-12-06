@@ -309,10 +309,12 @@ Base URL: `http://localhost:8080`
 
 ```text
 Gym Management System/
+├── .env.example                     # Sample environment variables for Docker Compose
 ├── .github/workflows/ci-cd.yml      # GitHub Actions CI/CD (Maven tests + Docker build)
 ├── Dockerfile                       # Multi-stage Java 17 Spring Boot container
 ├── docker-compose.yml               # Spring Boot API + MySQL 8 stack
 ├── pom.xml                          # Maven build (Java 17, JavaFX 17, Spring Boot 3.2.5)
+├── run-desktop.ps1                  # Windows PowerShell launcher for the JavaFX desktop app
 ├── Docs/
 │   ├── screenshots/                 # Application & report screenshots
 │   └── Refactoring Docs/            # Design & refactoring documentation
@@ -369,6 +371,14 @@ Configure credentials via environment variables (recommended) or `src/main/resou
 
 ### 2. Run the JavaFX Desktop Application
 
+With the PowerShell launcher (creates the database and any missing tables, then launches the app):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run-desktop.ps1
+```
+
+Or directly via Maven:
+
 ```powershell
 .\mvnw.cmd javafx:run
 ```
@@ -383,11 +393,14 @@ The API starts on `http://localhost:8080`.
 
 ### 4. Run with Docker Compose (API + MySQL)
 
+First time, copy the sample environment file and set local values for `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD` in `.env` (keep `.env` private):
+
 ```powershell
-docker compose up --build
+Copy-Item .env.example .env
+docker compose up --build --wait
 ```
 
-This starts MySQL 8 (automatically initialized with `schema.sql`) and the Spring Boot API container on port `8080`.
+This starts MySQL 8 (automatically initialized with `schema.sql`) and the Spring Boot API container on port `8080` (check `http://localhost:8080/api/dashboard/summary`). Run `docker compose down` to stop the stack while keeping its data.
 
 ### 5. Run the Test Suite
 
